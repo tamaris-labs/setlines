@@ -1,10 +1,13 @@
 #!/bin/sh
-# Sauvegarde quotidienne à l'heure BACKUP_HOUR (défaut : 2 h, heure de Paris : TZ du service),
-# dans le conteneur « backup ». Relève aussi, chaque jour, l'échéance du certificat de
-# l'organisation (SETLINE_TLS=client) : alerte au journal un mois avant, et etat/certificat.json,
-# lu par l'API (dossier d'état) et par diagnostic.sh. Après chaque sauvegarde, copie hors du
-# serveur si le kit la règle (copie-sauvegardes.sh, 1.0.7) ; une copie en échec est retentée
-# toutes les heures jusqu'à la sauvegarde suivante.
+# Daily backup at BACKUP_HOUR (default: 2 am, Paris time: TZ of the service), in the "backup"
+# container. Also checks, every day, the expiry of the organisation's own certificate
+# (SETLINE_TLS=client): a warning in the log one month before, and etat/certificat.json, read by
+# the API (status folder) and by diagnostic.sh. After each backup, copies it off the server if
+# the kit is set up for it (copie-sauvegardes.sh); a failed copy is retried every hour until the
+# next backup.
+#
+#   sh backup-loop.sh        runs forever (service "backup" of the compose file)
+case "${1:-}" in -h|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$0"; exit 0 ;; esac
 HOUR=$(printf '%02d' "${BACKUP_HOUR:-2}")
 if [ -z "${BACKUP_PASSPHRASE:-}" ] && [ "${BACKUP_ALLOW_PLAINTEXT:-false}" != "true" ]; then
   echo "ATTENTION : BACKUP_PASSPHRASE est vide, AUCUNE sauvegarde ne sera faite tant qu'elle ne sera pas renseignée" >&2

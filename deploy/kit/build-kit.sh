@@ -1,14 +1,15 @@
 #!/bin/sh
-# Construit le kit d'installation de Setlines : images (serveur en bytecode seul), compose,
-# scripts, guides et licence, dans un zip prêt à remettre.
+# Builds the Setlines installation kit: images (server as bytecode only), compose file, scripts,
+# guides and licence, in a zip ready to hand over.
 #
-#   sh deploy/kit/build-kit.sh 0.1.0 [dossier de sortie, défaut : dist] [socle|pro, défaut : socle]
+#   sh deploy/kit/build-kit.sh 0.1.0 [output folder, default: dist] [socle|pro, default: socle]
 #
-# Deux éditions (0.6.0) : le socle (setline-kit-<v>.zip, sous EUPL, sans aucune trace de pro/)
-# et la version Pro (setline-kit-pro-<v>.zip, images setline-api-pro et setline-web-pro, jamais
-# poussées sur un registre : le zip va à la console seule), signés de la même clé.
+# Two editions: the core (setline-kit-<v>.zip, under EUPL, with no trace of pro/) and the Pro
+# version (setline-kit-pro-<v>.zip, images setline-api-pro and setline-web-pro, never pushed to a
+# registry), signed with the same key.
 #
-# Demande Docker (la CI le lance à chaque version publiée).
+# Requires Docker.
+case "${1:-}" in -h|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$0"; exit 0 ;; esac
 set -eu
 VERSION=${1:?Indiquez la version, ex. 0.1.0}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -99,7 +100,7 @@ sed -e '/<!-- depot -->/,/<!-- \/depot -->/d' -e "$links" "$ROOT/docs/installati
 if [ -f "$ROOT/docs/preparer-serveur.md" ]; then
   sed -e "$links" "$ROOT/docs/preparer-serveur.md" > "$DIR/PREPARER-SERVEUR.md"
 fi
-sed -e "$links" "$ROOT/docs/demarrage.md" > "$DIR/GUIDE-DEMARRAGE.md"
+sed -e '/<!-- depot -->/,/<!-- \/depot -->/d' -e "$links" "$ROOT/docs/demarrage.md" > "$DIR/GUIDE-DEMARRAGE.md"
 sed -e "$links" "$ROOT/docs/manuel-par-profil.md" > "$DIR/MANUEL-PAR-PROFIL.md"
 sed -e "$links" "$ROOT/docs/rgpd.md" > "$DIR/RGPD.md"
 # Dossier de sécurité pour le RSSI (0.2.6, S1)

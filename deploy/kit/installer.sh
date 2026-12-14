@@ -1,23 +1,28 @@
 #!/bin/sh
-# Installation guidée de Setlines depuis le kit (0.2.3).
+# Guided installation of Setlines from the kit.
 #
-#   sudo sh installer.sh                vérifie le kit, charge les images, pose les questions,
-#                                       écrit .env et démarre Setlines en HTTPS
-#   sudo sh installer.sh                relancé sur une installation : passer d'essai en
-#                                       production, changer d'adresse ou de certificat, sans
-#                                       perdre les données
-#   sh installer.sh --verifier          vérifie la signature et les empreintes, n'installe rien
-#   sudo sh installer.sh --sans-demarrer  écrit .env sans démarrer
-#   sudo sh diagnostic.sh               état de l'installation à joindre à une demande d'aide
+#   sudo sh installer.sh                checks the kit, loads the images, asks the questions,
+#                                       writes .env and starts Setlines over HTTPS
+#   sudo sh installer.sh                run again on an installation: switch from trial to
+#                                       production, change address or certificate, without
+#                                       losing data
+#   sh installer.sh --verifier          checks the signature and the checksums, installs nothing
+#   sudo sh installer.sh --sans-demarrer  writes .env without starting
+#   sudo sh installer.sh --diagnostic   same as sudo sh diagnostic.sh
+#   sh installer.sh --help              this help (also -h, --aide)
+#   sudo sh diagnostic.sh               installation status to attach to a support request
 #
-# Sans terminal, ou avec --sans-question, les réponses viennent de l'environnement, sous le nom
-# du réglage : SETLINE_ENV (evaluation ou production), SETLINE_DOMAIN, SETLINE_TLS, SETLINE_ADMIN_EMAIL,
-# SETLINE_ADMIN_NAME, SETLINE_ORGANISATION, SETLINE_SMTP_HOST (vide : liens au journal, essai),
-# SETLINE_SMTP_PORT, SETLINE_SMTP_SECURITY, SETLINE_SMTP_USER, SETLINE_SMTP_PASSWORD,
-# SETLINE_SMTP_FROM, SETLINE_BACKUP_PATH ; en production, SETLINE_COFFRE_CONFIRME=oui.
+# Without a terminal, or with --sans-question, answers come from the environment, under the
+# setting's name: SETLINE_ENV (evaluation or production), SETLINE_DOMAIN, SETLINE_TLS,
+# SETLINE_ADMIN_EMAIL, SETLINE_ADMIN_NAME, SETLINE_ORGANISATION, SETLINE_SMTP_HOST (empty: links
+# in the log, trial), SETLINE_SMTP_PORT, SETLINE_SMTP_SECURITY, SETLINE_SMTP_USER,
+# SETLINE_SMTP_PASSWORD, SETLINE_SMTP_FROM, SETLINE_BACKUP_PATH; in production,
+# SETLINE_COFFRE_CONFIRME=oui.
 #
-# Mettre à jour vers une nouvelle version (même dossier, réglages et sauvegardes gardés) :
+# Updating to a new version (same folder, settings and backups kept):
 #   sudo python3 agent/setline-agent.py mettre-a-jour-kit setline-kit-VERSION.zip
+#
+# The interface of the questions is in French; script and option names are kept as they are.
 set -eu
 cd "$(dirname "$0")"
 KIT=$(pwd)
@@ -31,7 +36,7 @@ for arg in "$@"; do
     --sans-demarrer) DEMARRER= ;;
     --sans-question) NI=1 ;;
     --diagnostic) exec sh ./diagnostic.sh ;;
-    -h|--aide) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--aide|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$KIT/$(basename "$0")"; exit 0 ;;
     *) echo "Option inconnue : $arg (sh installer.sh --aide)" >&2; exit 2 ;;
   esac
 done

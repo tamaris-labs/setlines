@@ -1,22 +1,22 @@
 #!/bin/sh
-# Copie hors du serveur des sauvegardes chiffrées du kit (1.0.7), vers un stockage S3 (OVH,
-# Scaleway, AWS, MinIO sur site…) ou un serveur SFTP, par rclone. Lancée par backup-loop.sh après
-# chaque sauvegarde réussie, dans le conteneur « backup » ; réglée à l'installation (installer.sh).
-# Reprend la copie du VPS de démonstration (deploy/ovh/envoyer-sauvegardes.sh), qui ne change pas.
+# Off-server copy of the kit's encrypted backups, to S3 storage (OVH, Scaleway, AWS, on-site
+# MinIO...) or an SFTP server, with rclone. Run by backup-loop.sh after each successful backup,
+# in the "backup" container; set up at installation (installer.sh).
 #
-#   SETLINE_COPIE              vide : aucune copie (rien n'est touché) ; s3 ; sftp
-#   SETLINE_COPIE_JOURS        conservation sur la destination, en jours (défaut : 90)
-#   S3   : SETLINE_COPIE_S3_ENDPOINT (https), SETLINE_COPIE_S3_REGION, SETLINE_COPIE_S3_BUCKET
-#          (seau, suivi d'un dossier au besoin : seau/setlines), SETLINE_COPIE_S3_ACCESS_KEY,
-#          SETLINE_COPIE_S3_SECRET_KEY
-#   SFTP : SETLINE_COPIE_SFTP_HOST, SETLINE_COPIE_SFTP_PORT (défaut 22), SETLINE_COPIE_SFTP_USER,
-#          SETLINE_COPIE_SFTP_PATH ; clé privée /copie/cle et empreinte du serveur
-#          /copie/known_hosts (dossier « copie » du kit, monté en lecture seule)
+#   SETLINE_COPIE              empty: no copy (nothing is touched); s3; sftp
+#   SETLINE_COPIE_JOURS        retention at the destination, in days (default: 90)
+#   S3:   SETLINE_COPIE_S3_ENDPOINT (https), SETLINE_COPIE_S3_REGION, SETLINE_COPIE_S3_BUCKET
+#         (bucket, optionally followed by a folder: bucket/setlines), SETLINE_COPIE_S3_ACCESS_KEY,
+#         SETLINE_COPIE_S3_SECRET_KEY
+#   SFTP: SETLINE_COPIE_SFTP_HOST, SETLINE_COPIE_SFTP_PORT (default 22), SETLINE_COPIE_SFTP_USER,
+#         SETLINE_COPIE_SFTP_PATH; private key /copie/cle and server fingerprint
+#         /copie/known_hosts (the kit's "copie" folder, mounted read-only)
 #
-# Seules les archives chiffrées (setline-*.tar.enc) partent ; une archive en clair arrête tout.
-# État lu par l'agent et la console, sans destination ni secret : etat/copie.json (date de la
-# dernière copie réussie, nombre d'archives là-bas, dernière erreur). Les accès ne sont jamais
-# écrits dans un fichier ni dans le journal : rclone les lit dans son environnement.
+# Only encrypted archives (setline-*.tar.enc) are sent; a plaintext archive stops everything.
+# Status read by the agent and the console, with no destination and no secret: etat/copie.json
+# (date of the last successful copy, number of archives there, last error). Credentials are never
+# written to a file or to the log: rclone reads them from its environment.
+case "${1:-}" in -h|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$0"; exit 0 ;; esac
 set -eu
 DIR=${BACKUP_DIR:-/backups}
 ETAT=$DIR/etat

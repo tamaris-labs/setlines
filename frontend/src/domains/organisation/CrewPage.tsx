@@ -255,7 +255,7 @@ export function CrewPage() {
 
       {tab === 'people' ? (
         <Card className="overflow-hidden">
-          <CardHeader title={`${people.data?.length ?? '…'} personnes`} subtitle={tr('Repasser quelqu\'un en Lecteur libère son siège')} />
+          <CardHeader title={tr('{n} personnes', { n: people.data?.length ?? '…' })} subtitle={tr('Repasser quelqu\'un en Lecteur libère son siège')} />
           {mobile ? (
             // Au téléphone, une ligne par personne, à plat (revue des parcours 0.9.2, C10) : le tableau
             // de six colonnes coupait le rôle ; motif des lignes denses de DataTable

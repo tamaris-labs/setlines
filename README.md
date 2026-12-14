@@ -4,9 +4,8 @@ Gestion de projets et de portefeuille, conçue d'abord pour les collectivités e
 équipes : simple par défaut, complète quand on l'active. Ce dépôt contient le **socle**, logiciel
 libre sous la Licence publique de l'Union européenne (EUPL 1.2).
 
-*Project and portfolio management for local authorities and small teams. This repository holds
-the open-source core, under the European Union Public Licence (EUPL 1.2). The interface and the
-documentation are in French; an English interface is available.*
+*Project and portfolio management for local authorities and small teams, under the EUPL 1.2:
+[English version of this file](README.en.md). The interface is available in French and English.*
 
 - Site et démonstration en ligne : <https://setlines.fr>
 - Télécharger le kit d'installation signé : <https://setlines.fr/telecharger.html>
@@ -29,7 +28,7 @@ documentation are in French; an English interface is available.*
 - **Données personnelles** : export et effacement par personne, cloisonnement des organisations
   dans la base (PostgreSQL, sécurité au niveau des lignes).
 
-Une **version Pro**, sous licence commerciale de l'éditeur, ajoute des fonctions pour les
+Une **version Pro** ajoute des fonctions pour les
 grandes organisations (stockage Microsoft 365 et Google Drive, lien avec le dépôt de code et
 Jira, provisionnement SCIM, webhooks, rapports programmés, export PowerPoint…). Elle n'est pas dans ce dépôt.
 

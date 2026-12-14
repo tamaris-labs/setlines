@@ -753,7 +753,10 @@ def project_activity(project_id: uuid.UUID, ctx: Ctx):
     if access.vendor_view:  # un prestataire ne lit que ses propres actions dans le journal
         query = query.where(ActivityLog.user_id == ctx.user.id)
     if not access.can_see_amounts:  # budget, commandes, factures, financements (vérif. 0.3.0)
+        from app.core.exports import BUDGET_EXPORTS  # et les exports du budget (1.1.3)
+
         query = query.where(~ActivityLog.summary.contains("€"))
+        query = query.where(ActivityLog.summary.not_in(BUDGET_EXPORTS))
     if not access.can_see_risks:  # règle Q3 : ni risques ni arbitrages (panel 0.6.9)
         query = query.where(
             ActivityLog.action != "arbitration", ~ActivityLog.action.startswith("risk")

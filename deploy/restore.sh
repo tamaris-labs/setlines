@@ -1,19 +1,20 @@
 #!/bin/sh
-# Restauration d'une sauvegarde de Setlines : REMPLACE la base et les fichiers déposés.
+# Restores a Setlines backup: REPLACES the database and the uploaded files.
 #
-#   restore.sh /backups/setline-AAAAMMJJ-HHMMSS.tar[.enc]
+#   restore.sh /backups/setline-YYYYMMDD-HHMMSS.tar[.enc]
 #
-# Arrêtez d'abord l'application (docker compose stop api watch mailbox web), puis relancez-la ensuite.
-# Variables : comme backup.sh (PG*, STORAGE_DIR, BACKUP_PASSPHRASE pour une archive chiffrée) ;
-# RESTORE_PGUSER et RESTORE_PGPASSWORD : compte propriétaire, s'il diffère de PGUSER (B-19).
+# Stop the application first (docker compose stop api watch mailbox web), then start it again.
+# Variables: as for backup.sh (PG*, STORAGE_DIR, BACKUP_PASSPHRASE for an encrypted archive);
+# RESTORE_PGUSER and RESTORE_PGPASSWORD: owner account, if it differs from PGUSER.
 #
-#   restore.sh --env /backups/setline-….tar.enc > .env
-# Machine neuve (B-02, rc.25) : écrit sur la sortie la configuration (.env) jointe à l'archive
-# chiffrée, sans rien restaurer. Seule la phrase BACKUP_PASSPHRASE, gardée au coffre, est requise.
+#   restore.sh --env /backups/setline-....tar.enc > .env
+# New machine: writes to standard output the configuration (.env) stored in the encrypted
+# archive, without restoring anything. Only the BACKUP_PASSPHRASE, kept in the safe, is needed.
 #
-# Formats 1 (fichiers.tar dans l'archive) et 2 (1.0.6 : dossier fichiers/, archive lue en flux,
-# sans copie déchiffrée sur le disque). Après la restauration, les pièces enregistrées en base dont
-# le fichier manque sont comptées et listées (SL-05) : rien n'est effacé, l'exploitant décide.
+# Formats 1 (fichiers.tar inside the archive) and 2 (fichiers/ folder, archive read as a stream,
+# with no decrypted copy on disk). After the restore, attachments recorded in the database whose
+# file is missing are counted and listed: nothing is deleted, the operator decides.
+case "${1:-}" in -h|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$0"; exit 0 ;; esac
 set -eu
 ENV_ONLY=""
 if [ "${1:-}" = "--env" ]; then

@@ -1,19 +1,19 @@
 #!/bin/sh
-# Restauration d'une instance depuis une de ses propres sauvegardes, sur la même machine
-# (0.1.1, docs/etudes/restauration-console.md). Lancée par l'agent de la console (action
-# « restauration ») ou à la main :
+# Restores an instance from one of its own backups, on the same machine. Run by the console
+# agent ("restore" action) or by hand:
 #
-#   restaurer.sh ovh <demo|essai> <archive>      VPS (deploy/ovh/setline.sh)
-#   restaurer.sh kit <dossier du kit> <archive>  instance du kit (docker compose)
+#   restaurer.sh ovh <demo|essai> <archive>      hosted server (publisher's platform only)
+#   restaurer.sh kit <kit folder> <archive>      kit instance (docker compose)
 #
-# <archive> : nom seul, setline-AAAAMMJJ-HHMMSS.tar[.enc], présent dans les sauvegardes de
-# l'instance. La phrase de chiffrement ne quitte pas la machine : restore.sh tourne dans le
-# conteneur « backup », qui la lit dans le .env de l'instance.
+# <archive>: file name only, setline-YYYYMMDD-HHMMSS.tar[.enc], present in the instance's
+# backups. The passphrase never leaves the machine: restore.sh runs in the "backup" container,
+# which reads it from the instance's .env.
 #
-# Déroulé : sauvegarde de sécurité de l'état actuel, arrêt de l'application, restauration,
-# droits du rôle applicatif, relance, contrôle de santé. Si la restauration échoue, la sauvegarde
-# de sécurité est remise en place et l'application relancée : le script sort alors en erreur.
-# Une machine perdue se restaure toujours sur site (restore.sh --env, phrase du coffre).
+# Steps: safety backup of the current state, application stopped, restore, application role
+# rights, restart, health check. If the restore fails, the safety backup is put back and the
+# application restarted: the script then exits with an error.
+# A lost machine is always restored on site (restore.sh --env, passphrase from the safe).
+case "${1:-}" in -h|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$0"; exit 0 ;; esac
 set -u
 
 MODE=${1:-}

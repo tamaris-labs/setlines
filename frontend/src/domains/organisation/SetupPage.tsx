@@ -144,6 +144,10 @@ export function SetupPage() {
   const hidden = useHidden(me)
   const size = sizeOf(hidden)
   const hosting = useQuery({ ...hostingQuery, enabled: !me?.second_factor_due })
+  // Onglet demandé par l'adresse mais absent ici (hébergement non relié, conformité masquée) :
+  // les Référentiels, plutôt qu'un panneau vide (vérification des profils, 1.1.3)
+  const absent = (tab === 'hebergement' && !hosting.isPending && !hosting.data) || (tab === 'conformite' && hidden.has('compliance'))
+  const shown = absent ? 'referentiels' : tab
   // Le paramétrage d'une fonction masquée se masque avec elle (demande du 12 novembre)
   // Double facteur exigé et pas encore passé (lot EK) : rien d'autre que son activation
   if (me?.second_factor_due) return <SecondFactorGate title={tr('Réglages')} />
@@ -156,8 +160,8 @@ export function SetupPage() {
           feuille « Aller à », par groupe ; l'ordinateur garde ses onglets groupés */}
       {(() => {
         const groups = SETUP_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => (i.id !== 'hebergement' || hosting.data) && (i.id !== 'conformite' || !hidden.has('compliance'))) }))
-        const group = groups.find((g) => g.items.some((i) => i.id === tab)) ?? groups[0]
-        const item = group.items.find((i) => i.id === tab) ?? group.items[0]
+        const group = groups.find((g) => g.items.some((i) => i.id === shown)) ?? groups[0]
+        const item = group.items.find((i) => i.id === shown) ?? group.items[0]
         return (
           <>
             <SectionSelect className="-mx-gutter px-gutter" icon={<item.Icon size={18} stroke={1.8} aria-hidden="true" />} section={group.label} view={item.label} open={sheet} onOpen={() => setSheet(true)} />
@@ -179,12 +183,12 @@ export function SetupPage() {
                       <a
                         key={i.id}
                         href={setupHref(i.id)}
-                        aria-current={i.id === tab ? 'page' : undefined}
-                        className={cn('flex min-h-[var(--sl-target-min)] items-center gap-2 rounded-ui-sm px-3 no-underline', i.id === tab ? 'bg-sunken font-semibold text-ink' : 'text-ink hover:bg-sunken')}
+                        aria-current={i.id === shown ? 'page' : undefined}
+                        className={cn('flex min-h-[var(--sl-target-min)] items-center gap-2 rounded-ui-sm px-3 no-underline', i.id === shown ? 'bg-sunken font-semibold text-ink' : 'text-ink hover:bg-sunken')}
                       >
                         <i.Icon size={18} stroke={1.8} aria-hidden="true" className="shrink-0 text-muted" />
                         <span className="min-w-0 flex-1">{i.label}</span>
-                        {i.id === tab && <IconCheck size={16} stroke={2} aria-hidden="true" className="shrink-0 text-accent" />}
+                        {i.id === shown && <IconCheck size={16} stroke={2} aria-hidden="true" className="shrink-0 text-accent" />}
                       </a>
                     ))}
                   </section>
@@ -195,7 +199,7 @@ export function SetupPage() {
         )
       })()}
       <BackupPhraseReminder />
-      <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-4">
+      <Tabs value={shown} onValueChange={setTab} className="flex flex-col gap-4">
         <div className="grid gap-x-4 gap-y-3 lg:grid-cols-4">
           {/* La taille de l’organisation en tête (0.3.1) : on la lit ici, on la change dans Fonctions */}
           <div className="flex min-w-0 flex-col gap-1">

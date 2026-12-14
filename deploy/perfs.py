@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Performances d'une instance, lues dans le journal de son serveur web (0.1.15).
+"""Performance of an instance, read from its web server log.
 
-    deploy/ovh/setline.sh demo logs --no-log-prefix --since 1h web | python3 deploy/perfs.py
+    docker compose logs --no-log-prefix --since 1h web | python3 deploy/perfs.py
     ... | python3 deploy/perfs.py --apdex 500 --lentes 10
 
-Pour l'API seulement : nombre d'appels, médiane, p95, p99, Apdex (satisfaisant ≤ T, tolérable ≤ 4 T,
-frustrant au-delà ou en erreur 5xx), taux d'erreur, puis les routes les plus lentes au p95.
-Lit le format `setline` de frontend/nginx.conf ; les autres lignes sont ignorées. Rien n'est écrit.
+API only: number of calls, median, p95, p99, Apdex (satisfied <= T, tolerating <= 4 T,
+frustrated beyond that or on a 5xx error), error rate, then the slowest routes at p95.
+Reads the `setline` log format of frontend/nginx.conf; other lines are ignored. Nothing is written.
 """
 
 import argparse
@@ -40,8 +40,8 @@ def summary(rows: list[tuple[float, int]], apdex: float) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--apdex", type=float, default=500, help="seuil T de l'Apdex, en ms")
-    parser.add_argument("--lentes", type=int, default=8, help="nombre de routes lentes affichées")
+    parser.add_argument("--apdex", type=float, default=500, help="Apdex threshold T, in ms")
+    parser.add_argument("--lentes", type=int, default=8, help="number of slow routes shown")
     args = parser.parse_args()
     routes: dict[str, list[tuple[float, int]]] = defaultdict(list)
     for line in sys.stdin:

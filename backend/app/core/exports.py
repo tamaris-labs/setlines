@@ -48,6 +48,8 @@ LABEL = {
     "programme-pdf": "Dossier du programme exporté en PDF",
     "portfolio-pdf": "Tableau de bord du portefeuille exporté en PDF",
 }
+#: Exports qui disent qu'un budget a été lu : retirés du journal de qui ne voit pas les montants
+BUDGET_EXPORTS = [LABEL[k] for k in ("budget-csv", "budget-xlsx", "portfolio-budget-xlsx")]
 
 
 class ExportIn(BaseModel):

@@ -1,20 +1,24 @@
 #!/bin/sh
-# Sauvegarde de Setlines : la base (pg_dump) et les fichiers déposés, dans une seule archive.
+# Setlines backup: the database (pg_dump) and the uploaded files, in a single archive.
 #
-#   BACKUP_DIR        dossier des archives (défaut : /backups)
-#   STORAGE_DIR       fichiers déposés (défaut : /storage)
-#   BACKUP_KEEP_DAYS  conservation, en jours (défaut : 30)
-#   BACKUP_PASSPHRASE phrase de chiffrement (AES-256, openssl), 12 caractères au moins : OBLIGATOIRE
-#   BACKUP_ALLOW_PLAINTEXT=true  seule échappée, pour un essai jetable : archive en clair
-#   ENV_FILE          configuration de l'instance (.env), jointe à l'archive chiffrée (défaut : /deploy/env)
-#   PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE : accès à la base
+#   sh backup.sh             one backup now (e.g. docker compose exec backup sh /deploy/backup.sh)
 #
-# La base cloisonne les organisations (RLS) : la sauvegarde lit en accès système.
+#   BACKUP_DIR        archive folder (default: /backups)
+#   STORAGE_DIR       uploaded files (default: /storage)
+#   BACKUP_KEEP_DAYS  retention, in days (default: 30)
+#   BACKUP_PASSPHRASE encryption passphrase (AES-256, openssl), at least 12 characters: REQUIRED
+#   BACKUP_ALLOW_PLAINTEXT=true  only way around it, for a throwaway trial: plaintext archive
+#   ENV_FILE          instance configuration (.env), added to the encrypted archive
+#                     (default: /deploy/env)
+#   PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE: database access
 #
-# Format 2 (1.0.6, E8 de l'audit 1.0.5) : l'archive est écrite en flux (tar puis chiffrement, sans
-# copie intermédiaire des fichiers ni archive en clair sur le disque) ; les fichiers déposés y sont
-# sous « fichiers/ ». Avant de commencer, l'espace libre est comparé à ce qu'il faut : sinon, refus
-# sans rien écrire. restore.sh lit les formats 1 et 2.
+# The database isolates organisations (row-level security): the backup reads with system access.
+#
+# Format 2: the archive is written as a stream (tar, then encryption, with no intermediate copy of
+# the files and no plaintext archive on disk); uploaded files are under "fichiers/". Before
+# starting, free space is compared with what is needed: otherwise it refuses and writes nothing.
+# restore.sh reads formats 1 and 2.
+case "${1:-}" in -h|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$0"; exit 0 ;; esac
 set -eu
 BACKUP_DIR=${BACKUP_DIR:-/backups}
 STORAGE_DIR=${STORAGE_DIR:-/storage}

@@ -4196,6 +4196,23 @@ def test_activity_hides_amounts_from_who_cannot_see_them(as_user):
         assert "31 415" not in pdf_text(pdf) and "Fonds régional" not in pdf_text(pdf)
 
 
+def test_activity_hides_budget_exports_from_who_cannot_see_amounts(as_user):
+    """Vérification des profils 1.1.3 : un invité client lisait dans le journal du projet qui avait
+    exporté le budget en Excel, alors que le budget lui est fermé. Ces exports suivent les
+    montants ; les autres exports restent lisibles."""
+    julie = as_user("Julie Bernard")
+    m365 = named(julie, "Messagerie et agendas")["id"]
+    for kind in ("budget-csv", "gantt-pdf"):
+        sent = julie.post("/api/exports", json={"kind": kind, "project_id": m365})
+        assert sent.status_code == 204, sent.text
+    full = [a["summary"] for a in julie.get(f"/api/projects/{m365}/activity").json()]
+    assert "Commandes et factures exportées en CSV" in full and "Planning exporté en PDF" in full
+    nadia = as_user("Nadia Haddad")  # lit le projet, montants masqués
+    seen = [a["summary"] for a in nadia.get(f"/api/projects/{m365}/activity").json()]
+    assert "Commandes et factures exportées en CSV" not in seen
+    assert "Planning exporté en PDF" in seen
+
+
 def test_ms_project_export_and_group_move_by_profile(as_user):
     """0.4.0 : l'export MS Project suit l'export Excel (membres qui lisent le planning ; invités
     et prestataires n'exportent pas ; invisible : introuvable). Le déplacement groupé est un seul

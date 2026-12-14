@@ -1,4 +1,8 @@
 # Démarrer avec Setlines en 30 minutes
+<!-- depot -->
+
+*[English version](demarrage.en.md)*
+<!-- /depot -->
 
 Pour l'administrateur ou l'administratrice d'une organisation, une fois Setlines installé (voir
 [`installation.md`](installation.md)) ou l'espace créé par l'éditeur. À la fin de ces 30

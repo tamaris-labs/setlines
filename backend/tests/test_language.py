@@ -43,3 +43,13 @@ def test_a_demo_profile_keeps_no_language(client, db):
 
 def test_anonymous_cannot_set_a_language(anonymous):
     assert anonymous.put("/api/auth/me/language", json={"language": "en"}).status_code == 401
+
+
+def test_the_organisation_journal_is_read_in_english(client):
+    """Vérification des profils 1.1.3 : en anglais, le journal de l'organisation écrivait
+    « Connexion : … ». Il se relit dans la langue de l'écran, comme celui du projet."""
+    english = client.get("/api/admin/activity", headers={"X-Setline-Lang": "en"}).json()
+    assert any(e["summary"].startswith("Sign-in: ") for e in english)
+    assert not any(e["summary"].startswith("Connexion : ") for e in english)
+    french = client.get("/api/admin/activity").json()
+    assert any(e["summary"].startswith("Connexion : ") for e in french)

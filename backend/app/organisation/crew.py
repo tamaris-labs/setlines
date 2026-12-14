@@ -17,7 +17,7 @@ from sqlalchemy import func, select
 
 from app.core.access import CEILING, LEVEL, Seat, capped, highest, seat_of
 from app.core.auth import Context, Ctx, SettingsDep, load_actor, login_link, send_mail
-from app.core.i18n import lang_of
+from app.core.i18n import lang_of, translate
 from app.core.i18n import t as say
 from app.core.refusals import Refusal, invalid
 from app.identity.account import ACCOUNT_LABEL, ROLE_LABEL
@@ -675,7 +675,10 @@ def global_activity(ctx: Ctx, limit: int = 100) -> list[GlobalActivityOut]:
         .order_by(ActivityLog.created_at.desc())
         .limit(min(max(limit, 1), 500))
     ).all()
+    lang = lang_of(ctx.user)  # journal écrit en français, relu dans la langue de chacun (1.1.3)
     return [
-        GlobalActivityOut.model_validate(entry).model_copy(update={"project_name": name})
+        GlobalActivityOut.model_validate(entry).model_copy(
+            update={"project_name": name, "summary": translate(entry.summary, lang)}
+        )
         for entry, name in rows
     ]

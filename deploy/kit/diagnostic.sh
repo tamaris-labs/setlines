@@ -1,13 +1,13 @@
 #!/bin/sh
-# Diagnostic de l'installation, sans aucun secret (0.2.3, A18) : version, services, santé,
-# certificat, sauvegardes, espace disque, derniers avertissements. Écrit un fichier à joindre à
-# une demande d'aide ; rien n'est envoyé.
+# Installation diagnostic, with no secret: version, services, health, certificate, backups, disk
+# space, latest warnings. Writes a file to attach to a support request; nothing is sent.
 #
-#   sudo sh diagnostic.sh            fichier diagnostic-AAAAMMJJ-HHMM.txt dans ce dossier
-#   sudo sh diagnostic.sh -          à l'écran
+#   sudo sh diagnostic.sh            file diagnostic-YYYYMMDD-HHMM.txt in this folder
+#   sudo sh diagnostic.sh -          on screen
 #
-# Jamais dans le fichier : mots de passe, clés, jetons, phrase des sauvegardes, contenu de la
-# base. Les adresses de courriel sont masquées (d…@domaine), les liens de connexion aussi.
+# Never in the file: passwords, keys, tokens, backup passphrase, database content. Email
+# addresses are masked (d...@domain), and so are sign-in links.
+case "${1:-}" in -h|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$0"; exit 0 ;; esac
 set -u
 cd "$(dirname "$0")" || exit 1
 SORTIE=${1:-diagnostic-$(date +%Y%m%d-%H%M).txt}

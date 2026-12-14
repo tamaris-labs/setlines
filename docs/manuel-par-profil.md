@@ -49,7 +49,7 @@ voit que ce que vous voyez.
 | Créer un projet | non | non | non² | oui | oui |
 | Lancer un projet | non | non | oui, le sien | oui | oui |
 | Instruire les demandes | non | non | oui | oui | oui |
-| Arbitrer entre les projets | non | non | non | oui | oui |
+| Arbitrer entre les projets | non | non | non³ | oui | oui |
 | Gérer personnes, droits, réglages | non | non | non | non | oui |
 
 ¹ *(0.1.9)* Un lecteur sur toute l'organisation, une direction ou un portefeuille (directeur
@@ -59,6 +59,10 @@ restreints, sans rien modifier.
 ² *(0.2.1)* Un projet se crée par un pilote ou l'administration, ou par qui a un rôle de
 responsable sur un portefeuille. Le responsable d'un projet le reçoit ainsi, ou d'une demande
 acceptée ; il le monte et le lance ensuite.
+
+³ *(1.1.3)* Le responsable d'un projet ouvre l'écran Arbitrage en lecture : il voit la
+capacité et les projets de son périmètre (les autres sont comptés comme non visibles), sans
+valider de scénario.
 
 Deux types de compte complètent ce tableau. L'**invité** (assistance à maîtrise d'ouvrage, élu,
 client, partenaire) a un rôle sur ses projets seulement, avec une date de fin d'accès. S'il ne

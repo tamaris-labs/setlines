@@ -1,7 +1,9 @@
 # Sécurité de Setlines
 
+*[English version](SECURITY.en.md)*
+
 Setlines existe en deux éditions construites du même code : le **socle**, sous licence EUPL 1.2,
-et la **version Pro**, sous licence commerciale. Cette politique vaut pour les deux.
+et la **version Pro**. Cette politique vaut pour les deux.
 
 ## Signaler une vulnérabilité
 

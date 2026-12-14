@@ -1,14 +1,15 @@
 #!/bin/sh
-# Signe le kit d'installation (B-06, rc.25) avec la clé Ed25519 de l'éditeur :
+# Signs the installation kit with the publisher's Ed25519 key:
 #
-#   KIT_SIGNING_KEY="<clé privée PEM>" sh deploy/kit/signer-kit.sh <dossier du kit> [kit.zip]
+#   KIT_SIGNING_KEY="<PEM private key>" sh deploy/kit/signer-kit.sh <kit folder> [kit.zip]
 #
-# - <dossier>/SHA256SUMS.sig : signature de la liste des empreintes ; installer.sh la vérifie
-#   avec la clé publique de l'agent (agent/setline-agent.py) et refuse un kit non signé ;
-# - <kit.zip>.sig : signature du zip lui-même, à vérifier avant de l'ouvrir (LISEZMOI.md) :
+# - <folder>/SHA256SUMS.sig: signature of the checksum list; installer.sh checks it with the
+#   agent's public key (agent/setline-agent.py) and refuses an unsigned kit;
+# - <kit.zip>.sig: signature of the zip itself, to check before opening it (LISEZMOI.md):
 #     openssl pkeyutl -verify -pubin -inkey cle-editeur.pem -rawin -in setline-kit-X.zip \
 #       -sigfile setline-kit-X.zip.sig
-# Les signatures sont brutes (64 octets). Demande OpenSSL 3.
+# Signatures are raw (64 bytes). Requires OpenSSL 3.
+case "${1:-}" in -h|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$0"; exit 0 ;; esac
 set -eu
 DIR=${1:?Indiquez le dossier du kit}
 ZIP=${2:-}

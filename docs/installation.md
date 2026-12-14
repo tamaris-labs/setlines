@@ -1,4 +1,8 @@
 # Installer Setlines sur un serveur de votre organisation
+<!-- depot -->
+
+*[English version](installation.en.md)*
+<!-- /depot -->
 
 Ce guide s'adresse à la personne ou au service qui installe Setlines sur l'infrastructure de
 l'organisation (la DSI, le service informatique ou le prestataire). Comptez une

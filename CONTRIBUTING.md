@@ -1,5 +1,7 @@
 # Contribuer à Setlines
 
+*[English version](CONTRIBUTING.en.md)*
+
 Merci de votre intérêt. Setlines est un logiciel libre (EUPL 1.2), conçu d'abord pour les
 collectivités. Les échanges se font en français ; une issue en anglais reçoit une réponse.
 
