@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { dansCetArbre } from '../test/socle'
 
 /**
  * Garde-fous de la 0.7.3 (composants visuels et téléphone ; plan-0.7.3.md) : ce que la version a
@@ -53,7 +54,7 @@ describe('composants visuels (lot 1)', () => {
       'domains/arbitrage/PeakBudget.tsx',
       'domains/governance/DecisionsPage.tsx',
       'domains/projects/ScaleTeamPanel.tsx',
-    ])
+    ].filter(dansCetArbre))
   })
 
   it('un rayon vient des jetons, jamais de pixels', () => {

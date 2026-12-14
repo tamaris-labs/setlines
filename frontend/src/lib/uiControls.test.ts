@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { dansCetArbre } from '../test/socle'
 
 // Contrôles de la 0.7.1 (lot 6 ; cahier des composants, § 6). Ils lisent les sources, comme
 // primaryActions.test.ts. Les listes gelées ne font que baisser : un fichier migré en sort
@@ -29,7 +30,7 @@ describe('contrôles de la 0.7.1', () => {
   it('une fenêtre de saisie passe par la coque commune', () => {
     const now = sources.filter((s) => s.file.endsWith('.tsx') && rawFormDialog(s.text)).map((s) => s.file)
     expect(now.filter((f) => !FORM_DIALOGS.includes(f)), 'fenêtre à formulaire hors de FormShell').toEqual([])
-    expect(FORM_DIALOGS.filter((f) => !now.includes(f)), 'fichier migré : le retirer de FORM_DIALOGS').toEqual([])
+    expect(FORM_DIALOGS.filter((f) => dansCetArbre(f) && !now.includes(f)), 'fichier migré : le retirer de FORM_DIALOGS').toEqual([])
   })
 
   it('une erreur de l’API se notifie par notifyError', () => {
@@ -41,7 +42,7 @@ describe('contrôles de la 0.7.1', () => {
     )
     const over = Object.entries(now).filter(([f, n]) => n > (ERROR_TOASTS[f] ?? 0))
     expect(over, 'toast.error(….message) : passer par notifyError (lib/apiError.ts)').toEqual([])
-    const lower = Object.entries(ERROR_TOASTS).filter(([f, n]) => (now[f] ?? 0) < n)
+    const lower = Object.entries(ERROR_TOASTS).filter(([f, n]) => dansCetArbre(f) && (now[f] ?? 0) < n)
     expect(lower, 'notifications migrées : baisser ERROR_TOASTS').toEqual([])
   })
 })

@@ -8,6 +8,7 @@ import type { ProjectDetail } from '../api'
 import type { ContentOut } from '../api/agile'
 import { IncrementContent } from '../domains/projects/IncrementContent'
 import { renderScreen, stubApi, stubBrowser, type Rendered } from './renderScreen'
+import { proPresente } from './socle'
 
 const ID = 'prog-1'
 const programme = { id: ID, name: 'Services en ligne', kind: 'program', children: [], access: { can_edit: true } } as unknown as ProjectDetail
@@ -92,7 +93,9 @@ describe('features et objectifs d’un incrément', () => {
     expect(shown.container.querySelectorAll('details').length).toBe(2)
     const text = shown.container.textContent ?? ''
     expect(text).toContain('En retard · 2 sur 9 stories')
-    expect(text).toContain('La répartition de la capacité reste sur ordinateur et tablette.')
+    // La répartition de la capacité vient de la version Pro : sans elle, rien à renvoyer à l'ordinateur
+    if (proPresente) expect(text).toContain('La répartition de la capacité reste sur ordinateur et tablette.')
+    else expect(text).not.toContain('répartition de la capacité')
     expect(text).not.toContain('Modifier la répartition')
   })
 })

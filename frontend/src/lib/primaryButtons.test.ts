@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { screens } from '../test/sourceScreens'
+import { dansCetArbre } from '../test/socle'
 
 // Un bouton plein par zone (décision 7 du 3 décembre, cahier des composants 0.7, § 3.5) : au plus
 // un variant="primary" par fichier. Les fichiers déjà au-delà sont gelés avec leur compte, qui ne
@@ -38,6 +39,7 @@ describe('un bouton plein par zone', () => {
 
   it('la liste gelée ne fait que baisser : un compte revenu sous son plafond se met à jour', () => {
     const stale = Object.entries(FROZEN).filter(([f, n]) => {
+      if (!dansCetArbre(f)) return false
       try {
         return count(f) < n
       } catch {

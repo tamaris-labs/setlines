@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { dansCetArbre } from '../test/socle'
 
 /**
  * Garde-fous de la 0.7.2 (navigation, états, messages ; plan-0.7.2.md, étape E) : ce que la
@@ -57,7 +58,7 @@ describe('états (lot 2)', () => {
   })
 
   it('la liste gelée ne garde que des requêtes encore muettes', () => {
-    expect(SILENT.filter((path) => !silent.includes(path))).toEqual([])
+    expect(SILENT.filter((path) => dansCetArbre(path) && !silent.includes(path))).toEqual([])
   })
 })
 

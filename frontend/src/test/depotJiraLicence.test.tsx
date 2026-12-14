@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { fakeMe, renderScreen, stubApi, stubBrowser, type Rendered } from './renderScreen'
 import { DevLinksSection } from '../domains/organisation/DevLinksSection'
+import { proPresente } from './socle'
 
 let shown: Rendered | null = null
 
@@ -47,7 +48,8 @@ describe('Dépôt de code et Jira dans Réglages › Fonctions', () => {
     expect(devCalls(calls)).toEqual([])
   })
 
-  it('avec la licence, la section paraît', async () => {
+  // Le panneau vient de la version Pro : sans elle (socle publié), la licence n'a rien à ouvrir
+  it.runIf(proPresente)('avec la licence, la section paraît', async () => {
     stubApi({ '/auth/me': { ...fakeMe, hidden_modules: [] }, '/admin/modules': modules([]), ...other })
     shown = await renderScreen(<DevLinksSection />, '#/parametrage?onglet=fonctions')
     expect(shown.errors.map((e) => e.message)).toEqual([])

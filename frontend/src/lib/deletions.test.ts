@@ -4,6 +4,7 @@ import type { Project } from '../api'
 import { changeAsk, changeWeight, replacedBaseline } from './coherence'
 import { setLangForTests } from './i18n'
 import { removalText } from '../domains/projects/CrewPanel'
+import { arbreComplet } from '../test/socle'
 
 /**
  * Règle des suppressions (#180, demande du 4 novembre ; niveau ajouté en rc.26, B-39) :
@@ -187,7 +188,8 @@ describe('suppressions (#180)', () => {
     expect(unknown).toEqual([])
   })
 
-  it('la liste ne garde que des suppressions encore appelées', () => {
+  // Les règles citent aussi des appels de la console et de la version Pro, absentes du socle publié
+  it.runIf(arbreComplet)('la liste ne garde que des suppressions encore appelées', () => {
     const used = new Set(uses().map((u) => u.method))
     expect(Object.keys(RULES).filter((m) => !used.has(m)).sort()).toEqual([])
   })
