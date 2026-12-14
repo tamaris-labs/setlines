@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr" data-style="registre" data-theme="light" data-density="comfortable">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#155E8C" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Setlines" />
+    <meta name="application-name" content="Setlines" />
+    <meta name="description" content="Gestion de projets et de portefeuille" />
+    <title>Setlines</title>
+    <!-- Écran de démarrage (#448, piste 1) : styles ici pour la première image, avant ceux de
+         l'application ; rien de visible avant 400 ms, aucun script en ligne (CSP). -->
+    <style>
+      .sl-dem { --t: .4s; --k: 1; --bg: #ffffff; --ink: #1a1f26; --muted: #5a6470; --accent: #155e8c;
+        --soft: #e3edf6; --pale: color-mix(in srgb, var(--accent) 38%, var(--bg));
+        --relief: color-mix(in srgb, var(--accent) 60%, var(--ink));
+        --lumiere: color-mix(in srgb, var(--accent) 50%, var(--bg)); --eclat: var(--bg);
+        --ombre: color-mix(in srgb, var(--ink) 22%, transparent);
+        position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; overflow: hidden;
+        background: var(--bg); color: var(--ink); text-align: center;
+        font: 14px/1.4 'IBM Plex Sans', system-ui, sans-serif; transition: opacity .2s; }
+      /* Le fond du thème dès la première image ; le dessin seulement après 400 ms */
+      .sl-dem-contenu { position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; padding: 24px 20px 96px;
+        visibility: hidden; animation: sl-dem-vue 0s var(--t) forwards; }
+      .sl-dem[data-theme='dark'] { --bg: #10161c; --ink: #e8edf3; --muted: #a2adba; --accent: #7fb6dc;
+        --soft: #182836; --relief: color-mix(in srgb, var(--accent) 50%, var(--bg));
+        --lumiere: color-mix(in srgb, var(--accent) 25%, var(--ink)); --eclat: var(--ink);
+        --ombre: color-mix(in srgb, var(--accent) 14%, transparent); }
+      .sl-dem.sl-dem-fin { opacity: 0; }
+      .sl-dem-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .sl-dem-logo { --u: calc(clamp(156px, 17vw, 228px) / 52); position: relative; width: calc(var(--u) * 52); aspect-ratio: 52 / 32; perspective: 620px; }
+      .sl-dem-vague { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 90%; }
+      .sl-dem-vague svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+        fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+      .sl-dem .c { stroke: var(--relief); opacity: 0; }
+      .sl-dem .c1 { transform: translateZ(calc(var(--u) * -.7)); } .sl-dem .c2 { transform: translateZ(calc(var(--u) * -1.4)); }
+      .sl-dem .c3 { transform: translateZ(calc(var(--u) * -2.1)); } .sl-dem .c4 { transform: translateZ(calc(var(--u) * -2.7)); }
+      .sl-dem .v1 .c, .sl-dem .v2 .c { stroke: color-mix(in srgb, var(--relief) 40%, var(--bg)); }
+      .sl-dem .face { stroke: var(--accent); }
+      .sl-dem .lum { stroke: url(#sl-dem-lum); opacity: 0; }
+      .sl-dem .eclat { stroke: var(--eclat); stroke-width: 2; stroke-dasharray: 14 100; stroke-dashoffset: 14; opacity: 0; }
+      .sl-dem-ombre { position: absolute; left: 4%; right: 0; bottom: -9%; height: 16%; opacity: .5;
+        background: radial-gradient(closest-side, var(--ombre), transparent); }
+      .sl-dem-nom { margin: 18px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -0.015em; line-height: 1; }
+      .sl-dem-slogan { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+      .sl-dem-mention { margin: 16px 0 0; padding: 3px 10px; border-radius: 3px; background: var(--soft);
+        color: var(--accent); font-size: 13px; font-weight: 600; }
+      .sl-dem-mention:empty { display: none; }
+      .sl-dem-horizon { position: absolute; left: 0; right: 0; bottom: 28px; width: 100%; height: 56px; color: var(--accent); opacity: .55; }
+      .sl-dem .v1 { --d: var(--t); } .sl-dem .v2 { --d: calc(var(--t) + .1s * var(--k)); } .sl-dem .v3 { --d: calc(var(--t) + .24s * var(--k)); }
+      .sl-dem .sl-dem-vague { animation: sl-dem-leve calc(.8s * var(--k)) cubic-bezier(.2, .7, .2, 1) var(--d) both; }
+      .sl-dem .v1, .sl-dem .v2 { animation-name: sl-dem-passe; }
+      .sl-dem .face { animation: sl-dem-paru calc(.22s * var(--k)) linear var(--d) both; }
+      .sl-dem .v1 .face, .sl-dem .v2 .face { animation: sl-dem-paru calc(.22s * var(--k)) linear var(--d) both, sl-dem-pale calc(1.2s * var(--k)) ease-in var(--t) both; }
+      .sl-dem .c { animation: sl-dem-epais calc(.85s * var(--k)) linear var(--d) both; }
+      .sl-dem .lum { animation: sl-dem-lum calc(1.05s * var(--k)) ease-out var(--d) both; }
+      .sl-dem .eclat { animation: sl-dem-eclat calc(.6s * var(--k)) ease-in-out calc(var(--d) + .4s * var(--k)) both; }
+      .sl-dem-ombre { animation: sl-dem-ombre calc(1.1s * var(--k)) ease-out var(--t) both; }
+      .sl-dem-nom { animation: sl-dem-monte calc(.35s * var(--k)) ease-out calc(var(--t) + .35s * var(--k)) both; }
+      .sl-dem-slogan { animation: sl-dem-monte calc(.35s * var(--k)) ease-out calc(var(--t) + .6s * var(--k)) both; }
+      .sl-dem-mention { animation: sl-dem-monte calc(.35s * var(--k)) ease-out calc(var(--t) + .75s * var(--k)) both; }
+      .sl-dem-horizon { animation: sl-dem-trace calc(1.2s * var(--k)) ease-out var(--t) both; }
+      @keyframes sl-dem-vue { to { visibility: visible; } }
+      @keyframes sl-dem-leve {
+        0% { transform: translateZ(-320px) rotateX(84deg) rotateY(-16deg); }
+        55% { transform: translateZ(0) rotateX(-12deg) rotateY(5deg) scale(1.04); }
+        78% { transform: translateZ(0) rotateX(4deg) rotateY(-1deg); }
+        100% { transform: none; } }
+      @keyframes sl-dem-passe { 0% { transform: translateZ(-320px) rotateX(84deg); } 60% { transform: translateZ(0) rotateX(28deg); } 100% { transform: none; } }
+      @keyframes sl-dem-pale { 0%, 62% { stroke: var(--pale); } 100% { stroke: var(--accent); } }
+      @keyframes sl-dem-paru { from { opacity: 0; } }
+      @keyframes sl-dem-epais { 0%, 100% { opacity: 0; } 12%, 82% { opacity: 1; } }
+      @keyframes sl-dem-lum { 0%, 100% { opacity: 0; } 35%, 65% { opacity: 1; } }
+      @keyframes sl-dem-eclat { 0% { opacity: 0; stroke-dashoffset: 14; } 15%, 85% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -100; } }
+      @keyframes sl-dem-ombre { 0% { opacity: 0; transform: scale(1.5, .5); } 55% { opacity: 1; transform: scale(.9, 1.2); } 100% { opacity: .5; transform: none; } }
+      @keyframes sl-dem-monte { from { opacity: 0; transform: translateY(8px); } }
+      @keyframes sl-dem-trace { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+      /* Animations réduites, ou déjà jouée dans la session : le logo fixe (toujours après 400 ms) */
+      @media (prefers-reduced-motion: reduce) { .sl-dem-contenu * { animation: none !important; } }
+      .sl-dem.sl-dem-fixe .sl-dem-contenu * { animation: none !important; }
+      /* Téléphone (retour du propriétaire, 0.3.1) : trop rapide pour être vue, donc ralentie (×1,8) */
+      @media (width < 64rem), (pointer: coarse) { .sl-dem { --k: 1.8; } }
+      /* Première visite de la session (0.3.0) : visible dès la première image, au moins une seconde */
+      .sl-dem.sl-dem-joue { --t: 0s; }
+    </style>
+  </head>
+  <body>
+    <!-- Écran de démarrage (#448) : préparé par public/demarrage.js (chargé plus bas, en async), retiré par src/lib/demarrage.ts -->
+    <div id="sl-demarrage" class="sl-dem">
+      <p class="sl-dem-sr" role="status" id="sl-dem-annonce"></p>
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="sl-dem-w1" pathLength="100" d="M10 44 C15 44 16 38 21 38 C25 38 26 42 23 43" />
+          <path id="sl-dem-w2" pathLength="100" d="M27 44 C32 44 33 31 38 31 C42 31 43 35 40 36" />
+          <path id="sl-dem-w3" pathLength="100" d="M44 44 C49 44 50 20 55 20 C59 20 60 24 57 25" />
+          <linearGradient id="sl-dem-lum" gradientUnits="userSpaceOnUse" x1="14" y1="18" x2="26" y2="46">
+            <stop offset="0" style="stop-color: var(--lumiere)" />
+            <stop offset=".85" style="stop-color: var(--lumiere); stop-opacity: 0" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="sl-dem-contenu">
+      <div class="sl-dem-logo" aria-hidden="true">
+        <div class="sl-dem-ombre"></div>
+        <div class="sl-dem-vague v1"><svg class="c c4" viewBox="8 16 52 32"><use href="#sl-dem-w1" /></svg><svg class="c c3" viewBox="8 16 52 32"><use href="#sl-dem-w1" /></svg><svg class="c c2" viewBox="8 16 52 32"><use href="#sl-dem-w1" /></svg><svg class="c c1" viewBox="8 16 52 32"><use href="#sl-dem-w1" /></svg><svg class="face" viewBox="8 16 52 32"><use href="#sl-dem-w1" /></svg></div>
+        <div class="sl-dem-vague v2"><svg class="c c4" viewBox="8 16 52 32"><use href="#sl-dem-w2" /></svg><svg class="c c3" viewBox="8 16 52 32"><use href="#sl-dem-w2" /></svg><svg class="c c2" viewBox="8 16 52 32"><use href="#sl-dem-w2" /></svg><svg class="c c1" viewBox="8 16 52 32"><use href="#sl-dem-w2" /></svg><svg class="face" viewBox="8 16 52 32"><use href="#sl-dem-w2" /></svg></div>
+        <div class="sl-dem-vague v3"><svg class="c c4" viewBox="8 16 52 32"><use href="#sl-dem-w3" /></svg><svg class="c c3" viewBox="8 16 52 32"><use href="#sl-dem-w3" /></svg><svg class="c c2" viewBox="8 16 52 32"><use href="#sl-dem-w3" /></svg><svg class="c c1" viewBox="8 16 52 32"><use href="#sl-dem-w3" /></svg><svg class="face" viewBox="8 16 52 32"><use href="#sl-dem-w3" /></svg><svg class="lum" viewBox="8 16 52 32"><use href="#sl-dem-w3" /></svg><svg class="eclat" viewBox="8 16 52 32"><use href="#sl-dem-w3" /></svg></div>
+      </div>
+      <p class="sl-dem-nom" aria-hidden="true">setlines</p>
+      <p class="sl-dem-slogan" aria-hidden="true" id="sl-dem-slogan">Prendre la vague au bon moment.</p>
+      <p class="sl-dem-mention" aria-hidden="true" id="sl-dem-mention"></p>
+      <svg class="sl-dem-horizon" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 40 C120 40 160 34 240 34 S360 40 420 40 S540 26 600 26 S700 40 760 40 S880 12 960 12 S1060 40 1120 40 L1200 40" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" /></svg>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script src="/demarrage.js" async></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

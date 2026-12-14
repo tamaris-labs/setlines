@@ -1,0 +1,104 @@
+# Setlines : démonstration et développement (données fictives, connexion par profil).
+# Démarrage : cp .env.example .env && docker compose up --build
+# Installation de production : voir deploy/ et docs/installation.md
+services:
+  db:
+    image: postgres:16.10-alpine
+    environment:
+      POSTGRES_DB: setline
+      POSTGRES_USER: setline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-setline}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U setline -d setline"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      SETLINE_DATABASE_URL: postgresql+psycopg://setline:${POSTGRES_PASSWORD:-setline}@db:5432/setline
+      # Développement : connexion avec le compte de l'image acceptée (B-19 : refusée ailleurs)
+      SETLINE_ENV: ${SETLINE_ENV:-development}
+      SETLINE_SEED_DEMO: ${SETLINE_SEED_DEMO:-true}
+      # Comptes et connexion (section 8 bis du cahier des charges)
+      SETLINE_DEMO_LOGIN: ${SETLINE_DEMO_LOGIN:-true}
+      SETLINE_PUBLIC_URL: ${SETLINE_PUBLIC_URL:-http://localhost:8080}
+      SETLINE_ADMIN_EMAIL: ${SETLINE_ADMIN_EMAIL:-}
+      SETLINE_ADMIN_NAME: ${SETLINE_ADMIN_NAME:-Administrateur}
+      # Console Plateforme · Organisations (adresses séparées par des virgules)
+      SETLINE_PLATFORM_ADMINS: ${SETLINE_PLATFORM_ADMINS:-}
+      # Démonstration à côté d'organisations réelles : refusé au démarrage, sauf ce choix assumé
+      SETLINE_ALLOW_DEMO_WITH_REAL_DATA: ${SETLINE_ALLOW_DEMO_WITH_REAL_DATA:-false}
+      SETLINE_WORKERS: ${SETLINE_WORKERS:-auto}
+      SETLINE_DB_POOL_SIZE: ${SETLINE_DB_POOL_SIZE:-auto}
+      SETLINE_COOKIE_SECURE: ${SETLINE_COOKIE_SECURE:-false}
+      SETLINE_SMTP_HOST: ${SETLINE_SMTP_HOST:-}
+      SETLINE_SMTP_PORT: ${SETLINE_SMTP_PORT:-587}
+      SETLINE_SMTP_USER: ${SETLINE_SMTP_USER:-}
+      SETLINE_SMTP_PASSWORD: ${SETLINE_SMTP_PASSWORD:-}
+      SETLINE_SMTP_FROM: ${SETLINE_SMTP_FROM:-Setlines <no-reply@setline.local>}
+      SETLINE_GITHUB_TOKEN: ${SETLINE_GITHUB_TOKEN:-}
+      SETLINE_GITHUB_REPO: ${SETLINE_GITHUB_REPO:-}
+      # Enregistrements des séances (lot L8), hors base de données
+      SETLINE_STORAGE_DIR: /app/storage
+      SETLINE_RECORDING_MAX_MB: ${SETLINE_RECORDING_MAX_MB:-200}
+      SETLINE_ATTACHMENT_MAX_MB: ${SETLINE_ATTACHMENT_MAX_MB:-25}
+      # Assistants IA (lot L10)
+      SETLINE_SECRET_KEY: ${SETLINE_SECRET_KEY:-}
+      SETLINE_AI_PROVIDER: ${SETLINE_AI_PROVIDER:-none}
+      SETLINE_AI_BASE_URL: ${SETLINE_AI_BASE_URL:-}
+      SETLINE_AI_MODEL: ${SETLINE_AI_MODEL:-}
+      SETLINE_AI_API_KEY: ${SETLINE_AI_API_KEY:-}
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Veille quotidienne : alertes urgentes, purge de l'audio, résumé par courriel (lot L8).
+  # Elle tourne au démarrage puis toutes les 24 heures ; en production, un cron peut la remplacer.
+  watch:
+    build: ./backend
+    command: ["sh", "-c", "sleep 60; while true; do python -m app.collaboration.watch; sleep 86400; done"]
+    environment:
+      SETLINE_DATABASE_URL: postgresql+psycopg://setline:${POSTGRES_PASSWORD:-setline}@db:5432/setline
+      SETLINE_SEED_DEMO: "false"
+      SETLINE_PUBLIC_URL: ${SETLINE_PUBLIC_URL:-http://localhost:8080}
+      SETLINE_SMTP_HOST: ${SETLINE_SMTP_HOST:-}
+      SETLINE_SMTP_PORT: ${SETLINE_SMTP_PORT:-587}
+      SETLINE_SMTP_USER: ${SETLINE_SMTP_USER:-}
+      SETLINE_SMTP_PASSWORD: ${SETLINE_SMTP_PASSWORD:-}
+      SETLINE_SMTP_FROM: ${SETLINE_SMTP_FROM:-Setlines <no-reply@setline.local>}
+      SETLINE_STORAGE_DIR: /app/storage
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      - api
+
+  # Réponses par courriel : relève chaque minute les boîtes réglées (lot DN) ; sans boîte, rien.
+  mailbox:
+    build: ./backend
+    command: ["sh", "-c", "sleep 60; while true; do python -m app.collaboration.mailbox; sleep 60; done"]
+    environment:
+      SETLINE_DATABASE_URL: postgresql+psycopg://setline:${POSTGRES_PASSWORD:-setline}@db:5432/setline
+      SETLINE_SEED_DEMO: "false"
+      SETLINE_PUBLIC_URL: ${SETLINE_PUBLIC_URL:-http://localhost:8080}
+      SETLINE_SECRET_KEY: ${SETLINE_SECRET_KEY:-}
+    depends_on:
+      - api
+
+  web:
+    build: ./frontend
+    environment:
+      SETLINE_MAP_TILES: ${SETLINE_MAP_TILES-ign}
+    ports:
+      - "${SETLINE_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  storage:

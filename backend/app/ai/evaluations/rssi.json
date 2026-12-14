@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Où en est NIS 2 et que préparer avec le référentiel ReCyF ?",
+    "fiche": "01-nis2-et-recyf",
+    "attendu": [
+      "NIS 2",
+      "ReCyF"
+    ]
+  },
+  {
+    "question": "Comment se passe l'homologation de sécurité d'un projet ?",
+    "fiche": "02-homologation",
+    "attendu": [
+      "homologation",
+      "décision"
+    ]
+  },
+  {
+    "question": "Quelles priorités pour le socle d'hygiène informatique ?",
+    "fiche": "03-socle-d-hygiene",
+    "attendu": [
+      "hygiène",
+      "priorités"
+    ]
+  },
+  {
+    "question": "À quels jalons intégrer la sécurité dans un projet ?",
+    "fiche": "04-securite-dans-un-projet",
+    "attendu": [
+      "jalons",
+      "sécurité"
+    ]
+  },
+  {
+    "question": "Comment se préparer à une crise cyber ?",
+    "fiche": "05-crise-cyber",
+    "attendu": [
+      "crise",
+      "avant"
+    ]
+  },
+  {
+    "question": "Comment mener une analyse de risques avec la méthode EBIOS Risk Manager ?",
+    "fiche": "07-analyse-de-risques-ebios",
+    "attendu": [
+      "EBIOS",
+      "ateliers"
+    ]
+  },
+  {
+    "question": "Comment déployer l'authentification multifacteur et gérer les comptes d'administration ?",
+    "fiche": "09-identites-et-acces",
+    "attendu": [
+      "multifacteur",
+      "administration"
+    ]
+  },
+  {
+    "question": "Que vaut la qualification SecNumCloud pour choisir un hébergement cloud ?",
+    "fiche": "12-cloud-et-secnumcloud",
+    "attendu": [
+      "SecNumCloud",
+      "réversibilité"
+    ]
+  }
+]

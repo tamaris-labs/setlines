@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Quels sont les seuils de procédure des marchés publics ?",
+    "fiche": "01-seuils",
+    "attendu": [
+      "seuils",
+      "montant"
+    ]
+  },
+  {
+    "question": "Comment définir le besoin et sourcer avant d'acheter ?",
+    "fiche": "02-definir-le-besoin",
+    "attendu": [
+      "besoin",
+      "sourcer"
+    ]
+  },
+  {
+    "question": "Quelles limites surveiller sur un accord-cadre à bons de commande ?",
+    "fiche": "03-accords-cadres",
+    "attendu": [
+      "accords-cadres",
+      "limites"
+    ]
+  },
+  {
+    "question": "Peut-on modifier un marché en cours d'exécution ?",
+    "fiche": "04-modifier-un-marche",
+    "attendu": [
+      "modifier",
+      "principe"
+    ]
+  },
+  {
+    "question": "Comment appliquer les pénalités de retard du CCAG ?",
+    "fiche": "05-ccag-et-penalites",
+    "attendu": [
+      "CCAG",
+      "pénalités"
+    ]
+  },
+  {
+    "question": "Jusqu'à quel montant un petit achat est-il dispensé de mise en concurrence ?",
+    "fiche": "07-petits-achats-et-procedure-adaptee",
+    "attendu": [
+      "dispense",
+      "60 000"
+    ]
+  },
+  {
+    "question": "Que change la loi Climat et résilience pour les critères environnementaux des marchés ?",
+    "fiche": "08-considerations-environnementales",
+    "attendu": [
+      "Climat et résilience",
+      "critère"
+    ]
+  },
+  {
+    "question": "Comment traiter une offre anormalement basse ?",
+    "fiche": "09-offres-anormalement-basses",
+    "attendu": [
+      "anormalement basse",
+      "justifications"
+    ]
+  }
+]

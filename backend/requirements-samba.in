@@ -1,0 +1,9 @@
+# Dossier réseau au nom de chaque personne (1.0.8) : bibliothèques Kerberos et SMB de l'image
+# du serveur, compilées contre libkrb5 (Dockerfile). Hors de requirements.txt : la CI et les
+# postes n'en ont pas besoin (clients simulés). Verrou figé par bash scripts/verrou-samba.sh
+# (requirements-contraintes.txt : les versions de requirements.txt, écrit le temps du calcul).
+-c requirements-contraintes.txt
+gssapi
+krb5
+pyspnego
+smbprotocol

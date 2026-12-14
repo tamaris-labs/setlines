@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Comment mesurer les impacts d'un changement sur les agents ?",
+    "fiche": "01-mesurer-les-impacts",
+    "attendu": [
+      "impacts",
+      "grille"
+    ]
+  },
+  {
+    "question": "Qui associer et comment gérer le dialogue social ?",
+    "fiche": "02-acteurs-et-dialogue-social",
+    "attendu": [
+      "dialogue social",
+      "encadrement"
+    ]
+  },
+  {
+    "question": "Comment communiquer sur un projet, y compris ce qui ne va pas ?",
+    "fiche": "03-communiquer",
+    "attendu": [
+      "communiquer",
+      "plan"
+    ]
+  },
+  {
+    "question": "Comment organiser la formation aux nouveaux usages ?",
+    "fiche": "04-former",
+    "attendu": [
+      "former",
+      "travail"
+    ]
+  },
+  {
+    "question": "Comment mesurer l'adoption d'un outil livré ?",
+    "fiche": "06-mesurer-l-adoption",
+    "attendu": [
+      "adoption",
+      "indicateurs"
+    ]
+  },
+  {
+    "question": "Comment comprendre et traiter les résistances au changement ?",
+    "fiche": "07-comprendre-les-resistances",
+    "attendu": [
+      "résistance",
+      "cause"
+    ]
+  },
+  {
+    "question": "Quel rôle pour le sponsor et l'encadrement intermédiaire dans le changement ?",
+    "fiche": "08-sponsor-et-encadrement",
+    "attendu": [
+      "sponsor",
+      "encadrement"
+    ]
+  },
+  {
+    "question": "Comment accompagner les usagers éloignés du numérique lors d'une dématérialisation ?",
+    "fiche": "12-dematerialisation-et-usagers",
+    "attendu": [
+      "Défenseur des droits",
+      "accueil"
+    ]
+  }
+]

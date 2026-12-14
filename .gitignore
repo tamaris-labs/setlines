@@ -1,0 +1,30 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+node_modules/
+dist/
+dist-console/
+.DS_Store
+*.tsbuildinfo
+backend/storage/
+deploy/sauvegardes/
+sauvegardes/
+
+# Paquets Python téléchargés (#155)
+*.whl
+deploy/kit-signature/manifeste.json
+deploy/kit-signature/manifeste.sig
+
+# Couverture des tests (B-15, rc.26)
+coverage/
+.coverage
+coverage.json
+
+.jscpd/
+frontend/.openapi.json
+# Tables de clés Kerberos (1.0.8) : secrets de l'organisation, jamais dans le dépôt
+*.keytab

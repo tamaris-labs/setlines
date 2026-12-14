@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Comment cadrer le besoin électrique et la puissance d'un projet ?",
+    "fiche": "01-besoin-et-puissance",
+    "attendu": [
+      "besoin",
+      "puissance"
+    ]
+  },
+  {
+    "question": "Quelle habilitation électrique pour les intervenants ?",
+    "fiche": "02-habilitation",
+    "attendu": [
+      "habilitation",
+      "symbole"
+    ]
+  },
+  {
+    "question": "À quelle périodicité vérifier les installations électriques ?",
+    "fiche": "03-verifications-periodiques",
+    "attendu": [
+      "périodicité",
+      "rapport"
+    ]
+  },
+  {
+    "question": "Que faut-il pour installer des bornes de recharge de véhicules électriques ?",
+    "fiche": "05-bornes-de-recharge",
+    "attendu": [
+      "installateur",
+      "parkings"
+    ]
+  },
+  {
+    "question": "Comment secourir l'alimentation d'une salle informatique ?",
+    "fiche": "06-secours-salle-informatique",
+    "attendu": [
+      "salle informatique",
+      "essayer"
+    ]
+  },
+  {
+    "question": "Quels objectifs fixe le dispositif Éco Énergie Tertiaire et comment déclarer sur OPERAT ?",
+    "fiche": "09-eco-energie-tertiaire",
+    "attendu": [
+      "OPERAT",
+      "2030"
+    ]
+  },
+  {
+    "question": "Quel calendrier pour le décret BACS et le pilotage des bâtiments tertiaires ?",
+    "fiche": "10-pilotage-des-batiments-bacs",
+    "attendu": [
+      "BACS",
+      "290 kW"
+    ]
+  },
+  {
+    "question": "Quelles déclarations DT et DICT avant des travaux à proximité des réseaux ?",
+    "fiche": "14-travaux-a-proximite-des-reseaux",
+    "attendu": [
+      "DICT",
+      "guichet unique"
+    ]
+  }
+]

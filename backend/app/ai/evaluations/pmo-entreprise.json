@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Comment aligner le portefeuille de projets sur la stratégie d'entreprise ?",
+    "fiche": "01-portefeuille-et-strategie",
+    "attendu": [
+      "stratégie",
+      "familles"
+    ]
+  },
+  {
+    "question": "Comment prioriser et arbitrer à capacité réelle ?",
+    "fiche": "02-priorisation-et-arbitrage",
+    "attendu": [
+      "capacité",
+      "arrêter"
+    ]
+  },
+  {
+    "question": "Comment lire la surcharge et le taux d'occupation des équipes ?",
+    "fiche": "03-capacite-et-charge",
+    "attendu": [
+      "surcharge",
+      "occupation"
+    ]
+  },
+  {
+    "question": "Quels seuils d'escalade dans la gouvernance de portefeuille ?",
+    "fiche": "04-gouvernance-et-comites",
+    "attendu": [
+      "escalade",
+      "comité"
+    ]
+  },
+  {
+    "question": "Quels signaux d'alerte sur la rentabilité d'un projet client ?",
+    "fiche": "06-projets-clients-et-rentabilite",
+    "attendu": [
+      "signaux",
+      "rentabilité"
+    ]
+  },
+  {
+    "question": "Comment organiser l'entrée des demandes de projets et leur cadrage ?",
+    "fiche": "07-entree-des-demandes-et-cadrage",
+    "attendu": [
+      "fiche de demande",
+      "cadrage"
+    ]
+  },
+  {
+    "question": "Comment suivre et mesurer les bénéfices attendus d'un projet ?",
+    "fiche": "09-gestion-des-benefices",
+    "attendu": [
+      "bénéfices",
+      "mesure"
+    ]
+  },
+  {
+    "question": "Comment gérer les dépendances entre projets d'un programme ?",
+    "fiche": "11-programmes-et-dependances",
+    "attendu": [
+      "dépendances",
+      "programme"
+    ]
+  }
+]

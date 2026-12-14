@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Que mettre dans une note de cadrage de projet ?",
+    "fiche": "01-cadrage",
+    "attendu": [
+      "cadrage",
+      "note"
+    ]
+  },
+  {
+    "question": "Comment trouver le chemin critique d'un planning ?",
+    "fiche": "03-planning-chemin-critique",
+    "attendu": [
+      "chemin critique",
+      "dépendances"
+    ]
+  },
+  {
+    "question": "Quelle différence entre marge totale et marge libre d'un jalon ?",
+    "fiche": "04-jalons-et-marges",
+    "attendu": [
+      "marge totale",
+      "marge libre"
+    ]
+  },
+  {
+    "question": "Comment calculer le SPI, le CPI et l'estimation à terminaison ?",
+    "fiche": "06-valeur-acquise",
+    "attendu": [
+      "SPI",
+      "CPI"
+    ]
+  },
+  {
+    "question": "Comment construire une matrice RACI ?",
+    "fiche": "08-raci",
+    "attendu": [
+      "RACI",
+      "règles"
+    ]
+  },
+  {
+    "question": "Quel ordre du jour pour un Copil ?",
+    "fiche": "09-instances-copil-coproj",
+    "attendu": [
+      "Copil",
+      "ordre du jour"
+    ]
+  },
+  {
+    "question": "Quelles étapes de recette, VABF et VSR avant la mise en production ?",
+    "fiche": "14-recette-et-mise-en-production",
+    "attendu": [
+      "VABF",
+      "VSR"
+    ]
+  },
+  {
+    "question": "Quels leviers pour rattraper un retard sur un projet ?",
+    "fiche": "20-leviers-de-rattrapage",
+    "attendu": [
+      "périmètre",
+      "renforcer"
+    ]
+  }
+]

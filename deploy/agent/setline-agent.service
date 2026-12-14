@@ -1,0 +1,35 @@
+# Agent de la Console Setlines (rc.22, #177) : relevés et actions de la liste fermée.
+# Installé par : setline-agent enroler … (voir docs/console.md) ; à couper sans rien casser :
+#   systemctl disable --now setline-agent
+[Unit]
+Description=Setlines : agent de la console
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=SETLINE_ROOT=/srv/setline
+ExecStart=/usr/bin/python3 /srv/setline/deploy/agent/setline-agent.py service
+Restart=always
+RestartSec=30
+Nice=5
+# Root, comme les minuteurs existants : il lance les scripts du VPS (docker compose).
+# Durcissement (#187), choisi pour ne gêner ni docker ni les scripts : pas de ProtectSystem ni de
+# ProtectHome (mettre-a-jour.sh recopie les unités dans /etc/systemd ; « docker login » vit dans
+# /root), pas de PrivateTmp (des scripts passent des fichiers à des conteneurs).
+NoNewPrivileges=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+StateDirectory=setline-agent
+ConfigurationDirectory=setline-agent
+# Clés de l'agent : dossier fermé (#193 : systemd signalait 700 contre 755)
+ConfigurationDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,401 @@
+/* --- Style Registre : filets plutôt que cartes, mots en couleur plutôt que pastilles --- */
+
+/* Le menu et la barre du bas sont bleu nuit : leurs composants lisent les mêmes jetons, redéfinis ici */
+[data-style='registre'] .sl-tabbar,
+[data-style='registre'] .sl-rail,
+[data-style='registre'] #navigation-principale {
+  --sl-bg: var(--sl-nav-bg);
+  --sl-surface: var(--sl-nav-bg);
+  --sl-sunken: var(--sl-nav-active);
+  --sl-line: var(--sl-nav-line);
+  --sl-line-strong: var(--sl-nav-muted);
+  --sl-ink: var(--sl-nav-ink);
+  --sl-muted: var(--sl-nav-muted);
+  --sl-hint: var(--sl-nav-muted);
+  --sl-accent: var(--sl-nav-strong);
+  --sl-accent-hover: var(--sl-nav-strong);
+  --sl-accent-ink: var(--sl-nav-bg);
+  --sl-accent-soft: var(--sl-nav-active);
+  --sl-brand: var(--sl-nav-strong);
+  --sl-focus: var(--sl-nav-strong);
+  --sl-rough: var(--sl-nav-badge);
+  --sl-swell: var(--sl-nav-warm);
+  --sl-calm: var(--sl-nav-ink);
+  --sl-tab-pill: var(--sl-nav-pill);
+  background: var(--sl-nav-bg);
+  color: var(--sl-nav-ink);
+  color-scheme: dark;
+}
+[data-style='registre'] .sl-tabbar {
+  --sl-muted: var(--sl-nav-ink);
+  --sl-hint: var(--sl-nav-ink);
+  border-top: 0;
+}
+/* Onglets inactifs un ton plus bas (0.1.7) : l'onglet actif se lit d'abord */
+[data-style='registre'] .sl-tabbar .sl-tab:not([aria-current='page'], [aria-expanded='true']) {
+  color: color-mix(in srgb, var(--sl-nav-ink) 72%, transparent);
+}
+[data-style='registre'] :is(.sl-rail, #navigation-principale) [aria-current='page'] {
+  color: var(--sl-nav-strong);
+}
+@media (width >= 64rem) {
+  [data-style='registre'] #navigation-principale {
+    /* 14rem depuis la 0.1.7 : les icônes du menu sans couper « Achats et marchés » */
+    width: 14rem;
+    border-right: 0;
+  }
+}
+
+/* Plus de petites capitales ni de titres espacés ; chiffres alignés en colonne */
+[data-style='registre'] {
+  font-variant-numeric: tabular-nums;
+}
+[data-style='registre'] .uppercase {
+  text-transform: none;
+}
+[data-style='registre'] :is(.tracking-wide, .tracking-wider, .tracking-widest, [class*='tracking-[0.']) {
+  letter-spacing: 0;
+}
+[data-style='registre'] .sl-sig {
+  display: none;
+}
+
+/* Direction A (0.8.6, plan-0.8.6.md lot 1) : la section redevient un bloc blanc sur le fond gris,
+   filet fin et coins de la grande taille ; ses marges intérieures viennent des jetons, pas des
+   classes. Elle reste aplatie dans une autre carte, dans une fenêtre et en variante « plain ». */
+[data-style='registre'] .sl-card {
+  border: var(--sl-card-line);
+  border-radius: var(--sl-card-radius);
+  background: var(--sl-card-bg);
+}
+[data-style='registre'] :is(.sl-card[data-variant='plain'], .sl-card .sl-card, [role='dialog'] .sl-card, .sl-block .sl-card) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* Marges du bloc à l'ordinateur seulement. Au téléphone et en tablette portrait, les jetons de bloc
+   sont à zéro : la carte y garde ses marges d'avant, sans marge latérale mais avec celles du haut
+   et du bas que posent ses classes (relecture de la 0.8.6, 07/12). */
+@media (width >= 64rem) {
+  [data-style='registre'] .sl-card,
+  [data-style='registre'] .sl-card:is(.sl-card-pad, .p-3, .p-4, .p-5, .p-6) {
+    padding-inline: var(--sl-card-pad-x);
+    padding-block: var(--sl-card-pad-block);
+  }
+  [data-style='registre'] :is(.sl-card[data-variant='plain'], .sl-card .sl-card, [role='dialog'] .sl-card, .sl-block .sl-card) {
+    padding: 0;
+  }
+}
+@media (width < 64rem) {
+  [data-style='registre'] .sl-card:is(.sl-card-pad, .p-3, .p-4, .p-5, .p-6) {
+    padding-inline: 0;
+  }
+}
+/* Modules du tableau de bord et de la synthèse du projet (lot 2, captures du 06/12) : des
+   sections sans carte, restées à plat sur le fond gris. Elles prennent le bloc du Registre, et
+   lui seul : les autres styles les gardent à plat. Aplaties de même dans une carte ou une fenêtre. */
+[data-style='registre'] .sl-block {
+  border: var(--sl-card-line);
+  border-radius: var(--sl-card-radius);
+  background: var(--sl-card-bg);
+  padding-inline: var(--sl-card-pad-x);
+  padding-block: var(--sl-card-pad-block);
+}
+[data-style='registre'] :is(.sl-card .sl-block, .sl-block .sl-block, [role='dialog'] .sl-block) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+/* Les écarts entre ces sections étaient faits pour des sections sans cadre (jusqu'à 56 px) : entre
+   des blocs, la gouttière suffit, et la largeur rendue va au contenu (titres sur trois lignes à
+   1 280 px sans cela). La grille en deux parties du tableau de bord comprise. À l'ordinateur
+   seulement : au téléphone, les blocs restent à plat (tokens.css). */
+@media (width >= 64rem) {
+  [data-style='registre'] :is(.sl-split:has(.sl-block), :has(> .sl-block)) {
+    column-gap: var(--sl-gap);
+    row-gap: var(--sl-gap);
+  }
+}
+[data-style='registre'] .sl-card :is(div, header, footer, section, form, p, ul, li, h3, a:not(.inline-flex), details):is(.px-3, .px-4, .px-5, .px-6, .p-3, .p-4, .p-5, .p-6) {
+  padding-inline: 0;
+}
+[data-style='registre'] .sl-card-header {
+  border-bottom: 1px solid var(--sl-line);
+  padding: 0 0 8px;
+}
+/* Titre de carte (panel « après » de la 0.7.3) : à 15 px, il se distingue des lignes en gras
+   par son poids et l'air au-dessus, sans grossir */
+[data-style='registre'] .sl-card-header h2,
+[data-style='registre'] .sl-card > h2:first-child {
+  font-weight: 600;
+}
+[data-style='registre'] .sl-card + .sl-card {
+  margin-top: calc(var(--sl-gap) / 2);
+}
+[data-style='registre'] .sl-card-header p {
+  font-size: max(var(--sl-text-min), 0.92em);
+}
+
+/* Tableaux : en-tête sur un filet fin plus marqué, lignes sur un filet fin */
+[data-style='registre'] thead th,
+[data-style='registre'] .sl-thead {
+  border-bottom: var(--sl-rule-soft);
+  color: var(--sl-muted);
+  font-size: max(var(--sl-text-min), 0.9em);
+  font-weight: 500;
+}
+[data-style='registre'] .sl-card :is(th, td):first-child {
+  padding-left: 0;
+}
+
+/* État : le mot en couleur, sans pastille */
+[data-style='registre'] .sl-badge {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 500;
+}
+/* Signe de forme avant le mot (● calme, ▲ houle, ■ grosse mer ; question 6, 0.7.3) : seulement ici */
+.sl-badge-sign {
+  display: none;
+}
+[data-style='registre'] .sl-badge-sign {
+  display: inline;
+  font-size: 0.75em;
+  line-height: 1;
+}
+
+/* Le pictogramme de la mer reste partout, à 16 px au moins (#307, point 3) */
+[data-style='registre'] .sl-weather {
+  gap: 0.3em;
+}
+
+/* Barre d'avancement : un trait d'encre */
+[data-style='registre'] .sl-progress,
+[data-style='registre'] .sl-progress > div {
+  height: 3px;
+  border-radius: 0;
+}
+[data-style='registre'] .sl-progress > div {
+  background: var(--sl-ink);
+}
+
+/* Onglets et vues : soulignés plutôt qu'en boutons groupés */
+[data-style='registre'] [role='tablist'],
+[data-style='registre'] .sl-tabgroup,
+[data-style='registre'] .sl-segmented {
+  gap: 18px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+[data-style='registre'] :is([role='tab'], .sl-segmented > button[aria-pressed]) {
+  padding-inline: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--sl-muted);
+  font-weight: 400;
+}
+[data-style='registre'] :is([role='tab'][data-state='active'], .sl-segmented > button[aria-pressed='true']) {
+  border-bottom-color: var(--sl-ink);
+  background: transparent;
+  color: var(--sl-ink);
+  font-weight: 600;
+}
+/* Onglets tenus sur une ligne au téléphone (rc.18, lot RK : Budget) : l'écart se resserre */
+@media (width < 64rem) {
+  [data-style='registre'] .sl-segmented.sl-one-line {
+    gap: 12px;
+  }
+}
+
+/* Relevé : une ligne entre deux filets, des séparateurs verticaux */
+[data-style='registre'] .sl-metrics:not([data-variant='tiles']) {
+  display: flex;
+  border-block: 1px solid var(--sl-line);
+  padding-block: 10px;
+  gap: 0;
+}
+[data-style='registre'] .sl-metrics:not([data-variant='tiles']) .sl-metric {
+  flex: 0 1 auto;
+  padding: 0 24px;
+  border: 0;
+  border-left: 1px solid var(--sl-line);
+  border-radius: 0;
+  background: transparent;
+}
+[data-style='registre'] .sl-metrics:not([data-variant='tiles']) .sl-metric:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+[data-style='registre'] .sl-metrics:not([data-variant='tiles']) .sl-metric-value {
+  font-size: var(--sl-metric-value);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+[data-style='registre'] .sl-metrics:not([data-variant='tiles']) .sl-metric-label,
+[data-style='registre'] .sl-metrics:not([data-variant='tiles']) .sl-metric-note {
+  font-size: var(--sl-metric-label);
+}
+[data-style='registre'] .sl-metric-value .sl-badge {
+  font-size: inherit;
+}
+@media (width < 64rem) {
+  /* Au téléphone, le titre seul ouvre la barre du haut : l'accueil est dans la barre du bas */
+  [data-style='registre'] .sl-bar-logo {
+    display: none;
+  }
+  /* Les phrases d'explication d'un écran restent à l'ordinateur et dans l'aide */
+  [data-style='registre'] .sl-page > div > header p.text-muted:not(.sl-keep) {
+    display: none;
+  }
+}
+@media (width < 64rem) {
+  /* Tuiles des autres styles : trois par ligne au téléphone, sans couper une date */
+  :root:not([data-style='registre']) .sl-metrics,
+  .sl-metrics[data-variant='tiles'] {
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    gap: 0.5rem;
+  }
+  :root:not([data-style='registre']) .sl-metric,
+  .sl-metrics[data-variant='tiles'] .sl-metric {
+    padding: 0.75rem;
+  }
+  /* Au téléphone, deux chiffres par ligne : tous visibles sans défiler, avancement compris
+     (propriétaire, 04/12 : « L avancement doit rentré aussi a l ecran mobile », 0.8.0) ; les
+     précisions restent à l'ordinateur */
+  [data-style='registre'] .sl-metrics:not([data-variant='tiles']) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.25rem;
+  }
+  [data-style='registre'] .sl-metrics:not([data-variant='tiles']) .sl-metric {
+    padding: 0;
+    border-left: 0;
+  }
+  /* Bouton dans un chiffre (filtres de la météo) : sa zone tactile de 44 px déborde de son
+     dessin au lieu de grandir la ligne ; les libellés restent alignés d'une colonne à l'autre */
+  .sl-metric-value .sl-hit {
+    min-height: 0;
+  }
+  .sl-metric-value .sl-hit::after {
+    inset-block: calc(50% - var(--sl-target-min) / 2);
+    inset-inline: -0.375rem;
+  }
+  [data-style='registre'] .sl-metrics:not([data-variant='tiles']) .sl-metric-note {
+    display: none;
+  }
+}
+
+/* Fenêtres : apparition en fondu et léger zoom */
+@keyframes sl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sl-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+[role='dialog'][data-state='open'] {
+  animation: sl-pop 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Feuille du bas (0.7.3) : elle monte du bas, par transform seul, sans le zoom des fenêtres */
+.sl-sheet[data-state='open'] {
+  animation: sl-sheet-in var(--sl-motion-sheet) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sl-sheet[data-state='closed'] {
+  animation: sl-sheet-out 160ms ease-in;
+}
+@keyframes sl-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sl-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-sheet[data-state='open'],
+  .sl-sheet[data-state='closed'] {
+    animation: none;
+  }
+}
+[data-radix-dialog-overlay][data-state='open'],
+.sl-overlay[data-state='open'] {
+  animation: sl-fade 180ms ease-out;
+}
+
+/* --- Assistant et visite guidée (lot L10) --- */
+
+.sl-pop {
+  animation: sl-pop 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* « L'assistant lit vos données… » : trois points qui respirent */
+@keyframes sl-dots-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.sl-dots {
+  display: inline-block;
+  width: 22px;
+  height: 6px;
+  background:
+    radial-gradient(circle, currentColor 2.5px, transparent 3px) 0 0 / 8px 6px repeat-x;
+  animation: sl-dots-breathe 1.2s ease-in-out infinite;
+}
+
+/* Élément mis en avant par la visite guidée */
+.sl-tour-target {
+  position: relative;
+  z-index: 46;
+  border-radius: var(--sl-radius-sm);
+  box-shadow:
+    0 0 0 3px var(--sl-focus),
+    0 0 0 9999px var(--sl-overlay);
+  transition: box-shadow 200ms ease-out;
+}
+
+/* Audit DES-08 : deux gris. La phrase qui explique un écran prend le gris de l'aide, plus clair
+   que la donnée secondaire ; les chiffres des tableaux s'alignent en colonne dans tous les styles */
+.sl-page > div > header p.text-muted:not(.sl-keep) {
+  color: var(--sl-hint);
+}
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Audit visuel 0.1.11 : dans un projet, ou quand le titre ne tient pas, la recherche quitte la
+   barre du téléphone pour laisser lire le nom (elle reste sur les autres écrans) */
+header[data-in-project='true'] [data-mobile-search],
+header[data-compact='true'] [data-mobile-search],
+header[data-compact='max'] [data-mobile-search],
+header[data-compact='max'] [data-mobile-help] {
+  display: none;
+}
+

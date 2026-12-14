@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Comment organiser un comité d'arbitrage du portefeuille numérique ?",
+    "fiche": "01-portefeuille",
+    "attendu": [
+      "comité",
+      "arbitrage"
+    ]
+  },
+  {
+    "question": "Quels critères utiliser pour prioriser nos projets numériques ?",
+    "fiche": "02-priorisation",
+    "attendu": [
+      "critères",
+      "obligations"
+    ]
+  },
+  {
+    "question": "Comment calculer le coût complet d'un projet numérique, TCO compris ?",
+    "fiche": "03-cout-complet",
+    "attendu": [
+      "coût complet",
+      "fonctionnement"
+    ]
+  },
+  {
+    "question": "Quels signaux de dérive regarder le lundi matin sur un projet ?",
+    "fiche": "04-signaux-derive",
+    "attendu": [
+      "jalons",
+      "charge"
+    ]
+  },
+  {
+    "question": "Comment rendre la dette technique et l'obsolescence visibles aux décideurs ?",
+    "fiche": "06-dette-technique",
+    "attendu": [
+      "inventaire",
+      "dette"
+    ]
+  },
+  {
+    "question": "Où en est la transposition de NIS 2 et quelles collectivités sont concernées ?",
+    "fiche": "08-nis2",
+    "attendu": [
+      "transposition",
+      "collectivités"
+    ]
+  },
+  {
+    "question": "Que doit prévoir un contrat pour la réversibilité et la sortie d'un prestataire ?",
+    "fiche": "12-reversibilite",
+    "attendu": [
+      "réversibilité",
+      "contrat"
+    ]
+  },
+  {
+    "question": "Comment tester la continuité et les sauvegardes avec les métiers ?",
+    "fiche": "14-continuite-sauvegardes",
+    "attendu": [
+      "sauvegarde",
+      "reprise"
+    ]
+  }
+]

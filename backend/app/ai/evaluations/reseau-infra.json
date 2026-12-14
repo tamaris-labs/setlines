@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Quels prérequis techniques vérifier au cadrage d'un projet ?",
+    "fiche": "01-prerequis-techniques",
+    "attendu": [
+      "prérequis",
+      "existant"
+    ]
+  },
+  {
+    "question": "Comment préparer le dossier de bascule d'une mise en production ?",
+    "fiche": "02-bascules",
+    "attendu": [
+      "bascule",
+      "répéter"
+    ]
+  },
+  {
+    "question": "Qu'est-ce que la règle de sauvegarde 3-2-1 ?",
+    "fiche": "04-sauvegarde-3-2-1",
+    "attendu": [
+      "3-2-1",
+      "restaurer"
+    ]
+  },
+  {
+    "question": "Que contient un plan de retour arrière ?",
+    "fiche": "05-plan-de-retour-arriere",
+    "attendu": [
+      "retour arrière",
+      "point de non-retour"
+    ]
+  },
+  {
+    "question": "Quelles questions poser pour choisir un hébergement cloud ?",
+    "fiche": "08-hebergement-et-cloud",
+    "attendu": [
+      "SecNumCloud",
+      "hébergement"
+    ]
+  }
+]

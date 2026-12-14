@@ -1,0 +1,11 @@
+/* Rangée qui défile (passe de design 0.3.0, lot 1) : un fondu dit qu'il reste à lire de ce côté
+   (lib/scrollFade.ts pose data-fade) ; la barre de défilement reste celle du système */
+[data-fade='end'] {
+  mask-image: linear-gradient(to right, black calc(100% - var(--sl-fade)), transparent);
+}
+[data-fade='start'] {
+  mask-image: linear-gradient(to left, black calc(100% - var(--sl-fade)), transparent);
+}
+[data-fade='both'] {
+  mask-image: linear-gradient(to right, transparent, black var(--sl-fade), black calc(100% - var(--sl-fade)), transparent);
+}

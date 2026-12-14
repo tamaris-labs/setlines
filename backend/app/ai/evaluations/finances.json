@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Comment fonctionnent les autorisations de programme et crédits de paiement ?",
+    "fiche": "01-ap-cp",
+    "attendu": [
+      "autorisations de programme",
+      "crédits de paiement"
+    ]
+  },
+  {
+    "question": "Une dépense de logiciel en ligne va-t-elle en investissement ou en fonctionnement ?",
+    "fiche": "02-investissement-ou-fonctionnement",
+    "attendu": [
+      "investissement",
+      "fonctionnement"
+    ]
+  },
+  {
+    "question": "Quels chiffres suivre pour le budget d'un projet ?",
+    "fiche": "04-suivre-le-budget",
+    "attendu": [
+      "terminaison",
+      "HT"
+    ]
+  },
+  {
+    "question": "Comment le calendrier budgétaire contraint-il un projet ?",
+    "fiche": "05-calendrier-budgetaire",
+    "attendu": [
+      "calendrier",
+      "année"
+    ]
+  },
+  {
+    "question": "Comment construire une demande budgétaire convaincante ?",
+    "fiche": "06-construire-une-demande",
+    "attendu": [
+      "demande",
+      "arbitre"
+    ]
+  },
+  {
+    "question": "Peut-on commencer l'opération avant le dépôt d'une demande de subvention DETR ou DSIL ?",
+    "fiche": "07-subventions-d-investissement",
+    "attendu": [
+      "commencée",
+      "dépôt"
+    ]
+  },
+  {
+    "question": "Quel taux de FCTVA pour un abonnement en informatique en nuage ?",
+    "fiche": "08-fctva",
+    "attendu": [
+      "16,404 %",
+      "5,6 %"
+    ]
+  },
+  {
+    "question": "Comment lire l'épargne brute et la capacité de désendettement d'une collectivité ?",
+    "fiche": "11-epargne-et-capacite-de-desendettement",
+    "attendu": [
+      "épargne brute",
+      "années"
+    ]
+  }
+]

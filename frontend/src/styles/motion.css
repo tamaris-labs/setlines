@@ -1,0 +1,112 @@
+/*
+ * Mouvement sobre (0.3.1, lot 4) : quatre gestes brefs, jamais décoratifs. Les durées sont des
+ * jetons (tokens.css, --sl-motion-*). Tout s'arrête avec prefers-reduced-motion (bloc final) ;
+ * les compteurs animés en JavaScript testent la même préférence (lib/motion.ts).
+ */
+
+/* Frise de vie d'un projet : elle se trace de gauche à droite, puis les repères se posent */
+@keyframes sl-trace {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes sl-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+.sl-life-done,
+.sl-life-slip {
+  transform-origin: left;
+  animation: sl-trace var(--sl-motion-trace) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.sl-life-slip {
+  animation-delay: calc(var(--sl-motion-trace) * 0.6);
+}
+.sl-life-pt,
+.sl-life-label,
+.sl-life-today {
+  animation: sl-fade-up var(--sl-motion-icon) ease-out calc(var(--sl-motion-trace) * 0.5) both;
+}
+
+/* Mer de projets : un carré s'allume après l'autre à la première arrivée (--i : rang du carré) */
+@keyframes sl-light {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.sl-sea[data-arrive] .sl-sea-cell {
+  animation: sl-light var(--sl-motion-icon) ease-out both;
+  animation-delay: min(calc(var(--i, 0) * var(--sl-motion-stagger)), var(--sl-motion-stagger-max));
+}
+
+/* Changement de météo : la teinte et le trait de couleur passent en douceur */
+.sl-sea-cell,
+.sl-weather-band {
+  transition:
+    background-color var(--sl-motion-weather) ease,
+    border-color var(--sl-motion-weather) ease;
+}
+
+/* Squelette de chargement (0.7.2, lot 2) : aplats aux jetons, respiration lente ; fixe en mouvement réduit */
+.sl-skeleton {
+  background: var(--sl-sunken);
+  animation: sl-breathe var(--sl-motion-skeleton) ease-in-out infinite;
+}
+@keyframes sl-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* État vide illustré : le pictogramme se pose en 180 ms */
+.sl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.sl-empty-icon {
+  display: inline-flex;
+  color: var(--sl-accent);
+  animation: sl-fade-up var(--sl-motion-icon) ease-out both;
+}
+.sl-empty-icon svg {
+  width: 44px;
+  height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-life-done,
+  .sl-life-slip,
+  .sl-life-pt,
+  .sl-life-label,
+  .sl-life-today,
+  .sl-sea[data-arrive] .sl-sea-cell,
+  .sl-empty-icon,
+  .sl-skeleton {
+    animation: none;
+  }
+  .sl-sea-cell,
+  .sl-weather-band {
+    transition: none;
+  }
+}
+
+/* Actions groupées (0.8.0) : dès une ligne cochée, la barre d'actions prend la place du bouton
+   flottant au téléphone, et le bas de page réserve sa hauteur (deux rangées de boutons) pour que
+   la fin de la liste reste atteignable */
+[data-selecting] .sl-fab {
+  display: none;
+}
+@media (width < 64rem) {
+  [data-selecting] #contenu {
+    padding-bottom: calc(var(--sl-tabbar-h) + var(--sl-safe-bottom) + 2 * var(--sl-target-min) + 3rem);
+  }
+}

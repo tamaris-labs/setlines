@@ -1,0 +1,305 @@
+# Setlines : installation de production, sur un serveur de la collectivité.
+# Mode d'emploi complet : docs/installation.md
+#
+#   sudo sh installer.sh    # kit : installation guidée (questions, .env, certificat, démarrage)
+#   docker compose up -d
+#
+# HTTPS partout (0.2.3) : le profil « https » (COMPOSE_PROFILES=https dans .env) place Caddy
+# devant Setlines, avec le certificat choisi par SETLINE_TLS (letsencrypt, client, interne ;
+# voir Caddyfile). SETLINE_TLS=local : HTTP sur la machine seulement, pour un dépannage.
+#
+# Antivirus des fichiers déposés (facultatif, 2 Go de mémoire libre au moins) : mettre
+# SETLINE_CLAMAV_HOST=clamav dans .env, puis
+#   docker compose --profile antivirus up -d
+# et l'activer dans Réglages · Sécurité (désactivé par défaut pour chaque organisation).
+name: setline
+
+x-setline-env: &setline-env
+  # Login de l'API, sans privilège et soumis au cloisonnement (B-19, rc.26) : créé au démarrage de
+  # l'API par le compte propriétaire, qui ne sert qu'aux migrations et à la restauration
+  SETLINE_DATABASE_URL: postgresql+psycopg://setline_api:${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD manquant dans .env (mettre-a-jour.sh ou installer.sh le génère)}@db:5432/setline
+  SETLINE_PUBLIC_URL: ${SETLINE_PUBLIC_URL:?SETLINE_PUBLIC_URL manquant dans .env}
+  SETLINE_SMTP_HOST: ${SETLINE_SMTP_HOST:-}
+  SETLINE_SMTP_PORT: ${SETLINE_SMTP_PORT:-587}
+  SETLINE_SMTP_USER: ${SETLINE_SMTP_USER:-}
+  SETLINE_SMTP_PASSWORD: ${SETLINE_SMTP_PASSWORD:-}
+  SETLINE_SMTP_FROM: ${SETLINE_SMTP_FROM:-Setlines <no-reply@setline.local>}
+  # Connexion au serveur de messagerie (0.2.3) : starttls (défaut), ssl (TLS direct, port 465),
+  # aucun (relais interne sans chiffrement)
+  SETLINE_SMTP_SECURITY: ${SETLINE_SMTP_SECURITY:-starttls}
+  # Microsoft 365 par OAuth 2.0 (0.6.0) : password (défaut) ou oauth2
+  SETLINE_SMTP_AUTH: ${SETLINE_SMTP_AUTH:-password}
+  SETLINE_SMTP_OAUTH_TENANT: ${SETLINE_SMTP_OAUTH_TENANT:-}
+  SETLINE_SMTP_OAUTH_CLIENT_ID: ${SETLINE_SMTP_OAUTH_CLIENT_ID:-}
+  SETLINE_SMTP_OAUTH_CLIENT_SECRET: ${SETLINE_SMTP_OAUTH_CLIENT_SECRET:-}
+  SETLINE_LINKS_IN_LOG: ${SETLINE_LINKS_IN_LOG:-false}
+  SETLINE_ENV: ${SETLINE_ENV:-}
+  # Certificat et nom servis par Caddy (0.2.3) : l'API vérifie qu'ils concordent avec
+  # SETLINE_PUBLIC_URL (app/core/checks.py)
+  SETLINE_TLS: ${SETLINE_TLS:-}
+  SETLINE_DOMAIN: ${SETLINE_DOMAIN:-}
+  SETLINE_SSO_BYPASS: ${SETLINE_SSO_BYPASS:-false}
+  SETLINE_OUTBOUND_ALLOW_PRIVATE: ${SETLINE_OUTBOUND_ALLOW_PRIVATE:-true}
+  SETLINE_STORAGE_DIR: /app/storage
+  # Fond de la carte des sites : ign (défaut), osm, adresse https, ou vide (aucun tiers)
+  SETLINE_MAP_TILES: ${SETLINE_MAP_TILES-ign}
+  SETLINE_MAP_ATTRIBUTION: ${SETLINE_MAP_ATTRIBUTION:-}
+  SETLINE_SEED_DEMO: "false"
+  # Charge (0.1.15) : processus de l'API (un par cœur qu'on lui laisse) et requêtes à la fois par processus
+  SETLINE_WORKERS: ${SETLINE_WORKERS:-auto}
+  SETLINE_DB_POOL_SIZE: ${SETLINE_DB_POOL_SIZE:-auto}
+
+# Journaux des conteneurs plafonnés (0.8.1, lot 4d) : l'API écrit une ligne par requête, le
+# frontal aussi ; sans plafond, le pilote json-file de Docker les garde sans limite. 100 Mo au
+# plus par service, comme le VPS de la plateforme (/etc/docker/daemon.json)
+x-journaux: &journaux
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  db:
+    logging: *journaux
+    image: postgres:16.10-alpine
+    restart: unless-stopped
+    # Cache de la base (0.1.15, etudes/performances.md) : environ un quart de la mémoire laissée à
+    # la base ; 128 Mo suffisent tant que la base tient dedans (quelques dizaines de Mo)
+    command: ["postgres", "-c", "shared_buffers=${SETLINE_PG_SHARED_BUFFERS:-128MB}"]
+    environment:
+      POSTGRES_DB: setline
+      POSTGRES_USER: setline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U setline -d setline"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    logging: *journaux
+    image: ghcr.io/tamaris-labs/setline-api${SETLINE_IMAGE_SUFFIX:-}:${SETLINE_VERSION:?SETLINE_VERSION manquant dans .env (une version publiée, ex. 0.1.0-rc.1)}
+    build: ../backend
+    restart: unless-stopped
+    # Arrêt : 30 s pour finir les envois en cours (courriels, canaux), pas les 10 s par défaut
+    # (1.0.6, E9 de l'audit 1.0.5 ; l'API en prend 25 au plus)
+    stop_grace_period: 30s
+    environment:
+      <<: *setline-env
+      # Migrations, droits et logins au démarrage (demarrer.sh), puis oubliés par le serveur
+      SETLINE_MIGRATION_DATABASE_URL: postgresql+psycopg://setline:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}@db:5432/setline
+      SETLINE_DB_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD manquant dans .env}
+      SETLINE_DB_BACKUP_PASSWORD: ${POSTGRES_BACKUP_PASSWORD:?POSTGRES_BACKUP_PASSWORD manquant dans .env}
+      SETLINE_ADMIN_EMAIL: ${SETLINE_ADMIN_EMAIL:?SETLINE_ADMIN_EMAIL manquant dans .env}
+      SETLINE_ADMIN_NAME: ${SETLINE_ADMIN_NAME:-Administrateur}
+      SETLINE_ORGANISATION: ${SETLINE_ORGANISATION:-Mon organisation}
+      SETLINE_DEMO_LOGIN: "false"
+      SETLINE_COOKIE_SECURE: ${SETLINE_COOKIE_SECURE:-true}
+      SETLINE_SECRET_KEY: ${SETLINE_SECRET_KEY:?SETLINE_SECRET_KEY manquant dans .env}
+      # Clé précédente pendant une rotation seulement (docs/exploitation-reprise.md)
+      SETLINE_SECRET_KEY_OLD: ${SETLINE_SECRET_KEY_OLD:-}
+      SETLINE_PLATFORM_ADMINS: ${SETLINE_PLATFORM_ADMINS:-}
+      SETLINE_MANAGEMENT_TOKEN: ${SETLINE_MANAGEMENT_TOKEN:-}
+      SETLINE_MANAGEMENT_SCOPES: ${SETLINE_MANAGEMENT_SCOPES:-}
+      SETLINE_EDITOR_EMAIL: ${SETLINE_EDITOR_EMAIL:-}
+      SETLINE_ATTACHMENT_MAX_MB: ${SETLINE_ATTACHMENT_MAX_MB:-25}
+      SETLINE_RECORDING_MAX_MB: ${SETLINE_RECORDING_MAX_MB:-200}
+      SETLINE_AI_PROVIDER: ${SETLINE_AI_PROVIDER:-none}
+      SETLINE_AI_BASE_URL: ${SETLINE_AI_BASE_URL:-}
+      SETLINE_AI_MODEL: ${SETLINE_AI_MODEL:-}
+      SETLINE_AI_API_KEY: ${SETLINE_AI_API_KEY:-}
+      SETLINE_AI_FIRST_RESPONSE: ${SETLINE_AI_FIRST_RESPONSE:-20}
+      SETLINE_AI_WEB_SEARCH: ${SETLINE_AI_WEB_SEARCH:-false}
+      SETLINE_AI_DAILY_QUESTIONS: ${SETLINE_AI_DAILY_QUESTIONS:-0}
+      SETLINE_DEMO_INVITES: ${SETLINE_DEMO_INVITES:-}
+      SETLINE_DEMO_INVITE_ALL: ${SETLINE_DEMO_INVITE_ALL:-false}
+      SETLINE_GITHUB_TOKEN: ${SETLINE_GITHUB_TOKEN:-}
+      SETLINE_GITHUB_REPO: ${SETLINE_GITHUB_REPO:-}
+      SETLINE_BACKUP_STATE_DIR: /backup-etat
+      # Phrase des sauvegardes (0.2.3, S5) : montrée à l'administrateur dans Réglages, jamais
+      # dans un export ni un journal
+      SETLINE_BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      # Antivirus (profil « antivirus ») : vide, l'option reste grisée dans les Réglages
+      SETLINE_CLAMAV_HOST: ${SETLINE_CLAMAV_HOST:-}
+      SETLINE_CLAMAV_PORT: ${SETLINE_CLAMAV_PORT:-3310}
+      # Autorités de certification de l'organisation (1.0.2) : ADFS ou Nextcloud internes
+      SETLINE_OUTBOUND_CA_DIR: /autorites
+      # Dossier réseau au nom de chaque personne (1.0.8) : vide, désactivé
+      SETLINE_KERBEROS_REALM: ${SETLINE_KERBEROS_REALM:-}
+      SETLINE_KERBEROS_KDCS: ${SETLINE_KERBEROS_KDCS:-}
+      SETLINE_KERBEROS_SERVICE_HOST: ${SETLINE_KERBEROS_SERVICE_HOST:-}
+      SETLINE_KERBEROS_KEYTAB: /kerberos/setlines.keytab
+      SETLINE_SMB_SERVERS: ${SETLINE_SMB_SERVERS:-}
+    volumes:
+      - storage:/app/storage
+      # Fichiers .pem ou .crt de l'autorité interne, déposés par l'organisation (lecture seule)
+      - ./autorites:/autorites:ro
+      # Table de clés du compte de service (1.0.8), déposée par l'organisation (lecture seule)
+      - ./kerberos:/kerberos:ro
+      # État des sauvegardes pour la console : ce dossier seul, jamais les archives
+      - ${SETLINE_BACKUP_PATH:-/srv/setline-sauvegardes}/etat:/backup-etat:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # Veille quotidienne : alertes, résumés par courriel, purges (journal, audio, sessions)
+  watch:
+    logging: *journaux
+    image: ghcr.io/tamaris-labs/setline-api${SETLINE_IMAGE_SUFFIX:-}:${SETLINE_VERSION:?SETLINE_VERSION manquant dans .env (une version publiée, ex. 0.1.0-rc.1)}
+    build: ../backend
+    restart: unless-stopped
+    command: ["sh", "-c", "sleep 120; while true; do python -m app.collaboration.watch; sleep 86400; done"]
+    environment:
+      <<: *setline-env
+      # Secrets lus par les travaux de nuit (flux des absences, reprises des webhooks)
+      SETLINE_SECRET_KEY: ${SETLINE_SECRET_KEY:-}
+      SETLINE_SECRET_KEY_OLD: ${SETLINE_SECRET_KEY_OLD:-}
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Réponses par courriel : relève chaque minute les boîtes réglées dans Réglages.
+  # Aucune boîte réglée : la passe ne fait rien (lot DN).
+  mailbox:
+    logging: *journaux
+    image: ghcr.io/tamaris-labs/setline-api${SETLINE_IMAGE_SUFFIX:-}:${SETLINE_VERSION:?SETLINE_VERSION manquant dans .env (une version publiée, ex. 0.1.0-rc.1)}
+    build: ../backend
+    restart: unless-stopped
+    command: ["sh", "-c", "sleep 90; while true; do python -m app.collaboration.mailbox; sleep 60; done"]
+    environment:
+      <<: *setline-env
+      SETLINE_SECRET_KEY: ${SETLINE_SECRET_KEY:-}
+      SETLINE_SECRET_KEY_OLD: ${SETLINE_SECRET_KEY_OLD:-}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    logging: *journaux
+    image: ghcr.io/tamaris-labs/setline-web${SETLINE_IMAGE_SUFFIX:-}:${SETLINE_VERSION:?SETLINE_VERSION manquant dans .env (une version publiée, ex. 0.1.0-rc.1)}
+    build: ../frontend
+    restart: unless-stopped
+    environment:
+      # Même réglage que l'API : nginx en ajoute l'origine aux images de la CSP au démarrage
+      SETLINE_MAP_TILES: ${SETLINE_MAP_TILES-ign}
+    ports:
+      - "${SETLINE_BIND:-127.0.0.1}:${SETLINE_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+        # nginx résout l'adresse de l'API au démarrage : l'API recréée (réglage changé), il
+        # redémarre aussi, sinon il répond 502
+        restart: true
+
+  # Sauvegarde quotidienne de la base et des fichiers, dans SETLINE_BACKUP_PATH (hors Docker)
+  backup:
+    logging: *journaux
+    image: ghcr.io/tamaris-labs/setline-backup:${SETLINE_VERSION:?SETLINE_VERSION manquant dans .env (une version publiée, ex. 0.1.0-rc.1)}
+    build: ./backup
+    restart: unless-stopped
+    entrypoint: ["sh", "/deploy/backup-loop.sh"]
+    environment:
+      PGHOST: db
+      # Sauvegarde en lecture seule (B-19) ; la restauration, elle, remplace les tables : compte
+      # propriétaire (restore.sh)
+      PGUSER: setline_backup
+      PGDATABASE: setline
+      PGPASSWORD: ${POSTGRES_BACKUP_PASSWORD:?POSTGRES_BACKUP_PASSWORD manquant dans .env}
+      RESTORE_PGUSER: setline
+      RESTORE_PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      BACKUP_DIR: /backups
+      STORAGE_DIR: /storage
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_ALLOW_PLAINTEXT: ${BACKUP_ALLOW_PLAINTEXT:-false}
+      # Heure de Paris (0.2.3, M1) : BACKUP_HOUR=2, c'est 2 h toute l'année
+      TZ: Europe/Paris
+      # Certificat de l'organisation (SETLINE_TLS=client) : échéance relevée chaque jour, alerte
+      # un mois avant (etat/certificat.json)
+      SETLINE_TLS: ${SETLINE_TLS:-}
+      SETLINE_DOMAIN: ${SETLINE_DOMAIN:-}
+      # Copie hors du serveur (1.0.7, copie-sauvegardes.sh) : vide, aucune ; s3 ou sftp
+      SETLINE_COPIE: ${SETLINE_COPIE:-}
+      SETLINE_COPIE_JOURS: ${SETLINE_COPIE_JOURS:-90}
+      SETLINE_COPIE_S3_ENDPOINT: ${SETLINE_COPIE_S3_ENDPOINT:-}
+      SETLINE_COPIE_S3_REGION: ${SETLINE_COPIE_S3_REGION:-}
+      SETLINE_COPIE_S3_BUCKET: ${SETLINE_COPIE_S3_BUCKET:-}
+      SETLINE_COPIE_S3_ACCESS_KEY: ${SETLINE_COPIE_S3_ACCESS_KEY:-}
+      SETLINE_COPIE_S3_SECRET_KEY: ${SETLINE_COPIE_S3_SECRET_KEY:-}
+      SETLINE_COPIE_SFTP_HOST: ${SETLINE_COPIE_SFTP_HOST:-}
+      SETLINE_COPIE_SFTP_PORT: ${SETLINE_COPIE_SFTP_PORT:-22}
+      SETLINE_COPIE_SFTP_USER: ${SETLINE_COPIE_SFTP_USER:-}
+      SETLINE_COPIE_SFTP_PATH: ${SETLINE_COPIE_SFTP_PATH:-}
+    volumes:
+      - ./backup.sh:/deploy/backup.sh:ro
+      - ./copie-sauvegardes.sh:/deploy/copie-sauvegardes.sh:ro
+      # Clé SSH et empreinte du serveur SFTP de la copie, s'il y en a une
+      - ./copie:/copie:ro
+      - ./restore.sh:/deploy/restore.sh:ro
+      - ./backup-loop.sh:/deploy/backup-loop.sh:ro
+      # Configuration jointe à l'archive chiffrée (B-02, rc.25) ; setline.sh (VPS) pointe le .env de la pile
+      - ${SETLINE_ENV_FILE:-./.env}:/deploy/env:ro
+      - storage:/storage
+      - ${SETLINE_BACKUP_PATH:-/srv/setline-sauvegardes}:/backups
+      # Certificats déposés par l'organisation : seul cert.pem est lu (date d'échéance)
+      - ./certs:/certs:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # HTTPS (profil « https ») : certificat de SETLINE_TLS pour SETLINE_DOMAIN (voir Caddyfile)
+  caddy:
+    logging: *journaux
+    image: caddy:2.10.2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SETLINE_DOMAIN: ${SETLINE_DOMAIN:-}
+      SETLINE_TLS: ${SETLINE_TLS:-letsencrypt}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificat de l'organisation (SETLINE_TLS=client) : certs/cert.pem et certs/key.pem
+      - ./certs:/certs:ro
+      - caddy-data:/data
+    depends_on:
+      - web
+
+  # Antivirus des fichiers déposés (profil « antivirus », désactivé par défaut) : ClamAV, joint
+  # par l'API sur le réseau interne (aucun port publié). Environ 1,3 Go de mémoire une fois les
+  # signatures chargées ; signatures mises à jour chaque jour (sortie vers Internet requise).
+  clamav:
+    logging: *journaux
+    image: clamav/clamav:1.4.7
+    profiles: ["antivirus"]
+    restart: unless-stopped
+    mem_limit: 1800m
+    # Signatures du jour chargées dès le démarrage (#159) : freshclam d'abord, puis l'image
+    entrypoint: ["/bin/sh", "/demarrer.sh"]
+    environment:
+      CLAMAV_NO_MILTERD: "true"
+      TZ: Europe/Paris
+    volumes:
+      - ./clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+      - ./clamav/freshclam.conf:/etc/clamav/freshclam.conf:ro
+      - ./clamav/demarrer.sh:/demarrer.sh:ro
+      - clamav-db:/var/lib/clamav
+
+volumes:
+  db-data:
+  storage:
+  caddy-data:
+  clamav-db:

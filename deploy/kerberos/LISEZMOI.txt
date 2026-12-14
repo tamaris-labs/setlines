@@ -1,0 +1,5 @@
+Dossier réseau au nom de chaque personne (1.0.8, facultatif) : déposez ici setlines.keytab,
+la table de clés du compte de service (ktpass, GUIDE-INSTALLATION.md), lisible par le seul
+serveur : sudo chown 10001 setlines.keytab && sudo chmod 400 setlines.keytab. Renseignez
+SETLINE_KERBEROS_REALM et SETLINE_SMB_SERVERS dans .env, puis docker compose up -d.
+Rien d'autre n'est lu dans ce dossier. Ce fichier est un secret : jamais dans un courriel.

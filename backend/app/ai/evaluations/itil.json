@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Comment mettre en place la gestion des changements ?",
+    "fiche": "02-gestion-des-changements",
+    "attendu": [
+      "changement",
+      "risque"
+    ]
+  },
+  {
+    "question": "Qui participe au comité des changements, le CAB ?",
+    "fiche": "03-comite-des-changements",
+    "attendu": [
+      "CAB",
+      "rôle"
+    ]
+  },
+  {
+    "question": "Comment prioriser le traitement des incidents ?",
+    "fiche": "04-gestion-des-incidents",
+    "attendu": [
+      "incident",
+      "priorité"
+    ]
+  },
+  {
+    "question": "Quelle différence entre un incident et un problème ?",
+    "fiche": "05-gestion-des-problemes",
+    "attendu": [
+      "problème",
+      "contournement"
+    ]
+  },
+  {
+    "question": "Quels critères pour passer un projet en exploitation ?",
+    "fiche": "07-transition-vers-l-exploitation",
+    "attendu": [
+      "exploitation",
+      "critères"
+    ]
+  }
+]

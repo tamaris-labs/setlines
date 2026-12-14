@@ -1,0 +1,33 @@
+# HTTPS devant Setlines (profil « https » du docker-compose), réglé par installer.sh.
+#   SETLINE_DOMAIN : le nom (ou l'adresse IP) par lequel on ouvre Setlines
+#   SETLINE_TLS    : source du certificat (0.2.3)
+#     letsencrypt  certificat Let's Encrypt, nom public joignable depuis Internet (défaut)
+#     client       certificat de l'organisation, déposé dans certs/cert.pem et certs/key.pem
+#     interne      certificat créé par Caddy (autorité propre au serveur, à installer sur les
+#                  postes : certs/autorite-setlines.crt, exporté par installer.sh)
+# HSTS seulement avec un certificat reconnu par les postes (Let's Encrypt, celui de l'organisation).
+{
+	# Le conteneur n'a pas à installer son autorité dans un magasin système
+	skip_install_trust
+	# Navigateur venu par une adresse IP (aucun nom envoyé) : servir le certificat de ce nom
+	default_sni {$SETLINE_DOMAIN}
+}
+
+(tls-letsencrypt) {
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+(tls-client) {
+	tls /certs/cert.pem /certs/key.pem
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+(tls-interne) {
+	tls internal
+}
+
+{$SETLINE_DOMAIN} {
+	import tls-{$SETLINE_TLS:letsencrypt}
+	encode zstd gzip
+	reverse_proxy web:80
+}

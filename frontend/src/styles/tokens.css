@@ -1,0 +1,597 @@
+/*
+ * Jetons de design de Setlines.
+ *
+ * Un style = un jeu de valeurs ; les composants ne lisent que ces variables (via Tailwind).
+ *   data-style   : registre (défaut) | pilotage | editorial | tech
+ *   data-theme   : light (défaut) | dark
+ *   data-density : comfortable (défaut) | compact
+ *
+ * Règle : les couleurs de météo (calme, houle, grosse mer) gardent le même sens dans tous les
+ * styles ; seules leurs nuances s'adaptent au fond pour rester lisibles.
+ */
+
+/*
+ * « Registre » (docs/etudes/style-et-actions-compactes.md) : style par défaut. Fond blanc, encre,
+ * filets plutôt que cartes, chiffres en relevé, menu bleu nuit, IBM Plex Sans, coins de 3 px.
+ * Accent et couleurs de météo inchangés. Les règles propres à ce style sont dans index.css.
+ */
+:root,
+[data-theme='light'] {
+  --sl-bg: #ffffff;
+  --sl-surface: #ffffff;
+  --sl-sunken: #eef2f5;
+  --sl-line: #dfe3e8;
+  --sl-line-strong: #7d8793;
+  --sl-ink: #1a1f26;
+  --sl-muted: #5a6470;
+  --sl-hint: #5f6872;
+  --sl-accent: #155e8c;
+  --sl-accent-hover: #0f4a70;
+  --sl-accent-ink: #ffffff;
+  --sl-accent-soft: #e3edf6;
+  --sl-brand: #155e8c;
+  --sl-calm: #2f6b47;
+  --sl-swell: #94570f;
+  --sl-rough: #a63a32;
+  --sl-danger: #a63a32;
+  --sl-focus: #155e8c;
+  --sl-overlay: rgb(26 31 38 / 0.35);
+  --sl-shadow: 0 1px 2px rgb(26 31 38 / 0.06), 0 6px 18px rgb(26 31 38 / 0.1);
+
+  --sl-font-display: 'IBM Plex Sans', system-ui, sans-serif;
+  --sl-font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --sl-font-data: 'IBM Plex Sans', system-ui, sans-serif;
+  /* Code en ligne et bloc de code des textes (D5) */
+  --sl-font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sl-display-weight: 600;
+  --sl-display-tracking: -0.015em;
+
+  --sl-radius: 3px;
+  --sl-radius-sm: 3px;
+  --sl-radius-xs: 2px;
+  --sl-radius-lg: 6px;
+
+  /* Titres : celui de l'écran (ordinateur, puis barre du haut du téléphone) et ceux des sections */
+  /* Revue du design (0.1.18) : cinq niveaux de texte, écran, question, section, texte, précision */
+  --sl-page-title: 24px;
+  --sl-mobile-title: 21px;
+  --sl-project-title: 21px;
+  --sl-group-title: 20px;
+  --sl-card-title: 15px;
+  --sl-panel-title: 15px;
+  --sl-text-small: 13px;
+  --sl-lead: 22px;
+
+  /* Filet d'encre : il ouvre une question (un groupe), plus chaque section ; filet fin des tableaux */
+  --sl-rule: 2px solid var(--sl-ink);
+  --sl-rule-soft: 1px solid var(--sl-line-strong);
+  --sl-metric-value: 30px;
+  --sl-metric-label: 12.5px;
+
+  /* Teintes de fond, comptées : seulement sous une valeur qui passe un seuil (météo, dépassement) */
+  --sl-calm-soft: color-mix(in srgb, var(--sl-calm) 13%, var(--sl-surface));
+  --sl-swell-soft: color-mix(in srgb, var(--sl-swell) 14%, var(--sl-surface));
+  --sl-rough-soft: color-mix(in srgb, var(--sl-rough) 12%, var(--sl-surface));
+  /* Fond d'un blocage (conformité, 0.5.3) : suit --sl-danger dans chaque thème */
+  --sl-danger-soft: color-mix(in srgb, var(--sl-danger) 12%, var(--sl-surface));
+  /* Repère neutre (« prévu à date ») : l'ambre reste à la houle */
+  --sl-marker: var(--sl-muted);
+
+  /* Menu bleu nuit et barre du bas */
+  --sl-nav-bg: #12293a;
+  --sl-nav-ink: #d5e0e8;
+  --sl-nav-muted: #9db3c2;
+  --sl-nav-active: #24475e;
+  --sl-nav-pill: #3b6d8f;
+  --sl-nav-line: #2b4557;
+  --sl-nav-strong: #ffffff;
+  --sl-nav-badge: #e8695e;
+  --sl-nav-warm: #e0a65a;
+  --sl-tab-pill: var(--sl-accent-soft);
+  /* Pastille de la barre du bas et bande météo de la synthèse (0.1.7) */
+  --sl-tab-pill-w: 60px;
+  --sl-tab-pill-h: 32px;
+  --sl-band-value: 26px;
+
+  /* Gabarit unique des écrans (lot CB) : même marge, même largeur maximale, en-tête de 48 px */
+  --sl-page-max: 1400px;
+  --sl-page-pad: 20px;
+  --sl-bar-h: 48px;
+  /* Barre du haut du téléphone (0.7.2, lot 1) : 56 px, écrits à cinq endroits jusque-là */
+  --sl-bar-h-phone: 56px;
+
+  /* Lisibilité (audit du 30 octobre, A06) : la densité réduit les marges, pas les caractères.
+     Plancher des petits textes et taille minimale d'une cible (critère 2.5.8 des WCAG 2.2). */
+  --sl-text-min: 12px;
+  --sl-target-min: 24px;
+  --sl-check-min: 16px;
+  /* Fondu d'une rangée qui défile (0.3.0, lot 1) */
+  --sl-fade: 40px;
+  /* Texte replié à deux lignes à l'interligne relaxed (FoldText, 0.8.5) ; aperçu d'image qui laisse
+     la place du titre et de la croix (application installée, 0.8.5) */
+  --sl-fold-two-lines: 3.3em;
+  --sl-viewer-max-h: calc(100dvh - 8rem);
+  /* Mouvement sobre (0.3.1, lot 4) : durées des gestes, jamais plus ; lib/motion.ts en reprend les valeurs */
+  --sl-motion-trace: 700ms;
+  --sl-motion-counter: 500ms;
+  --sl-motion-icon: 180ms;
+  --sl-motion-weather: 400ms;
+  --sl-motion-stagger: 25ms;
+  --sl-motion-stagger-max: 600ms;
+  /* Squelette de chargement (0.7.2, lot 2) : une respiration lente, arrêtée en mouvement réduit */
+  --sl-motion-skeleton: 1400ms;
+  --sl-motion-sheet: 240ms;
+  /* Gabarit d'en-tête (0.3.1, lot 2) : écart entre titre, phrase de tête et filet ; ligne de liste au téléphone */
+  --sl-head-gap: 8px;
+  --sl-head-rule: 1px solid var(--sl-line);
+  --sl-row-touch: 52px;
+
+  /* Densité confortable */
+  --sl-text: 14px;
+  --sl-control-h: 40px;
+  --sl-row-h: 52px;
+  --sl-gap: 16px;
+
+  /* Avatars à initiales (A1, 0.1.17) : six teintes calmes, ni rouge ni vert ni orange pour ne
+     pas se lire comme une météo ; communes à tous les styles */
+  --sl-avatar-1-bg: #dbe8f4;
+  --sl-avatar-1-ink: #1d4466;
+  --sl-avatar-2-bg: #d6ece9;
+  --sl-avatar-2-ink: #1c4f4a;
+  --sl-avatar-3-bg: #e6e0f3;
+  --sl-avatar-3-ink: #43356e;
+  --sl-avatar-4-bg: #f1dfea;
+  --sl-avatar-4-ink: #6a2f52;
+  --sl-avatar-5-bg: #e3e6ea;
+  --sl-avatar-5-ink: #333c47;
+  --sl-avatar-6-bg: #efe6d4;
+  --sl-avatar-6-ink: #5b4521;
+
+  color-scheme: light;
+}
+
+/*
+ * Direction A, « Identité resserrée » (0.8.6, docs/etudes/design-0.8.md § 3 et 5 ; propriétaire,
+ * 04/12 : « A ») : le style Registre agrandi et mieux séparé. Texte de 15 px à l'ordinateur,
+ * blocs blancs sur un fond gris clair, phrase d'état plus présente. Registre seul : Pilotage,
+ * Éditorial et Tech gardent les valeurs du bloc précédent. Au téléphone, le texte reste à 16 px
+ * (bloc « width < 64rem », plus fort) ; la phrase d'état y garde sa taille (ecrans.css).
+ */
+[data-style='registre'] {
+  --sl-bg: #f1f4f7;
+  --sl-surface: #ffffff;
+  --sl-sunken: #e8edf1;
+
+  --sl-text: 15px;
+  --sl-text-small: 14px;
+  --sl-text-min: 13px;
+  --sl-page-title: 26px;
+  --sl-card-title: 16px;
+  --sl-panel-title: 16px;
+  --sl-lead: 24px;
+  --sl-metric-label: 13px;
+
+  --sl-gap: 20px;
+  --sl-page-pad: 24px;
+
+  /* Blocs : carte blanche, filet fin, coins de la grande taille, marge intérieure */
+  --sl-card-bg: var(--sl-surface);
+  --sl-card-line: 1px solid var(--sl-line);
+  --sl-card-radius: var(--sl-radius-lg);
+  --sl-card-pad-x: 18px;
+  --sl-card-pad-block: 14px;
+}
+
+[data-style='registre'][data-theme='dark'] {
+  /* Direction A en sombre : même principe, les cartes plus claires que le fond */
+  --sl-bg: #0b1016;
+  --sl-surface: #131a21;
+  --sl-sunken: #1e2730;
+  --sl-line: #2a343f;
+  --sl-line-strong: #6a7784;
+  --sl-ink: #e8edf3;
+  --sl-muted: #a2adba;
+  --sl-hint: #88919c;
+  --sl-accent: #7fb6dc;
+  --sl-accent-hover: #a3cbe7;
+  --sl-accent-ink: #0e2a3b;
+  --sl-accent-soft: #182836;
+  --sl-brand: #7fb6dc;
+  --sl-calm: #6cc28f;
+  --sl-swell: #e0a65a;
+  --sl-rough: #ee8a80;
+  --sl-danger: #ee8a80;
+  --sl-focus: #7fb6dc;
+  --sl-overlay: rgb(0 0 0 / 0.55);
+  --sl-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.4);
+  --sl-nav-bg: #0b1218;
+  --sl-nav-active: #1d3546;
+  --sl-nav-pill: #36607c;
+  --sl-nav-line: #22323e;
+}
+
+[data-style='registre'][data-density='compact'] {
+  /* Direction A : le texte reste à 15 px, la densité compacte ne resserre que les espacements.
+     Elle est la densité par défaut (lot CI) : à 14 px, le texte de la plupart des personnes
+     n'aurait pas grandi (vérification des profils de la 0.8.6, 07/12) */
+  --sl-text: 15px;
+  --sl-text-small: 14px;
+  --sl-control-h: 36px;
+  --sl-row-h: 40px;
+  --sl-gap: 12px;
+  --sl-page-pad: 20px;
+  --sl-card-pad-x: 14px;
+  --sl-card-pad-block: 10px;
+  --sl-radius: 3px;
+  --sl-radius-sm: 3px;
+  --sl-radius-xs: 2px;
+  --sl-radius-lg: 6px;
+}
+
+/*
+ * « Pilotage » (rc.14, docs/etudes/passe-de-style.md), au choix dans l'affichage : aux repères des
+ * outils de gestion de projet : fond gris-bleu très clair, surfaces blanches, une seule famille
+ * sans empattement, coins de 8 px. Accent et couleurs de météo inchangés.
+ */
+[data-style='pilotage'] {
+  --sl-bg: #f4f6f9;
+  --sl-surface: #ffffff;
+  --sl-sunken: #eceff4;
+  --sl-line: #e1e5eb;
+  --sl-line-strong: #cbd2db;
+  --sl-ink: #17202b;
+  --sl-muted: #586271;
+  --sl-hint: #666f7d;
+  --sl-overlay: rgb(23 32 43 / 0.35);
+  --sl-shadow: 0 1px 2px rgb(23 32 43 / 0.05), 0 6px 18px rgb(23 32 43 / 0.07);
+
+  --sl-font-display: 'Inter', system-ui, sans-serif;
+  --sl-font-body: 'Inter', system-ui, sans-serif;
+  --sl-font-data: 'Inter', system-ui, sans-serif;
+
+  --sl-radius: 8px;
+  --sl-radius-sm: 6px;
+  --sl-radius-xs: 4px;
+  --sl-radius-lg: 12px;
+}
+
+/* Les autres styles gardent leurs titres d'écran et de carte d'avant Registre */
+[data-style='pilotage'],
+[data-style='editorial'],
+[data-style='tech'] {
+  --sl-page-title: 20px;
+  --sl-mobile-title: 1em;
+  --sl-project-title: 1em;
+  --sl-card-title: 1.45em;
+  --sl-panel-title: 1.2em;
+}
+
+[data-style='pilotage'][data-theme='dark'] {
+  --sl-bg: #0f141a;
+  --sl-surface: #161c23;
+  --sl-sunken: #1c232c;
+  --sl-line: #26303b;
+  --sl-line-strong: #364250;
+  --sl-ink: #e8edf3;
+  --sl-muted: #9ba6b4;
+  --sl-hint: #7c8692;
+  --sl-accent: #7fb6dc;
+  --sl-accent-hover: #a3cbe7;
+  --sl-accent-ink: #0e2a3b;
+  --sl-accent-soft: #182836;
+  --sl-brand: #7fb6dc;
+  --sl-calm: #6cc28f;
+  --sl-swell: #e0a65a;
+  --sl-rough: #ee8a80;
+  --sl-danger: #ee8a80;
+  --sl-focus: #7fb6dc;
+  --sl-overlay: rgb(0 0 0 / 0.55);
+  --sl-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.4);
+}
+
+[data-style='pilotage'][data-density='compact'] {
+  --sl-radius: 6px;
+  --sl-radius-sm: 4px;
+  --sl-radius-xs: 3px;
+  --sl-radius-lg: 10px;
+}
+
+[data-style='editorial'] {
+  /* Éditorial clair : le style d'origine, au choix dans les préférences (rc.14) */
+  --sl-bg: #f7f4ee;
+  --sl-surface: #fffdf9;
+  --sl-sunken: #ede7db;
+  --sl-line: #e7e1d6;
+  --sl-line-strong: #d9d1c3;
+  --sl-ink: #1f1d1a;
+  --sl-muted: #6b655c;
+  --sl-hint: #736e65;
+  --sl-accent: #155e8c;
+  --sl-accent-hover: #0f4a70;
+  --sl-accent-ink: #ffffff;
+  --sl-accent-soft: #e3edf5;
+  --sl-brand: #155e8c;
+  --sl-calm: #2f6b47;
+  --sl-swell: #94570f;
+  --sl-rough: #a63a32;
+  --sl-danger: #a63a32;
+  --sl-focus: #155e8c;
+  --sl-overlay: rgb(31 29 26 / 0.35);
+  --sl-shadow: 0 1px 2px rgb(31 29 26 / 0.06), 0 8px 24px rgb(31 29 26 / 0.08);
+
+  --sl-font-display: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  --sl-font-body: 'Inter', system-ui, sans-serif;
+  --sl-font-data: 'Inter', system-ui, sans-serif;
+  --sl-display-weight: 500;
+  --sl-display-tracking: -0.02em;
+
+  --sl-radius: 14px;
+  --sl-radius-sm: 10px;
+  --sl-radius-xs: 6px;
+  --sl-radius-lg: 20px;
+
+  /* Gabarit unique des écrans (lot CB) : même marge, même largeur maximale, en-tête de 48 px */
+  --sl-page-max: 1400px;
+  --sl-page-pad: 20px;
+  --sl-bar-h: 48px;
+  /* Barre du haut du téléphone (0.7.2, lot 1) : 56 px, écrits à cinq endroits jusque-là */
+  --sl-bar-h-phone: 56px;
+
+  /* Lisibilité (audit du 30 octobre, A06) : la densité réduit les marges, pas les caractères.
+     Plancher des petits textes et taille minimale d'une cible (critère 2.5.8 des WCAG 2.2). */
+  --sl-text-min: 12px;
+  --sl-target-min: 24px;
+  --sl-check-min: 16px;
+
+  /* Densité confortable */
+  --sl-text: 14px;
+  --sl-control-h: 40px;
+  --sl-row-h: 52px;
+  --sl-gap: 16px;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --sl-avatar-1-bg: #1f3a52;
+  --sl-avatar-1-ink: #cfe2f3;
+  --sl-avatar-2-bg: #1d413d;
+  --sl-avatar-2-ink: #cdeae5;
+  --sl-avatar-3-bg: #352d52;
+  --sl-avatar-3-ink: #e0d9f3;
+  --sl-avatar-4-bg: #4a2a3e;
+  --sl-avatar-4-ink: #f1d6e6;
+  --sl-avatar-5-bg: #2c343d;
+  --sl-avatar-5-ink: #dde2e8;
+  --sl-avatar-6-bg: #463a22;
+  --sl-avatar-6-ink: #efe2c6;
+  color-scheme: dark;
+}
+
+[data-style='editorial'][data-theme='dark'] {
+  --sl-bg: #171513;
+  --sl-surface: #201d1a;
+  --sl-sunken: #2a2622;
+  --sl-line: #36312b;
+  --sl-line-strong: #4a443c;
+  --sl-ink: #f2ede4;
+  --sl-muted: #a9a196;
+  --sl-hint: #8c857c;
+  --sl-accent: #7fb6dc;
+  --sl-accent-hover: #a3cbe7;
+  --sl-accent-ink: #0e2a3b;
+  --sl-accent-soft: #1d2b36;
+  --sl-brand: #7fb6dc;
+  --sl-calm: #6cc28f;
+  --sl-swell: #e0a65a;
+  --sl-rough: #ee8a80;
+  --sl-danger: #ee8a80;
+  --sl-focus: #7fb6dc;
+  --sl-overlay: rgb(0 0 0 / 0.55);
+  --sl-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+[data-style='tech'] {
+  --sl-font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --sl-font-body: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --sl-font-data: 'JetBrains Mono', ui-monospace, monospace;
+  --sl-display-weight: 600;
+  --sl-display-tracking: -0.025em;
+  --sl-radius: 10px;
+  --sl-radius-sm: 7px;
+  --sl-radius-xs: 5px;
+  --sl-radius-lg: 14px;
+  --sl-text: 13px;
+  --sl-control-h: 34px;
+  --sl-row-h: 40px;
+  --sl-gap: 12px;
+}
+
+[data-style='tech'][data-theme='dark'] {
+  --sl-bg: #0a0b0d;
+  --sl-surface: #111317;
+  --sl-sunken: #16191e;
+  --sl-line: #1e2128;
+  --sl-line-strong: #2a2e36;
+  --sl-ink: #e6e8eb;
+  --sl-muted: #8a8f98;
+  --sl-hint: #7b7f87;
+  --sl-accent: #4c9aff;
+  --sl-accent-hover: #7db5ff;
+  --sl-accent-ink: #06101f;
+  --sl-accent-soft: #14233a;
+  --sl-brand: #5cc7c7;
+  --sl-calm: #3ddc97;
+  --sl-swell: #ffa94d;
+  --sl-rough: #ff6b6b;
+  --sl-danger: #ff6b6b;
+  --sl-focus: #4c9aff;
+  --sl-overlay: rgb(0 0 0 / 0.6);
+  --sl-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.5);
+}
+
+[data-style='tech'][data-theme='light'] {
+  --sl-bg: #ffffff;
+  --sl-surface: #f9f9fa;
+  --sl-sunken: #f0f0f2;
+  --sl-line: #e6e6ea;
+  --sl-line-strong: #d4d4da;
+  --sl-ink: #1b1c1f;
+  --sl-muted: #64656d;
+  --sl-hint: #707179;
+  --sl-accent: #155e8c;
+  --sl-accent-hover: #0f4a70;
+  --sl-accent-ink: #ffffff;
+  --sl-accent-soft: #e6eef5;
+  --sl-brand: #155e8c;
+  --sl-calm: #2f7d4f;
+  --sl-swell: #a65a0b;
+  --sl-rough: #c0342d;
+  --sl-danger: #c0342d;
+  --sl-focus: #155e8c;
+  --sl-overlay: rgb(27 28 31 / 0.3);
+  --sl-shadow: 0 1px 2px rgb(27 28 31 / 0.06), 0 8px 24px rgb(27 28 31 / 0.1);
+}
+
+[data-density='compact'] {
+  /* Style dense, façon Linear (planches 15 à 20), par défaut depuis le lot CI */
+  --sl-text: 13px;
+  --sl-control-h: 32px;
+  --sl-row-h: 36px;
+  --sl-gap: 10px;
+  --sl-radius: 10px;
+  --sl-radius-sm: 7px;
+  --sl-radius-xs: 5px;
+  --sl-radius-lg: 14px;
+  --sl-title: 1.6em;
+}
+
+[data-style='tech'][data-density='compact'] {
+  --sl-text: 12.5px;
+  --sl-control-h: 28px;
+  --sl-row-h: 30px;
+  --sl-gap: 8px;
+}
+
+/*
+ * Téléphone et tablette (lot DC, mobile, S1) : sous le point de rupture `lg` de Tailwind v4
+ * (64rem, la même requête que les variantes `max-lg:` et `useMobile()`), des jetons tactiles,
+ * quels que soient le style et la densité choisis. Texte courant à 16 px, petits libellés à
+ * 13 px au moins, commandes de 44 px (Apple : 17 pt et 44 × 44 pt ; Google : 48 dp).
+ * Au-dessus de 1 024 px, rien ne change (décision du 31 octobre : le web ne bouge pas).
+ * Le sélecteur `:root:not(#sl-touch)` l'emporte sur les combinaisons style × densité ci-dessus.
+ */
+:root {
+  /* Barre de navigation du bas (téléphone et tablette seulement) et bord bas de l'écran
+     (encoche, barre d'accueil) en mode installé */
+  --sl-tabbar-h: 56px;
+  --sl-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sl-safe-top: env(safe-area-inset-top, 0px);
+  /* Côtés de l'encoche, téléphone en paysage (0.7.4) */
+  --sl-safe-left: env(safe-area-inset-left, 0px);
+  --sl-safe-right: env(safe-area-inset-right, 0px);
+  /* Action principale au téléphone (0.3.2, PR 4) : un seul bouton flottant par écran, en bas à
+     droite, au-dessus de la barre du bas ; la marge du bas du contenu le réserve une fois (Shell) */
+  --sl-fab-size: 56px;
+  --sl-fab-inset: 16px;
+  --sl-fab-bottom: calc(var(--sl-tabbar-h) + var(--sl-safe-bottom) + var(--sl-fab-inset));
+  --sl-fab-space: calc(var(--sl-fab-size) + 2 * var(--sl-fab-inset) + 1rem);
+  /* Crans de la feuille du bas (fiche de tâche au téléphone) */
+  --sl-sheet-large: 92dvh;
+  /* Hauteur d'une feuille du bas : la grande taille, ramenée à la partie visible quand le
+     clavier est ouvert (--sl-visual-h, écrit par lib/keyboard.ts) */
+  --sl-sheet-h: min(var(--sl-sheet-large), calc(var(--sl-visual-h, 100dvh) * 0.92));
+  /* 0.7.1 fenêtres (cahier des composants, § 2.3) : marges, largeurs et titre de la coque des
+     fenêtres (FormShell), aux valeurs d'avant ; réglables par style */
+  --sl-dialog-pad: 20px;
+  --sl-dialog-w-side: 540px;
+  --sl-dialog-w-center: 560px;
+  --sl-form-max: 720px;
+  --sl-dialog-title: 1.45em;
+}
+
+/* 0.7.1 fenêtres : marge resserrée sous 640 px (une fenêtre de saisie y prend tout l'écran) */
+@media (width < 40rem) {
+  :root {
+    --sl-dialog-pad: 16px;
+  }
+}
+
+@media (width < 64rem) {
+  :root:not(#sl-touch) {
+    --sl-text: 16px;
+    --sl-text-min: 13px;
+    --sl-control-h: 44px;
+    --sl-row-h: 52px;
+    --sl-gap: 10px;
+    --sl-target-min: 44px;
+    --sl-check-min: 24px;
+    /* rc.8 : marges resserrées (retour du 31 octobre) ; le texte reste à 16 px */
+    --sl-page-pad: 12px;
+    --sl-card-pad: 12px;
+    --sl-card-pad-y: 10px;
+    --sl-metric-value: 21px;
+    --sl-metric-label: 13px;
+  }
+  /* Registre au téléphone : boutons et champs plus ronds, plus faciles à viser et à repérer */
+  :root[data-style='registre']:not(#sl-touch) {
+    --sl-radius: 12px;
+    --sl-radius-sm: 12px;
+    --sl-radius-xs: 6px;
+    --sl-radius-lg: 16px;
+    /* Direction A (0.8.6) : le téléphone et la tablette en portrait gardent le Registre d'avant,
+       page du même fond que les sections et sections sans cadre. Les blocs y prenaient la
+       largeur des filtres (Gouvernance à 390 px) et se mêlaient aux modules à plat du téléphone
+       (tableau de bord à 820 px) : relecture de l'ergonome et du directeur artistique, 06/12 */
+    --sl-bg: var(--sl-surface);
+    --sl-card-line: 0 solid transparent;
+    --sl-card-radius: 0;
+    --sl-card-bg: transparent;
+    --sl-card-pad-x: 0;
+    --sl-card-pad-block: 0;
+    /* Tailles d'avant la direction A : seul le texte courant était posé ici (16 px), le petit
+       texte et les titres suivaient le bloc du Registre à l'ordinateur (panel de la 0.8.6, 07/12) */
+    --sl-text-small: 13px;
+    --sl-page-title: 24px;
+    --sl-card-title: 15px;
+    --sl-panel-title: 15px;
+    --sl-lead: 22px;
+  }
+}
+
+/*
+ * Écran très large (revue du design, 0.1.18 ; choix du propriétaire du 15 novembre, qui revient sur
+ * « le web ne bouge pas » pour ces seuls écrans) : au-delà de 2 200 px, le gabarit s'élargit et le
+ * texte monte d'un cran, pour que le contenu ne flotte plus au centre d'un écran 21:9.
+ */
+@media (width >= 2200px) {
+  /* Direction A (0.8.6) : un cran au-dessus du 15 px de l'ordinateur */
+  :root[data-style='registre']:not(#sl-wide) {
+    --sl-text: 16px;
+    --sl-page-max: 1680px;
+    --sl-page-title: 28px;
+    --sl-project-title: 24px;
+    --sl-group-title: 22px;
+    --sl-card-title: 17px;
+    --sl-panel-title: 17px;
+    --sl-text-small: 15px;
+    --sl-lead: 26px;
+    --sl-metric-value: 34px;
+    --sl-metric-label: 14px;
+  }
+}
+
+/* Plan pluriannuel (revue du design, 0.1.18) : la colonne des noms suit la largeur de l'écran */
+:root {
+  --sl-plan-name-w: 260px;
+}
+@media (width >= 1536px) {
+  :root {
+    --sl-plan-name-w: 340px;
+  }
+}
+@media (width >= 2200px) {
+  :root {
+    --sl-plan-name-w: 420px;
+  }
+}

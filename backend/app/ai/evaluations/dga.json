@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Comment arbitrer entre les directions de mon pôle ?",
+    "fiche": "02-arbitrages-entre-directions",
+    "attendu": [
+      "critères",
+      "instance"
+    ]
+  },
+  {
+    "question": "Comment mesurer la charge et la capacité de mon pôle ?",
+    "fiche": "03-charge-et-capacite",
+    "attendu": [
+      "capacité",
+      "activité courante"
+    ]
+  },
+  {
+    "question": "Que remonter au DGS et sous quelle forme ?",
+    "fiche": "04-remontee-au-dgs",
+    "attendu": [
+      "synthèse",
+      "DGS"
+    ]
+  },
+  {
+    "question": "Comment prioriser le portefeuille de projets du pôle ?",
+    "fiche": "06-priorisation-du-pole",
+    "attendu": [
+      "mandat",
+      "file d'attente"
+    ]
+  },
+  {
+    "question": "Quelles questions poser avant de lancer un projet numérique ?",
+    "fiche": "08-projets-numeriques",
+    "attendu": [
+      "projet métier",
+      "dépendances"
+    ]
+  }
+]

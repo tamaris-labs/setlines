@@ -1,0 +1,161 @@
+/* --- Barre du bas : retour immédiat à l'appui, onglet actif grossi sur sa pastille --- */
+.sl-tab {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-tab:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--sl-radius-sm);
+}
+.sl-tab-pill {
+  position: relative;
+  display: flex;
+  width: var(--sl-tab-pill-w);
+  height: var(--sl-tab-pill-h);
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--sl-tab-pill-h) / 2);
+  transition:
+    background-color 200ms ease,
+    transform 120ms ease-out;
+}
+.sl-tab-pill svg {
+  transition: transform 160ms ease-out;
+}
+.sl-tab:active .sl-tab-pill {
+  transform: scale(0.92);
+}
+.sl-tab:is([aria-current='page'], [aria-expanded='true']) .sl-tab-pill {
+  background: var(--sl-tab-pill);
+}
+.sl-tab:is([aria-current='page'], [aria-expanded='true']) .sl-tab-pill svg {
+  transform: scale(1.14);
+}
+/* Pastille glissante (0.1.7, D-32) : une seule pastille, placée sous l'onglet actif, qui glisse
+   d'un onglet à l'autre ; celles des onglets restent transparentes tant qu'elle est placée */
+.sl-tab-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--sl-tab-pill-w);
+  height: var(--sl-tab-pill-h);
+  border-radius: calc(var(--sl-tab-pill-h) / 2);
+  background: var(--sl-tab-pill);
+  transform: translate(var(--glide-x, 0), var(--glide-y, 0));
+  opacity: 0;
+  pointer-events: none;
+}
+.sl-tab-glide[data-on='true'] {
+  opacity: 1;
+}
+.sl-tab-glide[data-ready='true'] {
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 160ms ease;
+}
+.sl-tabbar:has(.sl-tab-glide[data-on='true']) .sl-tab .sl-tab-pill {
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-tab-glide[data-ready='true'] {
+    transition: none;
+  }
+}
+/* En-tête du téléphone (0.1.7) : le titre passe sur deux lignes, plus petit, s'il ne tient pas */
+.sl-fitted-title {
+  font-size: var(--sl-mobile-title);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sl-fitted-title[data-fit='wrap'] {
+  font-size: max(var(--sl-text-min), 16px);
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: break-word;
+}
+/* Ruban météo du portefeuille (0.1.7) : il se remplit de gauche à droite à l'arrivée */
+@keyframes sl-ribbon-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.sl-weather-ribbon {
+  transform-origin: left;
+  animation: sl-ribbon-fill 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-weather-ribbon {
+    animation: none;
+  }
+}
+/* Bande météo de la synthèse (0.1.7) : la teinte se pose, la vague se lève une fois */
+@keyframes sl-band-in {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes sl-wave-rise {
+  0% {
+    transform: scaleY(0.2);
+  }
+  60% {
+    transform: scaleY(1.2);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+.sl-weather-band {
+  animation: sl-band-in 700ms ease-out both;
+}
+.sl-weather-band-wave {
+  transform-origin: center;
+  animation: sl-wave-rise 800ms cubic-bezier(0.3, 1.4, 0.5, 1) 120ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-weather-band,
+  .sl-weather-band-wave {
+    animation: none;
+  }
+}
+/* L'Assistant garde son nom (#311) ; il le replie, lu mais non affiché, seulement quand le titre
+   de l'écran ne tiendrait pas sinon (FittedTitle pose data-tight sur l'en-tête) */
+/* Retour du 13 novembre : au téléphone l'Assistant n'est qu'une icône sur tous les écrans (son nom
+   reste lu par les lecteurs d'écran) ; le texte prenait la place du titre */
+.sl-mobile-assistant-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Téléphone en paysage : peu de hauteur, la barre garde ses icônes (libellés lus, non affichés).
+   Retour du propriétaire du 07/12 (« A », 0.9.3) : le « + » rond se masque (créer se fait en
+   portrait) ; une action principale nommée (« Décider · 3 ») reste, elle n'a pas d'autre accès. Le
+   sélecteur de rubrique ne colle plus en haut ; le contenu garde la hauteur. */
+@media (orientation: landscape) and (height < 31.25rem) {
+  :root {
+    --sl-tabbar-h: var(--sl-target-min);
+  }
+  .sl-fab[data-round] {
+    display: none;
+  }
+  .sl-section-select {
+    position: static;
+  }
+  .sl-tab > span:not(.sl-tab-pill) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+

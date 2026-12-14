@@ -1,0 +1,32 @@
+# Sources
+
+Fraîcheur : 2026-11
+
+Relu : non
+
+[1] Maire-info, Désormais obligatoire, le compte financier unique dans l'attente lui aussi de l'adoption du budget 2026, https://www.maire-info.com/finances-locales/desormais-obligatoire-le-compte-financier-unique-dans-lattente-lui-aussi-de-ladoption-du-budget-2026-article-30336, consulté le 2026-11-02
+[2] Seban Avocats (V. Roux, L. Bertrand) pour La Gazette des communes, Focus sur la généralisation du compte financier unique, https://www.seban-associes.avocat.fr/wp-content/uploads/2026/05/Valentine-Roux-et-Louise-Bertrand-Focus-sur-la-generalisation-du-compte-financier-unique-La-Gazette.pdf, consulté le 2026-11-02
+[3] Banque des Territoires (Localtis), Calendrier budgétaire et fiscal : quels points d'attention lors d'une année électorale ?, https://www.banquedesterritoires.fr/calendrier-budgetaire-et-fiscal-quels-points-dattention-lors-dune-annee-electorale, consulté le 2026-11-02
+[4] Landot & associés, Calendrier budgétaire en M57 : difficultés imprévues ; solutions bienvenues, https://blog.landot-avocats.net/2025/08/28/calendrier-budgetaire-en-m57-difficultes-imprevues-solutions-bienvenues-2/, consulté le 2026-11-02
+[5] DGCL, collectivites-locales.gouv.fr, Le référentiel M57 en pratique, https://www.collectivites-locales.gouv.fr/node/1095, consulté le 2026-11-02
+[6] Banque des Territoires, Quels sont les changements apportés par l'instruction M57 du point de vue budgétaire ?, https://www.banquedesterritoires.fr/quels-sont-les-changements-apportes-par-linstruction-m57-du-point-de-vue-budgetaire, consulté le 2026-11-02
+[7] Landot & associés, Rehaussement des seuils de dispense de publicité et de mise en concurrence : décret n° 2025-1386 du 29 décembre 2025, https://blog.landot-avocats.net/2025/12/30/rehaussement-des-seuils-de-dispense-de-publicite-et-de-mise-en-concurrence-decryptage-du-decret-n-2025-1386-du-29-decembre-2025-modifiant-certains-seuils-relatifs-aux-marches-publics/amp/, consulté le 2026-11-02
+[8] code-commande-publique.com, Commande publique : nouveaux seuils de procédure formalisée au 1er janvier 2026, https://www.code-commande-publique.com/commande-publique-nouveaux-seuils-de-procedure-formalisee-au-1er-janvier-2026/, consulté le 2026-11-02
+[9] Weka, Seuil de dispense de procédure : l'échéance du 1er avril 2026 approche, https://www.weka.fr/actualite/?p=211682, consulté le 2026-11-02
+[10] Banque des Territoires, Délégation au maire relative aux marchés publics et transmission des décisions au contrôle de légalité, https://www.banquedesterritoires.fr/delegation-au-maire-relative-aux-marches-publics-et-transmission-des-decisions-au-controle-de, consulté le 2026-11-02
+[11] DGCL, collectivites-locales.gouv.fr, Contrôle de légalité : procédure préfectorale, https://www.collectivites-locales.gouv.fr/connaitre-les-acteurs-et-les-institutions/controle-de-legalite/procedure-prefectorale, consulté le 2026-11-02
+[12] marche-public.fr, CGCT article L. 2122-19 (délégation de signature), https://www.marche-public.fr/Marches-publics/Textes/Codes/CGCT/CGCT-art-2122-19-delegation-signature.htm, consulté le 2026-11-02
+[13] Maire-info, Tout savoir sur la dématérialisation de la publicité des actes des collectivités, https://www.maire-info.com/administration/tout-savoir-sur-la-dematerialisation-de-la-publicite-des-actes-des-collectivites-article-26346, consulté le 2026-11-02
+[14] CNIL, Les collectivités territoriales et l'open data : concilier ouverture des données et protection des données personnelles, https://cnil.fr/fr/les-collectivites-territoriales-et-lopen-data-concilier-ouverture-des-donnees-et-protection-des, consulté le 2026-11-02
+[15] CNIL, Désigner un délégué à la protection des données dans une collectivité, https://cnil.fr/fr/designer-un-delegue-la-protection-des-donnees-dans-une-collectivite, consulté le 2026-11-02
+[16] Banque des Territoires, Les élections professionnelles se dérouleront le 10 décembre 2026, https://www.banquedesterritoires.fr/les-elections-professionnelles-se-derouleront-le-10-decembre-2026, consulté le 2026-11-02
+[17] Acteurs publics, La réforme des comités sociaux territoriaux franchit un cap, https://acteurspublics.fr/articles/la-reforme-des-comites-sociaux-territoriaux-franchit-un-cap/, consulté le 2026-11-02
+[18] Centre de gestion de Loire-Atlantique (CDG 44), Fiche statut 40 : décharge de fonctions sur emploi fonctionnel, https://www.cdg44.fr/fiche-statut-40-decharge-de-fonctions-sur-emploi-fonctionnel, consulté le 2026-11-02
+[19] Banque des Territoires, Grands projets numériques de l'État : la Cour des comptes veut transformer l'essai (rapport de la Cour des comptes du 16 octobre 2020), https://www.banquedesterritoires.fr/grands-projets-numeriques-de-letat-la-cour-des-comptes-veut-transformer-lessai, consulté le 2026-11-02
+[20] Banque des Territoires, Chambres régionales des comptes : des contrôles suivis d'effets, https://www.banquedesterritoires.fr/chambres-regionales-des-comptes-des-controles-suivis-deffets, consulté le 2026-11-02
+[21] Landot & associés, La Cour des comptes et les finances publiques locales (rapport du 9 juillet 2026), https://blog.landot-avocats.net/2026/07/09/la-cour-des-comptes-accepte-quon-ponctionne-les-collectivites-mais-pas-nimporte-comment-ni-en-disant-nimporte-quoi-et-elle-etrille-le-dilico-au-passage/amp/, consulté le 2026-11-02
+[22] Banque des Territoires (Localtis), Finances publiques locales : 2026 s'annonce « en demi-teinte », https://www.banquedesterritoires.fr/finances-publiques-locales-2026-sannonce-en-demi-teinte, consulté le 2026-11-02
+[23] Banque des Territoires, Municipales 2026 : les électeurs appelés aux urnes les 15 et 22 mars, https://www.banquedesterritoires.fr/municipales-2026-les-electeurs-appeles-aux-urnes-les-15-et-22-mars, consulté le 2026-11-02
+[24] Conseil d'État, Conduire et partager l'évaluation des politiques publiques, étude annuelle 2020, dossier de presse, https://www.conseil-etat.fr/Media/actualites/documents/2020/09-septembre/dossier-de-presse-etude-epp.pdf, consulté le 2026-11-02
+[25] Maire-info, Fonction publique territoriale : une année 2026 utile, https://maire-info.com/fonction-publique-territoriale-une-annee-2026-utile-article2-30348, consulté le 2026-11-02
+[26] marche-public.fr, CGCT article D. 2131-5-1 (seuil de transmission des marchés), https://marche-public.fr/Marches-publics/Textes/Codes/CGCT/CGCT-art-D-2131-5-1.htm, consulté le 2026-11-02

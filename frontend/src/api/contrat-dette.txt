@@ -1,0 +1,4 @@
+# Écarts connus entre les réponses du serveur et les types écrits à la main de src/api.ts (A3.2).
+# Un nom par ligne ; écrit par `bash scripts/contrat-api.sh --dette`. La liste ne fait que
+# diminuer : chaque écart corrigé en sort (côté serveur, préciser le modèle de réponse ; côté
+# écran, corriger le type). Un écart nouveau fait échouer la compilation.

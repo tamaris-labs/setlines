@@ -1,0 +1,254 @@
+/*
+ * Gabarit commun des écrans (0.3.1, lot 2) : un en-tête, un lien secondaire, une ligne de tableau.
+ * Les valeurs viennent de tokens.css (--sl-head-gap, --sl-head-rule, --sl-row-h, --sl-text-small).
+ */
+
+/* En-tête : titre, phrase de tête, filet ; un seul intervalle entre eux */
+.sl-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-head-gap);
+  padding-bottom: var(--sl-head-gap);
+  border-bottom: var(--sl-head-rule);
+}
+/* L'écran dont le titre est dans la barre et qui n'a ni phrase ni précision : un seul filet, celui de la barre */
+.sl-head:empty {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.sl-head-note {
+  margin: 0;
+  max-width: 62rem;
+  color: var(--sl-muted);
+}
+@media (width < 64rem) {
+  /* Au téléphone, le titre est dans la barre du haut : l'en-tête garde la phrase, sans filet */
+  .sl-head {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+/* Un seul style de lien secondaire : accent, souligné au survol, cible élargie */
+.sl-link {
+  position: relative;
+  color: var(--sl-accent);
+  text-decoration: none;
+}
+.sl-link:hover {
+  text-decoration: underline;
+}
+.sl-link::after {
+  content: '';
+  position: absolute;
+  inset: -10px -3px;
+}
+
+/* Notifications (0.7.2, lot 4) : l'erreur prend l'aspect de l'avis d'erreur (filet et fond de
+   danger) et reste jusqu'à ce qu'on la ferme ; sa croix est une vraie cible, à droite. Les règles
+   de la bibliothèque sont plus précises : d'où le préfixe et les !important de position. */
+[data-sonner-toaster] [data-sonner-toast].sl-toast-error {
+  border-left-width: 4px;
+  padding-right: calc(var(--sl-target-min) + 16px);
+}
+[data-sonner-toaster] [data-sonner-toast] .sl-toast-close {
+  left: auto !important;
+  right: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: var(--sl-target-min);
+  height: var(--sl-target-min);
+  border: none;
+  background: transparent;
+  color: var(--sl-ink);
+  border-radius: var(--sl-radius-sm);
+}
+[data-sonner-toaster] [data-sonner-toast] .sl-toast-close:focus-visible {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 1px;
+}
+
+/* Tableaux (0.7.2, lot 5, cahier 0.7 § 10) : le seul habillage du tableau commun (DataTable).
+   Densité par jeton local : --sl-table-row-h vaut la rangée de l'écran, ou la hauteur d'un
+   contrôle en compact ; --sl-table-pad suit. Les tableaux écrits à la main gardent les deux
+   premières règles seulement jusqu'à leur migration (0.7.3) ; le reste est réservé à
+   .sl-table-ui (la table de DataTable) et à ses cartes. Ni zébrure ni couleur. */
+.sl-table {
+  --sl-table-row-h: var(--sl-row-h);
+  --sl-table-pad: calc(var(--sl-gap) / 2);
+}
+.sl-table.sl-table-compact {
+  --sl-table-row-h: var(--sl-control-h);
+  --sl-table-pad: calc(var(--sl-gap) / 4);
+}
+.sl-table th {
+  font-size: var(--sl-text-small);
+}
+.sl-table td,
+.sl-table th {
+  height: var(--sl-table-row-h);
+}
+.sl-table-caption {
+  caption-side: top;
+  text-align: start;
+  padding-bottom: var(--sl-table-pad);
+  font-weight: 600;
+  color: var(--sl-ink);
+}
+.sl-table-ui thead th {
+  font-weight: 600;
+  color: var(--sl-muted);
+  text-align: start;
+  border-bottom: 1px solid var(--sl-line-strong);
+}
+.sl-table-ui td,
+.sl-table-ui th {
+  padding: 0 var(--sl-table-pad);
+  vertical-align: middle;
+}
+.sl-table-ui tbody th {
+  font-size: inherit;
+  font-weight: 600;
+  text-align: start;
+}
+.sl-table-ui tbody tr {
+  border-bottom: 1px solid var(--sl-line);
+}
+.sl-table-ui .sl-table-end {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.sl-table-ui .sl-table-narrow {
+  width: 1%;
+  white-space: nowrap;
+}
+.sl-table-ui .sl-table-wide {
+  width: 40%;
+}
+.sl-table-ui .sl-table-row-open {
+  cursor: pointer;
+}
+.sl-table-ui .sl-table-row-open:hover {
+  background: var(--sl-sunken);
+}
+.sl-table-open {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  min-height: var(--sl-target-min);
+}
+.sl-table-open:hover {
+  text-decoration: underline;
+}
+.sl-table-open:focus-visible {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 1px;
+}
+.sl-table-card {
+  padding: var(--sl-table-pad);
+  border: 1px solid var(--sl-line);
+  border-radius: var(--sl-radius);
+  background: var(--sl-surface);
+}
+.sl-table-card dt,
+.sl-table-card dd {
+  padding: calc(var(--sl-table-pad) / 2) 0;
+  display: flex;
+  align-items: center;
+  font-size: var(--sl-text-small);
+}
+.sl-table-card dd.sl-table-end {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.sl-table-card-title {
+  font-weight: 600;
+}
+/* Ligne dense au téléphone (défaut de DataTable, 0.7.3) : comme la liste des projets, un filet
+   entre les objets, sans cadre ; les valeurs tiennent sur une ligne sous le titre. */
+.sl-table-line {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--sl-table-pad) / 2);
+  padding: var(--sl-table-pad) 0;
+  border-bottom: 1px solid var(--sl-line);
+}
+.sl-table-line:last-child {
+  border-bottom: 0;
+}
+.sl-table-line-title {
+  font-weight: 600;
+}
+/* La ligne de contexte sous le titre (demandeur, portefeuille) reste en texte courant */
+.sl-table-line-title .text-muted {
+  font-weight: 400;
+}
+.sl-table-line-values {
+  font-size: var(--sl-text-small);
+}
+/* Un lien ou un bouton parmi les valeurs reste cliquable au-dessus du bouton étendu à la ligne */
+.sl-table-line-values :is(a, button, input, select) {
+  position: relative;
+  z-index: 1;
+}
+.sl-table-line-values .sl-table-end {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sl-table-footer {
+  font-size: var(--sl-text-small);
+  color: var(--sl-muted);
+}
+
+/* Ligne « Ajouter… » en fin de liste (0.8.3, AddRow) : discrète, sans fond ni accent ; un filet
+   pointillé la sépare de la dernière ligne, le texte reste atténué jusqu'au survol ou au focus. */
+/* Le « + » s'aligne sur le texte des lignes : même retrait que les cellules du tableau commun
+   (--sl-table-pad), jetons seulement (relecture de la 0.8.3, point 1) */
+.sl-add-row {
+  border-top: 1px dashed var(--sl-line);
+  padding-block: calc(var(--sl-gap) / 4);
+}
+.sl-add-row > :is(a, button) {
+  color: var(--sl-muted);
+  padding-inline: var(--sl-table-pad, calc(var(--sl-gap) / 2));
+}
+.sl-add-row > :is(a, button):hover,
+.sl-add-row > :is(a, button):focus-visible {
+  color: var(--sl-ink);
+}
+
+/* Pli « Détailler » (0.7.3, directeur artistique) : un chevron dit l'état, il pivote à
+   l'ouverture ; le résumé garde la même hauteur plié ou ouvert. */
+.sl-detail > summary::-webkit-details-marker {
+  display: none;
+}
+.sl-detail > summary::before {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  margin-right: 0.5em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition: rotate var(--sl-motion-icon);
+}
+.sl-detail[open] > summary::before {
+  rotate: 45deg;
+}
+
+/* Focus d'une barre du Gantt (RGAA 10.7, 0.9.1) : le contour rouge du chemin critique est posé en
+   style ; au focus, l'anneau de focus passe au-dessus, plus épais, pour rester visible */
+.sl-gantt-task:focus-visible {
+  outline: 3px solid var(--sl-focus) !important;
+  outline-offset: 2px !important;
+}
+/* Barre du chemin critique au focus (0.9.2, mineur du panel) : le contour rouge reste dessiné
+   contre la barre, l'anneau de focus s'écarte pour ne pas le couvrir */
+.sl-gantt-task[data-critical]:focus-visible {
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 2px var(--sl-rough);
+}

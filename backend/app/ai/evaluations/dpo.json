@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Que contient le registre des traitements et quel est le rôle du DPO ?",
+    "fiche": "01-registre-et-dpo",
+    "attendu": [
+      "registre",
+      "délégué"
+    ]
+  },
+  {
+    "question": "Quand une analyse d'impact (AIPD) s'impose-t-elle ?",
+    "fiche": "02-analyse-d-impact",
+    "attendu": [
+      "analyse d'impact",
+      "quand"
+    ]
+  },
+  {
+    "question": "Que doit dire le contrat avec un sous-traitant de données ?",
+    "fiche": "03-sous-traitants",
+    "attendu": [
+      "sous-traitant",
+      "contrat"
+    ]
+  },
+  {
+    "question": "Quelles durées de conservation et quel archivage pour les données d'un projet ?",
+    "fiche": "04-durees-de-conservation",
+    "attendu": [
+      "conservation",
+      "archives"
+    ]
+  },
+  {
+    "question": "Que faire en cas de violation de données personnelles ?",
+    "fiche": "05-violations",
+    "attendu": [
+      "violation",
+      "obligations"
+    ]
+  },
+  {
+    "question": "Quelle base légale choisir pour un traitement d'une collectivité : consentement ou mission d'intérêt public ?",
+    "fiche": "07-bases-legales",
+    "attendu": [
+      "base légale",
+      "intérêt public"
+    ]
+  },
+  {
+    "question": "Combien de temps conserver les images de vidéoprotection et faut-il une autorisation du préfet ?",
+    "fiche": "11-videoprotection",
+    "attendu": [
+      "préfet",
+      "un mois"
+    ]
+  },
+  {
+    "question": "Un outil de pilotage peut-il servir au contrôle de l'activité des agents ?",
+    "fiche": "14-donnees-des-agents",
+    "attendu": [
+      "contrôle de l'activité",
+      "instances"
+    ]
+  }
+]

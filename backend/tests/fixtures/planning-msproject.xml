@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Project xmlns="http://schemas.microsoft.com/project">
+  <Name>Déploiement du Wi-Fi.xml</Name>
+  <Title>Déploiement du Wi-Fi</Title>
+  <MinutesPerDay>420</MinutesPerDay>
+  <Tasks>
+    <Task><UID>0</UID><ID>0</ID><Name>Déploiement du Wi-Fi</Name><OutlineLevel>0</OutlineLevel><Summary>1</Summary>
+      <Start>2027-03-01T08:00:00</Start><Finish>2027-06-30T17:00:00</Finish></Task>
+    <Task><UID>1</UID><ID>1</ID><Name>Études</Name><OutlineLevel>1</OutlineLevel><Summary>1</Summary>
+      <Start>2027-03-01T08:00:00</Start><Finish>2027-03-26T17:00:00</Finish></Task>
+    <Task><UID>2</UID><ID>2</ID><Name>Relevé des bâtiments</Name><OutlineLevel>2</OutlineLevel>
+      <Start>2027-03-01T08:00:00</Start><Finish>2027-03-12T17:00:00</Finish><Duration>PT70H0M0S</Duration>
+      <PercentComplete>100</PercentComplete></Task>
+    <Task><UID>3</UID><ID>3</ID><Name>Sous-lot couverture</Name><OutlineLevel>2</OutlineLevel><Summary>1</Summary>
+      <Start>2027-03-15T08:00:00</Start><Finish>2027-03-26T17:00:00</Finish></Task>
+    <Task><UID>4</UID><ID>4</ID><Name>Étude de couverture radio</Name><OutlineLevel>3</OutlineLevel>
+      <Start>2027-03-15T08:00:00</Start><Finish>2027-03-26T17:00:00</Finish><Duration>PT70H0M0S</Duration>
+      <PercentComplete>40</PercentComplete>
+      <PredecessorLink><PredecessorUID>2</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag></PredecessorLink></Task>
+    <Task><UID>5</UID><ID>5</ID><Name>Études validées</Name><OutlineLevel>2</OutlineLevel><Milestone>1</Milestone>
+      <Start>2027-03-26T17:00:00</Start><Finish>2027-03-26T17:00:00</Finish><Duration>PT0H0M0S</Duration>
+      <PredecessorLink><PredecessorUID>4</PredecessorUID><Type>1</Type></PredecessorLink></Task>
+    <Task><UID>6</UID><ID>6</ID><Name>Déploiement</Name><OutlineLevel>1</OutlineLevel><Summary>1</Summary>
+      <Start>2027-04-05T08:00:00</Start><Finish>2027-06-30T17:00:00</Finish></Task>
+    <Task><UID>7</UID><ID>7</ID><Name>Pose des bornes</Name><OutlineLevel>2</OutlineLevel>
+      <Start>2027-04-05T08:00:00</Start><Finish>2027-05-28T17:00:00</Finish><Duration>PT280H0M0S</Duration>
+      <PredecessorLink><PredecessorUID>5</PredecessorUID><Type>1</Type><LinkLag>25200</LinkLag></PredecessorLink></Task>
+    <Task><UID>8</UID><ID>8</ID><Name>Recette</Name><OutlineLevel>2</OutlineLevel>
+      <Start>2027-04-19T08:00:00</Start><Finish>2027-06-30T17:00:00</Finish><Duration>PT350H0M0S</Duration>
+      <PredecessorLink><PredecessorUID>7</PredecessorUID><Type>3</Type><LinkLag>42000</LinkLag></PredecessorLink></Task>
+    <Task><UID>9</UID><ID>9</ID><Name>Tâche désactivée</Name><OutlineLevel>2</OutlineLevel><Active>0</Active>
+      <Start>2027-04-05T08:00:00</Start><Finish>2027-04-06T17:00:00</Finish></Task>
+  </Tasks>
+  <Resources>
+    <Resource><UID>0</UID><ID>0</ID></Resource>
+    <Resource><UID>1</UID><ID>1</ID><Name>Thomas Roux</Name></Resource>
+    <Resource><UID>2</UID><ID>2</ID><Name>Hexa Réseaux</Name></Resource>
+  </Resources>
+  <Assignments>
+    <Assignment><UID>1</UID><TaskUID>7</TaskUID><ResourceUID>2</ResourceUID></Assignment>
+    <Assignment><UID>2</UID><TaskUID>8</TaskUID><ResourceUID>1</ResourceUID></Assignment>
+  </Assignments>
+</Project>

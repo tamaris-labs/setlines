@@ -1,0 +1,434 @@
+/* --- Revue du design (0.1.18) : règles communes du style Registre --- */
+
+/* Le filet d'encre ouvre la question (un groupe d'écran) ; son titre est le deuxième niveau de texte */
+[data-style='registre'] .sl-group {
+  border-top: var(--sl-rule);
+  padding-top: 10px;
+}
+[data-style='registre'] .sl-group-title {
+  color: var(--sl-ink);
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-group-title);
+  font-weight: var(--sl-display-weight);
+  letter-spacing: var(--sl-display-tracking);
+}
+
+/* Phrase d'état d'un écran : elle conclut avant les chiffres */
+.sl-lead {
+  margin: 0;
+  max-width: 62rem;
+  font-family: var(--sl-font-display);
+  font-size: var(--sl-lead, 1.5em);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: var(--sl-display-tracking);
+  text-wrap: balance;
+}
+@media (width < 64rem) {
+  .sl-lead {
+    font-size: 1.15em;
+  }
+}
+
+/* Colonne principale et colonne de repères : la largeur sert, sans demi-rangée vide */
+.sl-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+@media (width >= 80rem) {
+  .sl-split {
+    grid-template-columns: minmax(0, 7fr) minmax(20rem, 5fr);
+    gap: 2.5rem 3.5rem;
+  }
+}
+
+/* Ligne d'une liste : un titre, deux précisions au plus, une valeur proche */
+.sl-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--sl-line);
+}
+.sl-row:first-child {
+  border-top: 0;
+}
+.sl-row-title {
+  font-weight: 500;
+}
+.sl-row-sub {
+  color: var(--sl-muted);
+  font-size: max(var(--sl-text-min), 0.92em);
+}
+
+/* Frise de vie d'un projet (synthèse C) : ce qui est fait, aujourd'hui, décisions, jalons, fin projetée */
+.sl-life {
+  position: relative;
+}
+.sl-life-track,
+.sl-life-done,
+.sl-life-slip {
+  position: absolute;
+  height: 10px;
+  border-radius: 5px;
+}
+.sl-life-track {
+  inset-inline: 0;
+  background: var(--sl-sunken);
+}
+.sl-life-done {
+  left: 0;
+  background: var(--sl-ink);
+}
+.sl-life-slip {
+  border-radius: 0 5px 5px 0;
+  background: repeating-linear-gradient(90deg, var(--sl-swell) 0 5px, transparent 5px 10px);
+}
+.sl-life-today {
+  position: absolute;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--sl-accent);
+}
+.sl-life-today > span {
+  position: absolute;
+  bottom: -1.5em;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--sl-accent);
+  font-size: var(--sl-text-min);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sl-life-pt {
+  position: absolute;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border: 3px solid var(--sl-ink);
+  background: var(--sl-surface);
+}
+.sl-life-pt[data-kind='milestone'] {
+  rotate: 45deg;
+}
+.sl-life-pt[data-kind='decision'] {
+  border-radius: 50%;
+}
+.sl-life-pt[data-tone='done'] {
+  background: var(--sl-ink);
+}
+.sl-life-pt[data-tone='rough'] {
+  border-color: var(--sl-rough);
+  background: var(--sl-rough-soft);
+}
+.sl-life-pt[data-tone='swell'] {
+  border-color: var(--sl-swell);
+  background: var(--sl-swell-soft);
+}
+a.sl-life-pt:hover,
+a.sl-life-pt:focus-visible {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 2px;
+}
+.sl-life-label {
+  position: absolute;
+  color: var(--sl-muted);
+  font-size: max(var(--sl-text-min), 0.92em);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.sl-life-label > b {
+  display: block;
+  color: var(--sl-ink);
+  font-weight: 600;
+}
+.sl-life-label[data-tone='done'] > b {
+  color: var(--sl-muted);
+  font-weight: 500;
+}
+.sl-life-label[data-tone='rough'] > b {
+  color: var(--sl-rough);
+}
+.sl-life-label[data-tone='swell'] > b {
+  color: var(--sl-swell);
+}
+
+/* La même frise au téléphone : une colonne, du plus ancien au plus lointain */
+.sl-life-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0 7px;
+  padding: 0;
+  border-left: 3px solid var(--sl-sunken);
+  list-style: none;
+}
+.sl-life-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-left: -9.5px;
+  padding-block: 0.4rem;
+}
+.sl-life-list .sl-life-pt {
+  position: static;
+  flex: none;
+  margin: 3px 0 0;
+}
+.sl-life-list li[data-today] .sl-life-pt {
+  border-color: var(--sl-accent);
+  border-radius: 50%;
+  background: var(--sl-accent);
+}
+.sl-life-list li[data-today] b {
+  color: var(--sl-accent);
+}
+.sl-life-list .sl-life-label {
+  position: static;
+  white-space: normal;
+}
+.sl-row-mid {
+  align-items: center;
+}
+
+/* Tableau de bord « Le point du jour » : la mer de projets (un carré par projet) */
+.sl-sea {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Lisible sans la couleur (0.8.5, RGAA 3.1) : calme en contour, houle hachurée, grosse mer pleine.
+   `.sl-sea-sign` reprend le même signe en petit dans la légende. */
+.sl-sea-cell,
+.sl-sea-sign {
+  display: block;
+  height: 2.25rem;
+  border: 2px solid var(--sl-calm);
+  border-radius: var(--sl-radius-sm);
+  background: var(--sl-calm-soft);
+}
+.sl-sea-cell[data-weather='swell'],
+.sl-sea-sign[data-weather='swell'] {
+  border-color: var(--sl-swell);
+  background: repeating-linear-gradient(-45deg, var(--sl-swell) 0 2px, var(--sl-swell-soft) 2px 6px);
+}
+.sl-sea-cell[data-weather='rough'],
+.sl-sea-sign[data-weather='rough'] {
+  border-color: var(--sl-rough);
+  background: var(--sl-rough);
+}
+/* Carrés du Panorama : mêmes signes et mêmes fonds qu'au tableau de bord (0.8.6, panel de la
+   0.8.5 : deux fonds pour un même signe). Sous 24 px, la hachure de la houle s'épaissit, la fine
+   se brouillait sur un carré de 14 ou 18 px. */
+.sl-map-square[data-weather='calm'] {
+  border: 2px solid var(--sl-calm);
+  background: var(--sl-calm-soft);
+}
+.sl-map-square[data-weather='swell'] {
+  border: 2px solid var(--sl-swell);
+  background: repeating-linear-gradient(-45deg, var(--sl-swell) 0 2px, var(--sl-swell-soft) 2px 6px);
+}
+.sl-map-square[data-weather='swell'][data-small] {
+  background: repeating-linear-gradient(-45deg, var(--sl-swell) 0 3px, var(--sl-swell-soft) 3px 6px);
+}
+.sl-map-square[data-weather='rough'] {
+  border: 2px solid var(--sl-rough);
+  background: var(--sl-rough);
+}
+/* Date protégée menacée : le losange sur une pastille du fond des cartes, lisible sur la hachure
+   comme sur le plein (0.8.6, panel de la 0.8.5) */
+.sl-map-protected {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  padding: 0 2px;
+  border-radius: var(--sl-radius-xs);
+  background: var(--sl-surface);
+  color: var(--sl-ink);
+  font-size: var(--sl-text-min);
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1.1;
+}
+.sl-sea-sign {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  vertical-align: middle;
+}
+.sl-sea-cell[data-weather='masked'] {
+  border: 1px dashed var(--sl-line-strong);
+  background: var(--sl-sunken);
+}
+a.sl-sea-cell:hover,
+a.sl-sea-cell:focus-visible {
+  outline: 2px solid var(--sl-focus);
+  outline-offset: 1px;
+}
+
+/* Les six prochaines semaines : une colonne par semaine, les repères posés sur leur jour */
+.sl-weeks {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  height: 104px;
+  border: 1px solid var(--sl-line);
+  border-left: 2px solid var(--sl-accent);
+  border-radius: var(--sl-radius-sm);
+  overflow: hidden;
+}
+.sl-weeks-col {
+  padding: 4px 6px;
+  border-left: 1px solid var(--sl-line);
+  color: var(--sl-muted);
+  font-size: var(--sl-text-min);
+  white-space: nowrap;
+}
+.sl-weeks-col:first-child {
+  border-left: 0;
+}
+.sl-weeks-mark {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin-left: 3px;
+  background: var(--sl-ink);
+}
+.sl-weeks-mark[data-kind='arbitration'] {
+  border-radius: 50%;
+}
+.sl-weeks-mark[data-kind='meeting'] {
+  border-radius: 2px;
+}
+.sl-weeks-mark[data-kind='milestone'] {
+  rotate: 45deg;
+}
+.sl-weeks-mark[data-tone='rough'] {
+  background: var(--sl-rough);
+}
+.sl-weeks-mark[data-tone='swell'] {
+  background: var(--sl-swell);
+}
+.sl-weeks-mark[data-tone='accent'] {
+  background: var(--sl-accent);
+}
+
+/* Bloc replié du « point du jour » : le chevron tourne à l'ouverture */
+.sl-board-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.sl-board-fold-mark {
+  display: inline-block;
+  transition: rotate 0.15s;
+}
+.sl-board-fold[open] .sl-board-fold-mark {
+  rotate: 90deg;
+}
+
+/* Mode présentation d'un comité : le dossier projeté en séance, texte agrandi */
+.sl-presentation {
+  font-size: clamp(1.15rem, 1.25vw, 1.6rem);
+}
+.sl-presentation .sl-life-label {
+  font-size: 0.8em;
+}
+/* Au téléphone (0.5.2) : texte en rem, chiffres sur deux colonnes */
+@media (max-width: 639.98px) {
+  .sl-presentation {
+    font-size: 1rem;
+  }
+  .sl-presentation .sl-presentation-figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+  }
+}
+
+/* Plan pluriannuel (revue du design, 0.1.18) : le nom à gauche de sa barre ; au téléphone, le nom
+   au-dessus et la frise sur toute la largeur, sans défilement de côté */
+[data-plan-row] {
+  grid-template-columns: var(--sl-plan-name-w) minmax(0, 1fr);
+}
+@media (width < 640px) {
+  :root {
+    --sl-plan-name-w: 0px;
+  }
+  [data-plan-row] {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+}
+
+/*
+ * Menu latéral sur un écran peu haut (audit visuel du 17 novembre, défaut A1) : à 1920 × 1080 le
+ * bas du menu d'un administrateur sortait de l'écran, sans indice. Les lignes se resserrent sous
+ * 1150 px de haut (mêmes icônes, mêmes libellés), et une ombre en haut ou en bas dit qu'il reste
+ * du menu à faire défiler. Les sélecteurs visent les classes des liens du menu (Shell.tsx).
+ */
+@media (min-width: 1024px) {
+  :root #navigation-principale {
+    background:
+      linear-gradient(var(--sl-bg) 40%, transparent) top / 100% 2.25rem no-repeat local,
+      linear-gradient(transparent, var(--sl-bg) 60%) bottom / 100% 2.25rem no-repeat local,
+      linear-gradient(color-mix(in srgb, var(--sl-ink) 26%, transparent), transparent) top / 100% 0.75rem no-repeat scroll,
+      linear-gradient(transparent, color-mix(in srgb, var(--sl-ink) 26%, transparent)) bottom / 100% 0.75rem no-repeat scroll,
+      var(--sl-bg);
+  }
+}
+@media (min-width: 1024px) and (max-height: 1150px) {
+  #navigation-principale {
+    gap: 0.625rem;
+    padding-block: 0.75rem;
+  }
+  #navigation-principale :is(a, button).py-2 {
+    min-height: 2.125rem;
+    padding-block: 0.3rem;
+  }
+  #navigation-principale .flex-col.gap-4 {
+    gap: 0.625rem;
+  }
+  #navigation-principale > .mt-auto {
+    gap: 0.125rem;
+  }
+}
+
+/* Téléphone (0.3.2, PR 4, relecture du directeur artistique) : sous le sélecteur de section, le
+   premier groupe n'ouvre pas sur un second filet ; les suivants le gardent */
+@media (width < 64rem) {
+  [data-style='registre'] .sl-section-select ~ * .sl-group:not(.sl-group ~ .sl-group) {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* Tablette en portrait (0.8.3, lot B) : de 768 à 1 023 px, le cadre reste celui du téléphone et
+   les blocs d'un écran passent sur deux colonnes. Les écrans posent `.sl-blocs` sur leur
+   conteneur, jamais de `md:` isolé (test de source) ; au-delà, leur rendu `lg:` reste. Un bloc
+   large (matrice, Gantt, tableau) porte `.sl-bloc-large`, ou déjà `lg:col-span-2` : large sur
+   ordinateur, il l'est sur tablette ; un bloc seul en fin de rangée prend toute la largeur.
+   Bornée des deux côtés : cette feuille, hors couche, l'emporterait sinon sur les classes `lg:`
+   des écrans. */
+@media (width >= 48rem) and (width < 64rem) {
+  .sl-blocs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Sans « dense » : l'ordre à l'écran suit l'ordre de lecture (ergonome, WCAG 1.3.2 et 2.4.3) */
+    grid-auto-flow: row;
+  }
+  .sl-blocs > * {
+    min-width: 0;
+  }
+  /* Classe exacte, pas une sous-chaîne : `xl:lg:col-span-2` ou `lg:col-span-20` ne comptent pas
+     (relecture de la 0.8.3, point 2) */
+  .sl-blocs > .sl-bloc-large,
+  .sl-blocs > .lg\:col-span-2,
+  .sl-blocs > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

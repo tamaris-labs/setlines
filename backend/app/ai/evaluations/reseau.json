@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Comment découper le réseau en zones et faire le plan d'adressage ?",
+    "fiche": "01-plan-d-adressage-et-zones",
+    "attendu": [
+      "zones",
+      "adressage"
+    ]
+  },
+  {
+    "question": "Comment remettre de l'ordre dans les règles du pare-feu ?",
+    "fiche": "02-filtrage-et-pare-feu",
+    "attendu": [
+      "pare-feu",
+      "politique"
+    ]
+  },
+  {
+    "question": "Comment déployer le Wi-Fi dans nos bâtiments ?",
+    "fiche": "03-wifi",
+    "attendu": [
+      "terrain",
+      "authentifier"
+    ]
+  },
+  {
+    "question": "Comment déployer le contrôle d'accès 802.1X sans tout casser ?",
+    "fiche": "04-controle-d-acces-802-1x",
+    "attendu": [
+      "802.1X",
+      "déployer"
+    ]
+  },
+  {
+    "question": "Que regarder pour migrer la téléphonie sur IP ?",
+    "fiche": "07-telephonie-sur-ip",
+    "attendu": [
+      "téléphonie",
+      "migration"
+    ]
+  },
+  {
+    "question": "Comment sécuriser l'accès distant des agents en nomadisme avec un tunnel VPN ?",
+    "fiche": "08-acces-distant-et-nomadisme",
+    "attendu": [
+      "nomadisme",
+      "tunnel"
+    ]
+  },
+  {
+    "question": "Que change la fermeture du réseau cuivre pour nos sites, et quelle offre fibre choisir ?",
+    "fiche": "10-fibre-et-fermeture-du-cuivre",
+    "attendu": [
+      "cuivre",
+      "2030"
+    ]
+  },
+  {
+    "question": "Comment sécuriser la GTB et les réseaux techniques du bâtiment ?",
+    "fiche": "15-reseaux-techniques-du-batiment",
+    "attendu": [
+      "GTB",
+      "cloisonner"
+    ]
+  }
+]

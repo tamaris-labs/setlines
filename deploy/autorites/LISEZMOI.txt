@@ -1,0 +1,3 @@
+Autorité de certification interne de votre organisation (1.0.2) : déposez ici son certificat
+(.pem ou .crt) pour que Setlines joigne un ADFS ou un Nextcloud du réseau interne, puis
+redémarrez (docker compose up -d). Rien d'autre n'est lu dans ce dossier.

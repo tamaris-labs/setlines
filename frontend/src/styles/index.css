@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './mobile.css';
+@import './animations.css';
+@import './navigation.css';
+@import './registre.css';
+@import './richtext.css';
+@import './ecrans.css';
+@import './gabarit.css';
+@import './motion.css';
+
+/* Les utilitaires Tailwind lisent les jetons : bg-surface, text-muted, border-line, rounded-ui… */
+@theme inline {
+  --color-bg: var(--sl-bg);
+  --color-surface: var(--sl-surface);
+  --color-sunken: var(--sl-sunken);
+  --color-line: var(--sl-line);
+  --color-line-strong: var(--sl-line-strong);
+  --color-ink: var(--sl-ink);
+  --color-muted: var(--sl-muted);
+  --color-hint: var(--sl-hint);
+  --color-accent: var(--sl-accent);
+  --color-accent-hover: var(--sl-accent-hover);
+  --color-accent-ink: var(--sl-accent-ink);
+  --color-accent-soft: var(--sl-accent-soft);
+  --color-brand: var(--sl-brand);
+  --color-calm: var(--sl-calm);
+  --color-swell: var(--sl-swell);
+  --color-rough: var(--sl-rough);
+  --color-danger: var(--sl-danger);
+  --color-danger-soft: var(--sl-danger-soft);
+  --color-focus: var(--sl-focus);
+  --color-overlay: var(--sl-overlay);
+
+  --font-display: var(--sl-font-display);
+  --font-sans: var(--sl-font-body);
+  --font-data: var(--sl-font-data);
+
+  --radius-ui: var(--sl-radius);
+  --radius-ui-sm: var(--sl-radius-sm);
+  --radius-ui-xs: var(--sl-radius-xs);
+  --radius-ui-lg: var(--sl-radius-lg);
+
+  --shadow-pop: var(--sl-shadow);
+
+  --spacing-control: var(--sl-control-h);
+  --spacing-row: var(--sl-row-h);
+  --spacing-gap: var(--sl-gap);
+  --spacing-gutter: var(--sl-page-pad);
+  --spacing-bar: var(--sl-bar-h);
+  --spacing-bar-phone: var(--sl-bar-h-phone);
+  --container-page: var(--sl-page-max);
+  --text-title: var(--sl-title);
+}
+
+@layer base {
+  /* Place de la barre de défilement toujours réservée : une page courte garde le même gabarit
+     qu'une page longue (retour de la rc.5, #93) */
+  html {
+    font-size: var(--sl-text);
+    scrollbar-gutter: stable;
+  }
+
+  /* Fenêtre ouverte : la place reste réservée, la marge qui compense la barre serait de trop */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+
+  body {
+    margin: 0;
+    background: var(--sl-bg);
+    color: var(--sl-ink);
+    font-family: var(--sl-font-body);
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  /* Cases à cocher et boutons radio : assez grands pour le doigt et la lecture (audit A06) */
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: max(var(--sl-check-min), 1.1em);
+    height: max(var(--sl-check-min), 1.1em);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sl-focus);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+

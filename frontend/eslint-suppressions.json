@@ -1,0 +1,717 @@
+{
+  "src/App.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/components/AccessDenied.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/ArbitrationsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/components/AssistantPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/components/BenefitsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/components/BulkImport.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/CalendarSync.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/ChannelsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/components/ExpertPicker.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/Marks.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/components/PersonLoad.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/ProjectTabs.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/QuestionGroup.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/RateLimited.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/components/Related.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/RisksPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/components/SecondFactorCard.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/components/Shell.tsx": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "src/components/ShellParts.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/SideNav.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/components/TaskLines.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/components/TaskSheet.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/components/TeamDemand.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/components/ThreadPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/components/TimePanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/console/Alerts.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/console/Auth.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/console/Confirm.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/console/Contact.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/console/Feedback.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/console/InstancePage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/console/Kits.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/console/Licences.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/console/MachinePage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/console/Prospects.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/console/Shell.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/console/actions.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/agile/AgilePage.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/domains/agile/BacklogImport.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/agile/Rituals.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/agile/SprintPlanning.tsx": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "src/domains/agile/Sprints.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/agile/StoryDialog.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/arbitrage/CoverageNote.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/arbitrage/DecisionsToRender.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/arbitrage/PeakPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/arbitrage/PeakScenarios.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/arbitrage/WorkshopPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/collaboration/InboxRow.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/collaboration/NotificationsPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/domains/collaboration/SharePage.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/domains/governance/AnswerInSession.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/governance/CommitteeCompliance.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/governance/CommitteePresentation.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/domains/governance/CommitteesPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/governance/DecisionsPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/governance/MeetingPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/domains/identity/ConsentPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/identity/LoginPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/domains/identity/OrganisationChoicePage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/AiSettingsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/domains/organisation/ApiAccessPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "src/domains/organisation/BodiesPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/organisation/CompliancePanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "src/domains/organisation/CrewPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/DiscussionsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/ExpertsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/organisation/HandoverDialog.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/MailboxPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/ModulesPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/organisation/MyApiCard.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/PlanningSettings.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/PrivacyPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/organisation/RoiSettingsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/SecurityPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/domains/organisation/SetupCards.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/domains/organisation/SetupLists.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/organisation/SetupPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/organisation/SsoPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/domains/planning/BoardPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/planning/ImportPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/planning/LotsPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/domains/planning/MultiPlanning.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/planning/PlanOutline.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/planning/PlanningPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/planning/ScrumTimeline.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/platform/ConsoleAntivirus.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/platform/ConsoleMachine.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/platform/ConsoleOperations.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/platform/ConsoleSuivi.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/platform/ConsoleSupervision.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/platform/HelpPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/platform/PlatformPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/portfolio/BoardFold.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/portfolio/DashboardCustomize.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/portfolio/DashboardPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/domains/portfolio/DayBoard.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/portfolio/FeatureSuggestion.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/portfolio/MapPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "src/domains/portfolio/MyWeek.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/portfolio/OverviewSynthesis.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/portfolio/PlanPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/portfolio/PortfolioPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "src/domains/portfolio/PortfolioRisks.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/portfolio/SitesView.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/portfolio/ViewsBar.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/portfolio/WeekViews.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/BudgetAp.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/BudgetImport.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/projects/BudgetPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/domains/projects/ComplianceBlock.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/CrewPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/FilesPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/domains/projects/IncrementContent.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/domains/projects/IncrementReview.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/IncrementSteering.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/IncrementsTab.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/projects/InstancesPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/projects/MobileSynthesis.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/projects/NewProjectPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/projects/ProgrammeBudgetPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/ProjectPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/domains/projects/ProjectScoring.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/projects/ProjectSheet.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/domains/projects/ProjectSheetButton.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/projects/ProjectSites.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/ProjectTimePanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/projects/WeatherField.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/domains/requests/LineupPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/requests/RequestFeed.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/resources/AbsenceImport.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/resources/PeopleWeeks.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/domains/resources/TeamFigures.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/domains/resources/TeamsPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/gantt/GanttChart.tsx": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "src/pro/CapacitySplitPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/pro/CodeLinkPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/pro/FeatureDependenciesPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/pro/GroupMembershipPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/pro/JiraPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/pro/ScheduledReportsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/pro/SkillsPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/pro/WebhooksPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  }
+}

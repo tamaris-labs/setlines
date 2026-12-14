@@ -1,0 +1,4 @@
+# Fins de ligne LF partout, quel que soit le réglage core.autocrlf du poste : les scripts,
+# fichiers compose et configurations de deploy/ sont copiés tels quels sur des serveurs Linux,
+# où bash refuse les fins de ligne CRLF (« set: pipefail: invalid option name »).
+* text=auto eol=lf

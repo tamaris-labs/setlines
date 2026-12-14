@@ -1,0 +1,77 @@
+/* Téléphone et tablette (lot DC, mobile, S1) : champs à la taille du texte courant (en dessous,
+   iOS agrandit la page à la saisie) et à la hauteur d'une cible ; sections repliables touchables.
+   Hors couche : ces règles l'emportent sur les tailles réduites des écrans d'ordinateur. */
+@media (width < 64rem) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+  select,
+  textarea {
+    font-size: max(var(--sl-text), 1em);
+    min-height: var(--sl-target-min);
+  }
+  summary {
+    min-height: var(--sl-target-min);
+    align-content: center;
+  }
+}
+
+/* Téléphone et tablette, rc.8 (retour du 31 octobre, « trop aéré ») : les marges pensées pour
+   l'ordinateur se resserrent dans les écrans, pas dans les feuilles ni les fenêtres. Le texte
+   garde sa taille ; seuls les intérieurs des cartes et les écarts entre blocs diminuent. */
+@media (width < 64rem) {
+  .sl-page :is(.px-4, .px-5, .px-6) {
+    padding-inline: var(--sl-card-pad);
+  }
+  .sl-page :is(.py-4, .py-5, .py-6) {
+    padding-block: var(--sl-card-pad-y);
+  }
+  .sl-page :is(.p-4, .p-5, .p-6) {
+    padding: var(--sl-card-pad);
+  }
+  .sl-page :is(.gap-4, .gap-5, .gap-6, .gap-8) {
+    gap: var(--sl-gap);
+  }
+  /* En-tête d'un écran global sans action : son titre est dans la barre du haut (rc.8) ; il
+     reste lisible par les lecteurs d'écran, sans prendre de place. Un écran de détail (fil
+     d'Ariane, 0.7.2) garde son titre entier dans la page */
+  .sl-screen-bar:not(:has(> div, > nav)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+  }
+  /* Vues d'un écran (Sprint en cours, Backlog…) : une ligne qui défile plutôt que trois. Des filtres
+     (types d'événement de l'Agenda) marqués `sl-wrap` passent à la ligne : ils ne tenaient pas (0.9.3) */
+  .sl-page [role='group'].flex-wrap:not(.sl-wrap):has(> button[aria-pressed]),
+  .sl-page [role='tablist'].flex-wrap {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sl-page [role='group']:has(> button[aria-pressed]) > button,
+  .sl-page [role='tablist'].flex-wrap > [role='tab'] {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+@utility font-display-style {
+  font-family: var(--sl-font-display);
+  font-weight: var(--sl-display-weight);
+  letter-spacing: var(--sl-display-tracking);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

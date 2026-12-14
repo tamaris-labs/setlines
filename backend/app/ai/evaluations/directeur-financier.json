@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Comment distinguer CAPEX et OPEX sur un projet ?",
+    "fiche": "01-capex-et-opex",
+    "attendu": [
+      "CAPEX",
+      "OPEX"
+    ]
+  },
+  {
+    "question": "Comment reconnaître le chiffre d'affaires à l'avancement ?",
+    "fiche": "02-chiffre-affaires-a-l-avancement",
+    "attendu": [
+      "avancement",
+      "facturé"
+    ]
+  },
+  {
+    "question": "Pourquoi la marge d'un projet client s'érode-t-elle ?",
+    "fiche": "03-marge-projet",
+    "attendu": [
+      "marge",
+      "érosion"
+    ]
+  },
+  {
+    "question": "Comment réestimer le reste à faire et l'atterrissage ?",
+    "fiche": "04-reste-a-faire-et-atterrissage",
+    "attendu": [
+      "reste à faire",
+      "atterrissage"
+    ]
+  },
+  {
+    "question": "Quels indicateurs dans un business case et son retour sur investissement ?",
+    "fiche": "06-business-case-et-retour-sur-investissement",
+    "attendu": [
+      "business case",
+      "hypothèses"
+    ]
+  },
+  {
+    "question": "Peut-on immobiliser un développement logiciel produit en interne ?",
+    "fiche": "07-immobiliser-un-developpement-logiciel",
+    "attendu": [
+      "solutions informatiques",
+      "amortissement"
+    ]
+  },
+  {
+    "question": "Quel taux pour le crédit d'impôt recherche et le crédit d'impôt innovation ?",
+    "fiche": "08-credit-impot-recherche-et-innovation",
+    "attendu": [
+      "30 %",
+      "20 %"
+    ]
+  },
+  {
+    "question": "Quand constater une perte à terminaison sur un contrat déficitaire ?",
+    "fiche": "11-contrat-deficitaire-et-perte-a-terminaison",
+    "attendu": [
+      "provision",
+      "reste à faire"
+    ]
+  }
+]

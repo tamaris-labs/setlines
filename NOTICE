@@ -1,0 +1,41 @@
+Setlines
+Gestion de projets et de portefeuille pour les collectivités et les organisations.
+
+Copyright (c) 2026 Tamaris Labs
+
+Tamaris Labs est le nom sous lequel l'auteur de Setlines publie le logiciel.
+
+Ce logiciel (le socle) est distribué sous la Licence publique de l'Union européenne (EUPL),
+version 1.2, dont le texte figure dans le fichier LICENSE. Toutes les versions linguistiques de
+l'EUPL font également foi ; la version française est publiée par la Commission européenne :
+https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+
+La version Pro de Setlines, sous licence commerciale de l'éditeur, ne fait pas partie de ce
+dépôt et n'est pas couverte par l'EUPL.
+
+Les contributions sont acceptées selon le contrat de licence de contributeur (CLA.md).
+
+Nom
+---
+« Setlines » est un nom d'usage, susceptible de changer. Ce nom n'est pas concédé par la
+licence du logiciel : son usage pour désigner un autre produit demande l'accord du titulaire
+des droits.
+
+Composants tiers
+----------------
+Setlines utilise des composants libres, chacun sous sa propre licence, inchangés :
+
+- Serveur (Python) : FastAPI, Starlette, Pydantic (MIT), SQLAlchemy, Alembic (MIT),
+  Uvicorn, httpx, pypdf (BSD-3-Clause), psycopg (LGPL-3.0, utilisé comme bibliothèque, non
+  modifié), cryptography (Apache-2.0 ou BSD-3-Clause), python-multipart (Apache-2.0),
+  openpyxl, python-docx, PyJWT (MIT), tzdata (Apache-2.0), segno (BSD-3-Clause).
+- Interface (JavaScript) : React, TanStack Query, Radix UI, Tailwind CSS et une centaine de
+  modules sous licences MIT, ISC, 0BSD, Apache-2.0 ; DOMPurify (MPL-2.0 ou Apache-2.0) ;
+  JSZip (MIT ou GPL-3.0, retenue : MIT) ; pako (MIT et Zlib).
+- Polices : Inter, Inter Tight, JetBrains Mono, Newsreader, sous licence SIL Open Font
+  License 1.1, distribuées par Fontsource.
+- Exploitation : PostgreSQL (licence PostgreSQL), nginx (BSD-2-Clause), Caddy (Apache-2.0).
+
+La liste détaillée se régénère avec :
+  cd frontend && npx license-checker-rseidelsohn --production --summary
+  cd backend && pip-licenses

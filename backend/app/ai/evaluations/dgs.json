@@ -1,0 +1,66 @@
+[
+  {
+    "question": "Comment passer du plan de mandat aux projets ?",
+    "fiche": "02-plan-de-mandat",
+    "attendu": [
+      "mandat",
+      "projets"
+    ]
+  },
+  {
+    "question": "Que doit montrer un portefeuille de projets en collectivité ?",
+    "fiche": "03-portefeuille-de-projets",
+    "attendu": [
+      "portefeuille",
+      "entrée"
+    ]
+  },
+  {
+    "question": "Comment structurer une note aux élus d'une page avec la décision attendue ?",
+    "fiche": "05-note-aux-elus",
+    "attendu": [
+      "décision",
+      "options"
+    ]
+  },
+  {
+    "question": "Comment fonctionnent les autorisations de programme, les AP/CP et le PPI ?",
+    "fiche": "08-investissement-ap-cp-ppi",
+    "attendu": [
+      "autorisations de programme",
+      "pluriannuel"
+    ]
+  },
+  {
+    "question": "Quels actes transmettre au contrôle de légalité ?",
+    "fiche": "12-controle-de-legalite",
+    "attendu": [
+      "contrôle de légalité",
+      "actes"
+    ]
+  },
+  {
+    "question": "Quel est le rôle du comité social territorial dans nos projets ?",
+    "fiche": "14-dialogue-social",
+    "attendu": [
+      "comité social territorial",
+      "formation spécialisée"
+    ]
+  },
+  {
+    "question": "Un projet dérape : comment réagir et communiquer en crise ?",
+    "fiche": "19-projet-qui-derape",
+    "attendu": [
+      "dérapage",
+      "communiquer"
+    ]
+  },
+  {
+    "question": "Quels indicateurs de pilotage suivre en tant que DGS ?",
+    "fiche": "20-indicateurs-de-pilotage",
+    "attendu": [
+      "indicateurs",
+      "portefeuille"
+    ]
+  }
+]
