@@ -1,10 +1,4 @@
 #!/bin/sh
-# ClamAV start-up: one signature update BEFORE clamd, so that it never loads the image's
-# signatures (older than those of the volume). Like the image's initial update (/init), without
-# NotifyClamd: clamd is not there yet. Without network, clamd starts with the volume's
-# signatures; the image's freshclam service then takes over.
-grep -v '^NotifyClamd' /etc/clamav/freshclam.conf > /tmp/freshclam-demarrage.conf
-freshclam --foreground --stdout --config-file=/tmp/freshclam-demarrage.conf \
-  || echo "freshclam : mise à jour impossible, signatures du volume gardées" >&2
-rm -f /tmp/freshclam-demarrage.conf
-exec /init "$@"
+# Former name, kept until 1.1.6 at least (renamed in 1.1.4): runs start.sh. On the host only: the
+# compose of 1.1.4 mounts start.sh itself as the container's entry point.
+exec sh "$(dirname "$0")/start.sh" "$@"

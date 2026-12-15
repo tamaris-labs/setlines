@@ -229,7 +229,7 @@ services:
       # un mois avant (etat/certificat.json)
       SETLINE_TLS: ${SETLINE_TLS:-}
       SETLINE_DOMAIN: ${SETLINE_DOMAIN:-}
-      # Copie hors du serveur (1.0.7, copie-sauvegardes.sh) : vide, aucune ; s3 ou sftp
+      # Copie hors du serveur (1.0.7, copy-backups.sh) : vide, aucune ; s3 ou sftp
       SETLINE_COPIE: ${SETLINE_COPIE:-}
       SETLINE_COPIE_JOURS: ${SETLINE_COPIE_JOURS:-90}
       SETLINE_COPIE_S3_ENDPOINT: ${SETLINE_COPIE_S3_ENDPOINT:-}
@@ -243,7 +243,7 @@ services:
       SETLINE_COPIE_SFTP_PATH: ${SETLINE_COPIE_SFTP_PATH:-}
     volumes:
       - ./backup.sh:/deploy/backup.sh:ro
-      - ./copie-sauvegardes.sh:/deploy/copie-sauvegardes.sh:ro
+      - ./copy-backups.sh:/deploy/copy-backups.sh:ro
       # Clé SSH et empreinte du serveur SFTP de la copie, s'il y en a une
       - ./copie:/copie:ro
       - ./restore.sh:/deploy/restore.sh:ro
@@ -288,14 +288,14 @@ services:
     restart: unless-stopped
     mem_limit: 1800m
     # Signatures du jour chargées dès le démarrage (#159) : freshclam d'abord, puis l'image
-    entrypoint: ["/bin/sh", "/demarrer.sh"]
+    entrypoint: ["/bin/sh", "/start.sh"]
     environment:
       CLAMAV_NO_MILTERD: "true"
       TZ: Europe/Paris
     volumes:
       - ./clamav/clamd.conf:/etc/clamav/clamd.conf:ro
       - ./clamav/freshclam.conf:/etc/clamav/freshclam.conf:ro
-      - ./clamav/demarrer.sh:/demarrer.sh:ro
+      - ./clamav/start.sh:/start.sh:ro
       - clamav-db:/var/lib/clamav
 
 volumes:

@@ -59,8 +59,9 @@ French only for now: preparing the server ([`docs/preparer-serveur.md`](docs/pre
 GDPR ([`docs/rgpd.md`](docs/rgpd.md)) and the file for the security officer
 ([`docs/dossier-securite.md`](docs/dossier-securite.md)).
 
-The operating scripts of `deploy/` keep their French names (`restaurer.sh`,
-`copie-sauvegardes.sh`...); their header and their `--help` are in English.
+The operating scripts of `deploy/` have English names since 1.1.4 (`restore-instance.sh`,
+`copy-backups.sh`, `clamav/start.sh`, `kit/sign-kit.sh`); the former French names remain as
+relays until 1.1.6 at least. Each script answers `--help`, in English.
 
 ## Develop
 

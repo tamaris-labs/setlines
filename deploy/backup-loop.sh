@@ -3,7 +3,7 @@
 # container. Also checks, every day, the expiry of the organisation's own certificate
 # (SETLINE_TLS=client): a warning in the log one month before, and etat/certificat.json, read by
 # the API (status folder) and by diagnostic.sh. After each backup, copies it off the server if
-# the kit is set up for it (copie-sauvegardes.sh); a failed copy is retried every hour until the
+# the kit is set up for it (copy-backups.sh); a failed copy is retried every hour until the
 # next backup.
 #
 #   sh backup-loop.sh        runs forever (service "backup" of the compose file)
@@ -57,10 +57,10 @@ while true; do
     if sh /deploy/backup.sh; then
       echo "$today" > /tmp/derniere
       rm -f /tmp/copie-a-refaire
-      [ -n "${SETLINE_COPIE:-}" ] && { sh /deploy/copie-sauvegardes.sh || date +%H > /tmp/copie-a-refaire; }
+      [ -n "${SETLINE_COPIE:-}" ] && { sh /deploy/copy-backups.sh || date +%H > /tmp/copie-a-refaire; }
     fi
   elif [ -f /tmp/copie-a-refaire ] && [ "$(cat /tmp/copie-a-refaire)" != "$(date +%H)" ]; then
-    if sh /deploy/copie-sauvegardes.sh; then rm -f /tmp/copie-a-refaire; else date +%H > /tmp/copie-a-refaire; fi
+    if sh /deploy/copy-backups.sh; then rm -f /tmp/copie-a-refaire; else date +%H > /tmp/copie-a-refaire; fi
   fi
   sleep 300
 done

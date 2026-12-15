@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from sqlalchemy import select
 from test_rights import flat, named
 
+from app.core.auth import org_today
 from app.requests.scoring import notations, trend, weighted
 
 MESSAGERIE = "Messagerie et agendas"
@@ -63,7 +64,9 @@ def test_a_note_is_frozen_when_a_weight_changes(db, as_user):
     assert first.status_code == 201, first.text
     out = first.json()
     assert out["score"] == 80 and out["notations"][0]["author"] == "Sophie Garnier"
-    assert out["scored_on"] == date.today().isoformat()
+    # Le jour de l'organisation (Paris), pas celui du runner : après minuit à Paris, il est
+    # encore la veille en UTC (CI publique de la 1.1.3)
+    assert out["scored_on"] == org_today().isoformat()
 
     # Un poids changé et un critère retiré ne réécrivent pas la note
     with db() as session:

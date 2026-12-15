@@ -1,29 +1,39 @@
 #!/bin/sh
-# Guided installation of Setlines from the kit.
-#
-#   sudo sh installer.sh                checks the kit, loads the images, asks the questions,
-#                                       writes .env and starts Setlines over HTTPS
-#   sudo sh installer.sh                run again on an installation: switch from trial to
-#                                       production, change address or certificate, without
-#                                       losing data
-#   sh installer.sh --verifier          checks the signature and the checksums, installs nothing
-#   sudo sh installer.sh --sans-demarrer  writes .env without starting
-#   sudo sh installer.sh --diagnostic   same as sudo sh diagnostic.sh
-#   sh installer.sh --help              this help (also -h, --aide)
-#   sudo sh diagnostic.sh               installation status to attach to a support request
-#
-# Without a terminal, or with --sans-question, answers come from the environment, under the
-# setting's name: SETLINE_ENV (evaluation or production), SETLINE_DOMAIN, SETLINE_TLS,
-# SETLINE_ADMIN_EMAIL, SETLINE_ADMIN_NAME, SETLINE_ORGANISATION, SETLINE_SMTP_HOST (empty: links
-# in the log, trial), SETLINE_SMTP_PORT, SETLINE_SMTP_SECURITY, SETLINE_SMTP_USER,
-# SETLINE_SMTP_PASSWORD, SETLINE_SMTP_FROM, SETLINE_BACKUP_PATH; in production,
-# SETLINE_COFFRE_CONFIRME=oui.
-#
-# Updating to a new version (same folder, settings and backups kept):
-#   sudo python3 agent/setline-agent.py mettre-a-jour-kit setline-kit-VERSION.zip
-#
-# The interface of the questions is in French; script and option names are kept as they are.
+# Guided installation of Setlines from the kit. Help: sh installer.sh --help (text in usage()
+# below, printed the same way through a link of another name or sh -s).
 set -eu
+usage() {
+  cat <<'AIDE'
+Guided installation of Setlines from the kit.
+
+  sudo sh installer.sh                checks the kit, loads the images, asks the questions,
+                                      writes .env and starts Setlines over HTTPS
+  sudo sh installer.sh                run again on an installation: switch from trial to
+                                      production, change address or certificate, without
+                                      losing data
+  sh installer.sh --verify            checks the signature and the checksums, installs nothing
+                                      (also --verifier)
+  sudo sh installer.sh --no-start     writes .env without starting (also --sans-demarrer)
+  sudo sh installer.sh --diagnostic   same as sudo sh diagnostic.sh
+  sh installer.sh --help              this help (also -h, --aide)
+  sudo sh diagnostic.sh               installation status to attach to a support request
+
+Without a terminal, or with --non-interactive (also --sans-question), answers come from the
+environment, under the setting's name: SETLINE_ENV (evaluation or production), SETLINE_DOMAIN,
+SETLINE_TLS, SETLINE_ADMIN_EMAIL, SETLINE_ADMIN_NAME, SETLINE_ORGANISATION, SETLINE_SMTP_HOST
+(empty: links in the log, trial), SETLINE_SMTP_PORT, SETLINE_SMTP_SECURITY, SETLINE_SMTP_USER,
+SETLINE_SMTP_PASSWORD, SETLINE_SMTP_FROM, SETLINE_BACKUP_PATH; in production,
+SETLINE_COFFRE_CONFIRME=oui.
+
+Updating to a new version (same folder, settings and backups kept):
+  sudo python3 agent/setline-agent.py mettre-a-jour-kit setline-kit-VERSION.zip
+
+The interface of the questions is in French; the French option names stay accepted.
+AIDE
+}
+for arg in "$@"; do
+  case "$arg" in -h|--aide|--help) usage; exit 0 ;; esac
+done
 cd "$(dirname "$0")"
 KIT=$(pwd)
 KIT_CIBLE=${SETLINE_KIT_DIR:-/srv/setline-kit}
@@ -32,12 +42,11 @@ SAUVEGARDES_DEFAUT=/srv/setline-sauvegardes
 VERIFIER=; DEMARRER=1; NI=
 for arg in "$@"; do
   case "$arg" in
-    --verifier) VERIFIER=1 ;;
-    --sans-demarrer) DEMARRER= ;;
-    --sans-question) NI=1 ;;
+    --verify|--verifier) VERIFIER=1 ;;
+    --no-start|--sans-demarrer) DEMARRER= ;;
+    --non-interactive|--sans-question) NI=1 ;;
     --diagnostic) exec sh ./diagnostic.sh ;;
-    -h|--aide|--help) awk 'NR>1&&/^#/{sub(/^# ?/,"");print;next}NR>1{exit}' "$KIT/$(basename "$0")"; exit 0 ;;
-    *) echo "Option inconnue : $arg (sh installer.sh --aide)" >&2; exit 2 ;;
+    *) echo "Option inconnue : $arg (sh installer.sh --help, ou --aide)" >&2; exit 2 ;;
   esac
 done
 [ -t 0 ] || NI=1
@@ -180,7 +189,7 @@ secret() { openssl rand -base64 "$1" 2>/dev/null | tr -d '\n/+=' | cut -c1-"$2";
 
 # --- Questions ---
 
-# Copie des sauvegardes hors du serveur (1.0.7, copie-sauvegardes.sh) : S3 (OVH, Scaleway, AWS,
+# Copie des sauvegardes hors du serveur (1.0.7, copy-backups.sh) : S3 (OVH, Scaleway, AWS,
 # MinIO sur site…) ou SFTP. Sans terminal : SETLINE_COPIE et ses réglages dans l'environnement ;
 # pour SFTP, l'empreinte du serveur doit alors être déposée dans copie/known_hosts.
 regler_copie() {
@@ -779,7 +788,7 @@ fi
 # Copie hors du serveur : un premier envoi (rien encore à copier) éprouve la destination
 if [ -n "$(env_get SETLINE_COPIE)" ]; then
   echo "Essai de la copie hors du serveur…"
-  if docker compose exec -T backup sh /deploy/copie-sauvegardes.sh; then
+  if docker compose exec -T backup sh /deploy/copy-backups.sh; then
     echo "Destination de la copie joignable : les sauvegardes y partiront chaque nuit."
   else
     warn "la copie hors du serveur a échoué (message ci-dessus) : corrigez les réglages (sudo sh installer.sh). La console le signale tant qu'elle manque."

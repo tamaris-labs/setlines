@@ -65,7 +65,7 @@ from pathlib import Path
 #: Version de l'agent (#243) : un entier, augmenté à chaque changement de ce fichier. La CI le
 #: vérifie contre deploy/agent/VERSION.sha256 (scripts/version-agent.sh l'augmente) ; la console
 #: compare la version remontée à celle de l'agent qu'elle sert (« agent en retard »).
-VERSION = "13"
+VERSION = "14"
 
 CONFIG = Path(os.environ.get("SETLINE_AGENT_CONFIG", "/etc/setline-agent/agent.json"))
 STATE = Path(os.environ.get("SETLINE_AGENT_STATE", "/var/lib/setline-agent"))
@@ -223,13 +223,30 @@ def _archive(params: dict, folder: Path) -> str:
     return archive
 
 
+#: Scripts renommés en anglais en 1.1.4 (option B) : nouveau nom → ancien. L'ancien nom reste un
+#: relais dans le kit deux versions au moins ; l'agent le lance encore sur une instance ou un kit
+#: d'avant la 1.1.4 (agent mis à jour avant le kit, retour à la version précédente).
+RESTORE_INSTANCE = "restore-instance.sh"
+RENAMED = {RESTORE_INSTANCE: "restaurer.sh"}
+
+
+def renamed(path: Path, version_folder: Path | None = None) -> Path:
+    """Le script sous son nouveau nom, ou sous l'ancien si la version (son dossier, ou celui
+    d'une version gardée) ne connaît que lui : kit d'avant la 1.1.4."""
+    old = RENAMED.get(path.name)
+    folder = version_folder or path.parent
+    if old and not (folder / path.name).exists() and (folder / old).exists():
+        return path.parent / old
+    return path
+
+
 def plan_restauration(params):
     """Restauration sur la même machine (0.1.1) : la phrase reste dans le .env de l'instance."""
     pile = _pile(params, RESTORE_PILES)
     if set(params) - {"pile", "archive"}:
         raise Refused("restauration : seuls « pile » et « archive » sont permis")
     archive = _archive(params, backup_dir(pile))
-    return [["sh", str(DEPLOY / "restaurer.sh"), "ovh", pile, archive]]
+    return [["sh", str(renamed(DEPLOY / RESTORE_INSTANCE)), "ovh", pile, archive]]
 
 
 def result_restauration(params, ok):
@@ -576,7 +593,7 @@ ACTIONS = {
         3600,
     ),
     "restauration": (
-        ("restaurer.sh", "restore.sh", "backup.sh", "ovh/setline.sh"),
+        (RESTORE_INSTANCE, "restore.sh", "backup.sh", "ovh/setline.sh"),
         None,
         plan_restauration,
         result_restauration,
@@ -649,7 +666,7 @@ def plan_kit_restauration(params):
         raise Refused(f"restauration : seule la pile « {KIT_PILE} » et « archive » sont permises")
     folder = _kit()
     archive = _archive(params, kit_backup_dir(folder))
-    return [["sh", str(folder / "restaurer.sh"), "kit", str(folder), archive]]
+    return [["sh", str(renamed(folder / RESTORE_INSTANCE)), "kit", str(folder), archive]]
 
 
 #: Paramètres de l'installation d'une instance : domaine, administrateur, organisation, SMTP sans
@@ -1355,7 +1372,9 @@ def update_kit(zip_path: Path, expected: str | None = None) -> dict:
         restored = None
         if old_schema != new_schema:
             # S4 : la nouvelle version a pu migrer la base ; la sauvegarde d'avant est remise
-            command = ["sh", str(kit / "restaurer.sh"), "kit", str(kit), archive]
+            # Le script de la version remise : restaurer.sh si elle précède la 1.1.4
+            script = renamed(kit / RESTORE_INSTANCE, kit / PREVIOUS_DIR)
+            command = ["sh", str(script), "kit", str(kit), archive]
             restored = _step(command, out, 3600) == 0
         else:
             _step(compose(kit, "up", "-d", "--remove-orphans"), out, 1800)
@@ -1619,7 +1638,7 @@ KIT_ACTIONS = {
     ),
     "restauration": (
         (
-            "kit:restaurer.sh",
+            f"kit:{RESTORE_INSTANCE}",
             "kit:restore.sh",
             "kit:backup.sh",
             "kit:docker-compose.yml",
@@ -1676,8 +1695,8 @@ def _script(ref: str) -> Path:
     if ref == "self":
         return agent_path()
     if ref.startswith("kit:"):
-        return _kit() / ref[4:]
-    return DEPLOY / ref
+        return renamed(_kit() / ref[4:])
+    return renamed(DEPLOY / ref)
 
 
 def action_digest(name: str) -> str | None:
@@ -1936,7 +1955,7 @@ def verification_lines() -> list[str] | None:
 
 def offsite_copy() -> dict | None:
     """Dernière copie hors de la machine : date, nombre d'archives, dernière erreur. Essai du
-    VPS (envoyer-sauvegardes.sh) ou instance du kit (copie-sauvegardes.sh, 1.0.7) ;
+    VPS (envoyer-sauvegardes.sh) ou instance du kit (copy-backups.sh, 1.0.7) ;
     `configured` : le kit en règle une, et la console signale alors une copie manquante. Ni
     destination ni accès."""
     kit = kit_dir() if layout() == "kit" else None

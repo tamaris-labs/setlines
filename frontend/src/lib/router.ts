@@ -203,24 +203,51 @@ function markEntry(): number {
 
 /** Une fois le contenu chargé, la page est assez haute pour revenir à `top` : on réessaie cinq
  * secondes au plus (1.0.3 : deux ne suffisaient pas à un téléphone lent ni à la CI chargée), et
- * l'on cède dès que la personne défile elle-même. */
+ * l'on cède dès que la personne défile elle-même. La position est tenue jusqu'à ce que la hauteur
+ * de la page ne bouge plus (une demi-seconde environ), ancrage du défilement coupé : sans cela, les
+ * cartes qui finissent de se charger au-dessus faisaient glisser la page (1.1.4, U03 après un
+ * rechargement : 300 → 585). */
 const USER_SCROLL = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+const STABLE_FRAMES = 30
 function restore(top: number) {
   const started = performance.now()
+  const root = document.documentElement
+  const anchor = root.style.overflowAnchor
+  root.style.overflowAnchor = 'none'
   let stopped = false
+  let height = -1
+  let stable = 0
   const stop = () => {
+    if (stopped) return
     stopped = true
+    root.style.overflowAnchor = anchor
     USER_SCROLL.forEach((name) => window.removeEventListener(name, stop))
   }
   USER_SCROLL.forEach((name) => window.addEventListener(name, stop, { passive: true }))
   const step = () => {
     if (stopped) return
-    window.scrollTo({ top })
+    if (Math.abs(window.scrollY - top) > 2) window.scrollTo({ top })
     const reached = Math.abs(window.scrollY - top) <= 2
-    if (!reached && performance.now() - started < 5000) requestAnimationFrame(step)
+    stable = reached && root.scrollHeight === height ? stable + 1 : 0
+    height = root.scrollHeight
+    if (stable < STABLE_FRAMES && performance.now() - started < 5000) requestAnimationFrame(step)
     else stop()
   }
   requestAnimationFrame(step)
+}
+
+/** Document chargé par Retour ou Suivant (1.1.4, U03) : la page rechargée entre-temps (nouvelle
+ * version vue au changement d'écran, module remplacé), l'entrée d'avant n'a plus son document et
+ * Retour en charge un nouveau, sans hashchange. Une seule fois par document, quel que soit le
+ * nombre d'écrans qui lisent la route. */
+let loadChecked = false
+function loadedByHistory(): boolean {
+  try {
+    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    return entry?.type === 'back_forward'
+  } catch {
+    return false
+  }
 }
 
 /** Routage minimal par ancre : suffisant pour le démonstrateur, sans dépendance. */
@@ -234,6 +261,11 @@ export function useRoute(): Route {
     }
     let current = entrySeq() ?? markEntry()
     let hash = window.location.hash
+    if (!loadChecked) {
+      loadChecked = true
+      const saved = positions.get(current)
+      if (saved && loadedByHistory()) restore(saved)
+    }
     const onScroll = () => {
       // Rouvrir la même adresse remplace l'entrée de l'historique et efface son repère : on la
       // marque à nouveau, sans quoi Retour n'y retrouverait plus la position (U03, 0.1.20)

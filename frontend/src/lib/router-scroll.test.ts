@@ -83,4 +83,96 @@ describe('Retour retrouve la position (U03)', () => {
     expect(restored.at(-1)).toBe(422)
     await act(async () => root.unmount())
   })
+  it('Retour qui recharge toute la page (page rechargée sur la fiche, nouvelle version vue : CI de nuit, 1.1.4)', async () => {
+    ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+    const restored: number[] = []
+    vi.spyOn(window, 'scrollTo').mockImplementation(((o: ScrollToOptions) => {
+      restored.push(o.top ?? 0)
+      Object.defineProperty(window, 'scrollY', { value: o.top ?? 0, configurable: true })
+    }) as typeof window.scrollTo)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      cb(0)
+      return 0
+    })
+    window.history.replaceState(null, '', '#/tableau-de-bord')
+    let root = createRoot(document.createElement('div'))
+    await act(async () => root.render(createElement(Probe)))
+    scrollTo(422)
+    window.history.pushState(null, '', '#/projets/p1')
+    await act(async () => window.dispatchEvent(new HashChangeEvent('hashchange')))
+    // La fiche s'est rechargée (nouvelle version) : son document remplace celui du tableau de bord
+    window.dispatchEvent(new Event('pagehide'))
+    await act(async () => root.unmount())
+    window.history.back()
+    await new Promise((r) => window.addEventListener('popstate', r, { once: true }))
+    await new Promise((r) => setTimeout(r, 0))
+    // Retour charge donc un nouveau document, sans hashchange : navigation « back_forward »
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'back_forward' } as unknown as PerformanceEntry])
+    restored.length = 0
+    vi.resetModules()
+    const fresh = await import('./router')
+    const Again = () => {
+      fresh.useRoute()
+      return null
+    }
+    root = createRoot(document.createElement('div'))
+    await act(async () => root.render(createElement(Again)))
+    expect(window.location.hash).toBe('#/tableau-de-bord')
+    expect(restored.at(-1)).toBe(422)
+    await act(async () => root.unmount())
+  })
+
+  it('un chargement ordinaire de la page ne redescend pas à une position gardée', async () => {
+    ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+    const restored: number[] = []
+    vi.spyOn(window, 'scrollTo').mockImplementation(((o: ScrollToOptions) => {
+      restored.push(o.top ?? 0)
+    }) as typeof window.scrollTo)
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'navigate' } as unknown as PerformanceEntry])
+    vi.resetModules()
+    const fresh = await import('./router')
+    const Again = () => {
+      fresh.useRoute()
+      return null
+    }
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(createElement(Again)))
+    expect(restored).toEqual([])
+    await act(async () => root.unmount())
+  })
+  it('tient la position pendant que la page finit de se charger (ancrage du défilement, 1.1.4)', async () => {
+    ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+    const root = document.documentElement
+    let height = 1000
+    Object.defineProperty(root, 'scrollHeight', { get: () => height, configurable: true })
+    vi.spyOn(window, 'scrollTo').mockImplementation(((o: ScrollToOptions) => {
+      Object.defineProperty(window, 'scrollY', { value: o.top ?? 0, configurable: true })
+    }) as typeof window.scrollTo)
+    const frames: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb)
+      return frames.length
+    })
+    const frame = () => frames.shift()?.(performance.now())
+    window.history.replaceState(null, '', '#/tableau-de-bord')
+    const app = createRoot(document.createElement('div'))
+    await act(async () => app.render(createElement(Probe)))
+    scrollTo(300)
+    window.history.pushState(null, '', '#/projets/p1')
+    await act(async () => window.dispatchEvent(new HashChangeEvent('hashchange')))
+    scrollTo(0)
+    window.history.back()
+    await new Promise((r) => window.addEventListener('popstate', r, { once: true }))
+    await act(async () => window.dispatchEvent(new HashChangeEvent('hashchange')))
+    frame()
+    expect(window.scrollY).toBe(300)
+    // Les cartes finissent de se charger : la page grandit et l'ancrage du navigateur la décale
+    height = 1592
+    Object.defineProperty(window, 'scrollY', { value: 585, configurable: true })
+    for (let i = 0; i < 100 && frames.length; i++) frame()
+    expect(window.scrollY).toBe(300)
+    expect(frames).toHaveLength(0)
+    expect(root.style.overflowAnchor).toBe('')
+    await act(async () => app.unmount())
+  })
 })

@@ -68,11 +68,11 @@ sed -e "s/^SETLINE_VERSION=.*/SETLINE_VERSION=$VERSION/" \
     -e "s/^# Version publiée à installer.*/# Version du kit (à changer lors d'une mise à jour)/" \
     "$ROOT/deploy/.env.example" > "$DIR/.env.example"
 cp "$ROOT/deploy/Caddyfile" "$ROOT/deploy/backup.sh" "$ROOT/deploy/restore.sh" \
-   "$ROOT/deploy/restaurer.sh" "$ROOT/deploy/backup-loop.sh" "$ROOT/deploy/perfs.py" \
-   "$ROOT/deploy/copie-sauvegardes.sh" "$DIR/"
+   "$ROOT/deploy/restore-instance.sh" "$ROOT/deploy/restaurer.sh" "$ROOT/deploy/backup-loop.sh" "$ROOT/deploy/perfs.py" \
+   "$ROOT/deploy/copy-backups.sh" "$ROOT/deploy/copie-sauvegardes.sh" "$DIR/"
 # Antivirus facultatif (profil « antivirus ») : sa configuration ; l'image se télécharge à
 # l'activation, elle n'est pas dans le kit
-mkdir -p "$DIR/clamav" && cp "$ROOT"/deploy/clamav/*.conf "$ROOT"/deploy/clamav/demarrer.sh "$DIR/clamav/"
+mkdir -p "$DIR/clamav" && cp "$ROOT"/deploy/clamav/*.conf "$ROOT"/deploy/clamav/start.sh "$ROOT"/deploy/clamav/demarrer.sh "$DIR/clamav/"
 # Agent de la console (rc.22, lot CG, D6) : livré désactivé ; rien ne l'installe ni ne le lance
 mkdir -p "$DIR/agent" && cp "$ROOT/deploy/agent/setline-agent.py" "$ROOT/deploy/agent/setline-agent.service" "$DIR/agent/"
 for f in installer.sh diagnostic.sh LISEZMOI.md COMPOSANTS-TIERS.md; do
@@ -149,7 +149,7 @@ chmod +x "$DIR"/*.sh "$DIR/agent/setline-agent.py"
 # Signature de l'éditeur (B-06, rc.25) : exigée à la publication (KIT_SIGNATURE_REQUISE=1) ;
 # sans clé, kit de test, que installer.sh refuse sauf SETLINE_KIT_NON_SIGNE=1
 if [ -n "${KIT_SIGNING_KEY:-}" ]; then
-  sh "$ROOT/deploy/kit/signer-kit.sh" "$DIR"
+  sh "$ROOT/deploy/kit/sign-kit.sh" "$DIR"
 elif [ "${KIT_SIGNATURE_REQUISE:-}" = 1 ]; then
   echo "KIT_SIGNING_KEY absent alors que la signature est exigée" >&2
   exit 1
@@ -174,6 +174,6 @@ zipper() {
 }
 (cd "$OUT" && rm -f "$NAME.zip" && zipper "$NAME.zip" "$NAME" && sha256sum "$NAME.zip" > "$NAME.zip.sha256")
 if [ -n "${KIT_SIGNING_KEY:-}" ]; then
-  sh "$ROOT/deploy/kit/signer-kit.sh" "$DIR" "$OUT/$NAME.zip"
+  sh "$ROOT/deploy/kit/sign-kit.sh" "$DIR" "$OUT/$NAME.zip"
 fi
 echo "== Kit prêt : $OUT/$NAME.zip ($(du -h "$OUT/$NAME.zip" | cut -f1))"

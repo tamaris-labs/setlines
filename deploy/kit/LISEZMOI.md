@@ -12,7 +12,7 @@ Il contient les images prêtes à l'emploi : aucune compilation, aucun télécha
 | `docker-compose.yml`, `Caddyfile` | Les services : base, application, veille, sauvegarde, HTTPS |
 | `.env.example` | Les réglages, commentés |
 | `certs/` | Le certificat de votre organisation, si vous en fournissez un |
-| `backup.sh`, `restore.sh`, `restaurer.sh`, `backup-loop.sh` | Sauvegarde quotidienne et restauration |
+| `backup.sh`, `restore.sh`, `restore-instance.sh`, `backup-loop.sh`, `copy-backups.sh` | Sauvegarde quotidienne et restauration |
 | `perfs.py` | Temps de réponse lus dans le journal : médiane, p95, Apdex, écrans lents (voir `GUIDE-INSTALLATION.md`, « Dimensionner ») |
 | `GUIDE-INSTALLATION.md` | Le guide complet : prérequis, HTTPS, sauvegardes, mises à jour |
 | `GUIDE-DEMARRAGE.md` | La prise en main en 30 minutes |
@@ -114,7 +114,10 @@ de mots de passe : sans elles, aucune restauration sur un autre serveur. L'admin
 ensuite son double facteur (application d'authentification sur téléphone).
 
 **Sans terminal** (script de déploiement) : les réponses se donnent dans l'environnement, sous le
-nom du réglage (`sh installer.sh --aide`).
+nom du réglage (`sh installer.sh --aide`). Les options ont aussi un nom anglais depuis la 1.1.4 :
+`--verify` (`--verifier`), `--no-start` (`--sans-demarrer`), `--non-interactive`
+(`--sans-question`), `--help` (`--aide`). Les anciens noms des scripts (`restaurer.sh`,
+`copie-sauvegardes.sh`, `clamav/demarrer.sh`) restent des relais jusqu'à la 1.1.6 au moins.
 
 **Dépannage sur la machine seulement** : `SETLINE_TLS=local` sert Setlines en HTTP sur
 `http://localhost:8080`, jamais en production.
