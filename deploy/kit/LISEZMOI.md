@@ -72,7 +72,8 @@ doit donner les identifiants et empreintes qu'il liste.
 ## Installer
 
 **Avant** : un serveur Linux préparé (Ubuntu 24.04 ou 26.04, Debian 12), avec Docker
-Engine 24 ou plus et Docker Compose v2, OpenSSL 3, 2 Go libres, l'heure juste. Le détail, et une
+Engine 24 ou plus et Docker Compose v2, OpenSSL 3, `unzip` (`sudo apt install unzip`), 2 Go libres,
+l'heure juste. Le détail, et une
 fiche à remettre à votre prestataire : `PREPARER-SERVEUR.md`.
 
 ```bash
@@ -102,7 +103,8 @@ chaque saisie :
 4. **l'administrateur** (courriel, nom) et **l'organisation** ;
 5. **le courriel** : serveur d'envoi, port, connexion (STARTTLS, TLS direct sur 465, ou relais
    interne sans chiffrement), identifiant. En essai, sans serveur d'envoi, le lien de connexion
-   s'écrit dans le journal : `sudo docker compose logs api | grep verify`.
+   s'écrit dans le journal :
+   `cd /srv/setline-kit && sudo docker compose logs api | grep verify`.
 
 Elle écrit `.env` (secrets générés), démarre Setlines, contrôle le certificat, puis donne
 l'adresse à ouvrir. Les sauvegardes vont dans `/srv/setline-sauvegardes`, hors du dossier du kit.

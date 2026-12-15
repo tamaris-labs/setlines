@@ -28,6 +28,8 @@ préparer.
 - La personne qui lance l'installation doit pouvoir utiliser Docker sans `sudo` : l'ajouter au
   groupe `docker`, puis se déconnecter et se reconnecter.
 - Vérifier : `docker version` et `docker compose version` répondent sans erreur.
+- Installer `unzip` pour ouvrir le kit (absent d'un Ubuntu de base) : `sudo apt install unzip`.
+  À défaut, `python3 -m zipfile -e setline-kit-VERSION.zip .` fait la même chose.
 
 ## 3. OpenSSL 3
 
@@ -107,6 +109,7 @@ confirmer chaque ligne.
 | Docker Engine 24 ou plus et Compose v2 installés | |
 | Un compte d'administration dans le groupe `docker` (utilisation sans `sudo`) | |
 | `openssl version` affiche OpenSSL 3 | |
+| `unzip` installé (`sudo apt install unzip`) | |
 | Ports 80 et 443 ouverts en entrée depuis Internet | |
 | Sortie HTTPS (443) autorisée, ou proxy à nous indiquer | |
 | Nom de domaine choisi (ex. `setlines.ma-commune.fr`) avec enregistrement A (et AAAA) vers la machine | |

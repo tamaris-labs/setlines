@@ -16,7 +16,7 @@ heure, sauvegarde comprise. Pour prendre l'outil en main une fois installé, voi
 | Serveur | Linux 64 bits (Debian 12, Ubuntu 24.04 ou 26.04) | idem |
 | Processeur, mémoire | 2 vCPU, 4 Go | 4 vCPU, 8 Go |
 | Disque | 20 Go, plus les documents déposés | 50 Go |
-| Logiciels | Docker Engine 24 ou plus, avec Docker Compose v2 ; OpenSSL 3 | idem |
+| Logiciels | Docker Engine 24 ou plus, avec Docker Compose v2 ; OpenSSL 3 ; `unzip` (absent d'un Ubuntu de base : `sudo apt install unzip`) | idem |
 
 Préparer la machine (droits Docker, ports, nom, heure), et la fiche à remettre à un prestataire :
 [`preparer-serveur.md`](preparer-serveur.md).
@@ -38,8 +38,8 @@ moment.
 | jusqu'à 300 | 100 | 1 500 à 3 000 | 6 vCPU, 8 à 12 Go | aucun |
 | jusqu'à 400 (projection, non mesuré) | 130 | 2 000 à 4 000 | 8 vCPU, 16 Go | aucun |
 
-Ce sont des ordres de grandeur : la vérification sur un VPS à 4 vCPU est prévue en 1.1. Sur la
-machine de mesure, aucune erreur jusqu'à 600 personnes actives sur 6 cœurs ; ce qui ralentit
+Ce sont des ordres de grandeur : la ligne à 4 vCPU est mesurée sur un VPS, celles à 2 et 6 vCPU
+sur la machine de mesure, celle à 8 vCPU est une projection. Sur la machine de mesure, aucune erreur jusqu'à 600 personnes actives sur 6 cœurs ; ce qui ralentit
 d'abord, c'est l'arrivée de tout le monde dans la même minute, puis le temps revient sous 0,3 s.
 
 - **Processus de l'API** : choisis au démarrage (`SETLINE_WORKERS=auto`), un par cœur laissé au
@@ -54,8 +54,7 @@ d'abord, c'est l'arrivée de tout le monde dans la même minute, puis le temps r
 - **Taille du portefeuille** : les vues de portefeuille relisent toutes les tâches de
   l'organisation. En 0.1.15, avec 1 300 tâches de plus, 150 personnes actives passaient de 0,45 s à
   1,3 s au p95, sans erreur. La 0.1.16 les allège (50 personnes très actives sur 2 600 tâches : p95
-  0,49 s, p99 1,7 s au lieu de 4,1 s) ; les rendre indépendantes du nombre de tâches est prévu en
-  0.1.17.
+  0,49 s, p99 1,7 s au lieu de 4,1 s).
 - **Plusieurs instances sur un même serveur** : additionner leurs personnes actives.
 - **Suivre** : `docker compose logs --no-log-prefix --since 1h web | python3 perfs.py` donne la
   médiane, le p95, l'Apdex (satisfaction de 0 à 1 ; 0,94 et plus : excellent ; 0,85 : bon) et les
@@ -91,6 +90,9 @@ unzip setline-kit-VERSION.zip && cd setline-kit-VERSION
 sudo sh installer.sh
 ```
 
+Sans `unzip` sur le serveur : `sudo apt install unzip`, ou bien
+`python3 -m zipfile -e setline-kit-VERSION.zip .` qui fait la même chose.
+
 L'**installation guidée** vérifie la signature et l'intégrité du kit, le copie dans
 `/srv/setline-kit`, charge les images, puis pose ses questions (l'exemple est montré avant chaque
 saisie) : essai ou production, l'adresse, le certificat HTTPS, l'administrateur et l'organisation,
@@ -113,7 +115,7 @@ Messages au démarrage de l'installation, et leur vraie cause :
 
 ```bash
 git clone https://github.com/tamaris-labs/setlines.git
-cd setline/deploy
+cd setlines/deploy
 ```
 
 Les images sont alors construites sur place (`docker compose build`) ou tirées de
@@ -185,7 +187,7 @@ d'application (0.6.0) :
    `login.microsoftonline.com` et `smtp.office365.com` (port 587) : `sh diagnostic.sh` le vérifie.
    Pensez à renouveler le secret avant son expiration.
 
-**En attendant la 0.6.0** (version 0.5 et avant) : l'administrateur Microsoft 365 peut réactiver
+**Sans application Entra** : l'administrateur Microsoft 365 peut aussi réactiver
 SMTP AUTH pour la seule boîte d'envoi (centre d'administration Microsoft 365 › Utilisateurs ›
 la boîte › Courrier › « Gérer les applications de messagerie » › cocher « SMTP authentifié »,
 ou `Set-CASMailbox -Identity projets@ma-commune.fr -SmtpClientAuthenticationDisabled $false`).
@@ -324,7 +326,8 @@ tout avertissement bloque.
 ## 5. Première connexion
 
 Ouvrez l'adresse publique, saisissez l'adresse de l'administrateur : le lien arrive par
-courriel. Sans SMTP, il est dans le journal :
+courriel. Sans SMTP, il est dans le journal (depuis le dossier du kit, `/srv/setline-kit`, ou
+`setlines/deploy` pour une installation depuis le dépôt) :
 
 ```bash
 docker compose logs api | grep "auth/verify?token="

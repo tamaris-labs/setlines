@@ -803,7 +803,7 @@ titre "Setlines est installé ($(env_get SETLINE_ENV))"
 echo "Ouvrez $URL depuis un poste, et saisissez $ADMIN."
 if [ "$(env_get SETLINE_LINKS_IN_LOG)" = true ]; then
   echo "Sans courriel, le lien de connexion s'écrit dans le journal :"
-  echo "  sudo docker compose logs api | grep verify"
+  echo "  cd \"$KIT\" && sudo docker compose logs api | grep verify"
 fi
 case "$TLS" in
   interne)

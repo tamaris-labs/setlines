@@ -14,7 +14,7 @@ hour, backup included. To get to grips with the tool once installed, see
 | Server | 64-bit Linux (Debian 12, Ubuntu 24.04 or 26.04) | same |
 | CPU, memory | 2 vCPU, 4 GB | 4 vCPU, 8 GB |
 | Disk | 20 GB, plus the uploaded documents | 50 GB |
-| Software | Docker Engine 24 or later, with Docker Compose v2; OpenSSL 3 | same |
+| Software | Docker Engine 24 or later, with Docker Compose v2; OpenSSL 3; `unzip` (missing from a base Ubuntu: `sudo apt install unzip`) | same |
 
 Preparing the machine (Docker rights, ports, name, time), and the sheet to hand to a contractor:
 [`preparer-serveur.md`](preparer-serveur.md).
@@ -36,8 +36,8 @@ time.
 | up to 300 | 100 | 1,500 to 3,000 | 6 vCPU, 8 to 12 GB | none |
 | up to 400 (projection, not measured) | 130 | 2,000 to 4,000 | 8 vCPU, 16 GB | none |
 
-These are orders of magnitude: verification on a 4 vCPU VPS is planned for 1.1. On the
-measuring machine, there was no error up to 600 active people on 6 cores; what slows down
+These are orders of magnitude: the 4 vCPU row is measured on a VPS, the 2 and 6 vCPU rows
+on the measuring machine, the 8 vCPU row is a projection. On the measuring machine, there was no error up to 600 active people on 6 cores; what slows down
 first is everyone arriving within the same minute, after which the response time comes back under 0.3 s.
 
 - **API processes**: chosen at startup (`SETLINE_WORKERS=auto`), one per core left to the
@@ -52,8 +52,7 @@ first is everyone arriving within the same minute, after which the response time
 - **Portfolio size**: the portfolio views re-read all the tasks of the
   organisation. In 0.1.15, with 1,300 more tasks, 150 active people went from 0.45 s to
   1.3 s at p95, without errors. 0.1.16 lightens them (50 very active people on 2,600 tasks: p95
-  0.49 s, p99 1.7 s instead of 4.1 s); making them independent of the number of tasks is planned for
-  0.1.17.
+  0.49 s, p99 1.7 s instead of 4.1 s).
 - **Several instances on the same server**: add up their active people.
 - **Monitoring**: `docker compose logs --no-log-prefix --since 1h web | python3 perfs.py` gives the
   median, the p95, the Apdex (satisfaction from 0 to 1; 0.94 and above: excellent; 0.85: good) and the
@@ -89,6 +88,9 @@ unzip setline-kit-VERSION.zip && cd setline-kit-VERSION
 sudo sh installer.sh
 ```
 
+Without `unzip` on the server: `sudo apt install unzip`, or
+`python3 -m zipfile -e setline-kit-VERSION.zip .` which does the same.
+
 The **guided installation** checks the kit's signature and integrity, copies it to
 `/srv/setline-kit`, loads the images, then asks its questions (the example is shown before each
 entry): trial or production, the address, the HTTPS certificate, the administrator and the organisation,
@@ -111,7 +113,7 @@ Messages at the start of the installation, and their real cause:
 
 ```bash
 git clone https://github.com/tamaris-labs/setlines.git
-cd setline/deploy
+cd setlines/deploy
 ```
 
 The images are then built on site (`docker compose build`) or pulled from
@@ -183,7 +185,7 @@ token (0.6.0):
    `login.microsoftonline.com` and `smtp.office365.com` (port 587): `sh diagnostic.sh` checks this.
    Remember to renew the secret before it expires.
 
-**Until 0.6.0** (version 0.5 and earlier): the Microsoft 365 administrator can re-enable
+**Without an Entra application**: the Microsoft 365 administrator can also re-enable
 SMTP AUTH for the sending mailbox only (Microsoft 365 admin centre › Users ›
 the mailbox › Mail › "Manage email apps" › tick "Authenticated SMTP",
 or `Set-CASMailbox -Identity projets@ma-commune.fr -SmtpClientAuthenticationDisabled $false`).
@@ -322,7 +324,8 @@ any warning blocks.
 ## 5. First sign-in
 
 Open the public address and enter the administrator's address: the link arrives by
-email. Without SMTP, it is in the log:
+email. Without SMTP, it is in the log (from the kit folder, `/srv/setline-kit`, or
+`setlines/deploy` for an installation from the repository):
 
 ```bash
 docker compose logs api | grep "auth/verify?token="
