@@ -210,6 +210,13 @@ export function ratioText(ratio: number | null | undefined): string | null {
   return `${pct > 0 ? '+' : ''}${percentText(pct)}`
 }
 
+/** Délai de retour en clair ; aucun délai : le cumul des flux ne couvre pas le coût sur la
+ * période (1.1.6, revue externe du 15/12). À n'appeler que si le coût est connu. */
+export function paybackText(years: number | null | undefined): string {
+  const y = yearsText(years)
+  return y ? tr('rentabilisé en {years}', { years: y }) : tr('non atteint sur la période')
+}
+
 export function yearsText(years: number | null | undefined): string | null {
   if (years === null || years === undefined) return null
   const v = Math.round(years * 10) / 10

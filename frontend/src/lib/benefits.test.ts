@@ -137,6 +137,21 @@ describe('retour sur investissement (lot RB, rc.21)', () => {
     expect(yearsText(2.5)).toBe('2,5 ans')
     expect(yearsText(1)).toBe('1 an')
   })
+  it('dit quand le coût n’est pas couvert sur la période (1.1.6, revue externe du 15/12)', async () => {
+    const { paybackText } = await import('./benefits')
+    expect(paybackText(2.5)).toBe('rentabilisé en 2,5 ans')
+    expect(paybackText(null)).toBe('non atteint sur la période')
+    const { loadLang, setDictForTests, setLangForTests } = await import('./i18n')
+    setLangForTests('en')
+    await loadLang()
+    try {
+      expect(paybackText(4)).toBe('paid back in 4 years')
+      expect(paybackText(null)).toBe('not reached within the period')
+    } finally {
+      setLangForTests('fr')
+      setDictForTests({})
+    }
+  })
 
   it('explique coût de fonctionnement, flux, VAN et TRI (rc.21.1)', async () => {
     const { rateText, roiExplanations } = await import('./benefits')

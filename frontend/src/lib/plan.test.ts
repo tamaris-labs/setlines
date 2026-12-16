@@ -148,6 +148,47 @@ describe('étages et axes', () => {
   })
 })
 
+describe('section « Hors plan » (B16, revue externe B du 15/12)', () => {
+  const base = { plan: { name: 'P', start: '2026-01-01', end: '2031-12-31', default: true, sector: 'public' as const }, today: TODAY, preprojects: [], can_configure: true }
+  const totalOutside = (view: PlanView) =>
+    sections(view, { groupBy: 'theme', outside: true, preprojects: false }).find((s) => s.key === 'outside')
+  it('ne double pas un sous-programme sorti du plan', () => {
+    // P → S → F, rien de placé ; seul F porte 100 € en 2026
+    const view: PlanView = {
+      ...base,
+      projects: [
+        project({ id: 'P', name: 'P', kind: 'program', children: [
+          project({ id: 'S', name: 'S', kind: 'program', parent_id: 'P', children: [project({ id: 'F', name: 'F', parent_id: 'S' })] }),
+        ] }),
+      ],
+      details: { P: { confidence: 'planned', budget_by_year: {} }, S: { confidence: 'planned', budget_by_year: {} }, F: { confidence: 'planned', budget_by_year: { '2026': 100 } } },
+    }
+    const outside = totalOutside(view)!
+    expect(outside.groups.flatMap((g) => g.rows.map((r) => r.id))).toEqual(['P'])
+    expect(outside.totals).toEqual({ 2026: 100 })
+  })
+
+  it('garde seule la branche non placée d’un programme mixte', () => {
+    const view: PlanView = {
+      ...base,
+      projects: [
+        project({ id: 'P', name: 'P', kind: 'program', children: [
+          project({ id: 'S1', name: 'S1', kind: 'program', parent_id: 'P', children: [project({ id: 'F1', name: 'F1', parent_id: 'S1', plan_tier: 'flagship' })] }),
+          project({ id: 'S2', name: 'S2', kind: 'program', parent_id: 'P', children: [project({ id: 'F2', name: 'F2', parent_id: 'S2' })] }),
+        ] }),
+      ],
+      details: {
+        P: { confidence: 'planned', budget_by_year: {} }, S1: { confidence: 'planned', budget_by_year: {} }, S2: { confidence: 'planned', budget_by_year: {} },
+        F1: { confidence: 'planned', budget_by_year: { '2026': 50 } }, F2: { confidence: 'planned', budget_by_year: { '2026': 100 } },
+      },
+    }
+    const list = sections(view, { groupBy: 'theme', outside: true, preprojects: false })
+    expect(list.find((s) => s.key === 'outside')!.groups.flatMap((g) => g.rows.map((r) => r.id))).toEqual(['S2'])
+    expect(list.find((s) => s.key === 'outside')!.totals).toEqual({ 2026: 100 })
+    expect(planTotals(list)).toEqual({ 2026: 50 })
+  })
+})
+
 describe('couverture de la ventilation', () => {
   it('distingue le ventilé des enveloppes non ventilées', () => {
     const base = sections(
@@ -200,6 +241,47 @@ describe('bilan à une date passée (lot CN)', () => {
     expect(r.slipped).toEqual([{ id: 'a', name: 'Pistes', weeks: 4 }])
     expect(r.progressGain).toBe(25)
     expect(r.budgetDelta).toBe(20_000)
+  })
+
+  // Revue externe B du 15/12 (1.1.6)
+  const then = (end: string, budget: number | null) => ({ weather: 'calm' as const, progress: 0, start_date: '2027-01-01', end_date: end, budget_planned: budget })
+
+  it('ne compte le budget que sur les feuilles d’un programme (B14)', () => {
+    // Programme P et son seul projet F : F passe de 100 000 à 110 000, rien d'autre ne change.
+    // La photo d'un programme vaut sa colonne propre (souvent 0), son budget courant est consolidé.
+    for (const photo of [0, 100_000]) {
+      const v: PlanView = {
+        ...view,
+        projects: [
+          project({
+            id: 'P', name: 'Programme', kind: 'program', plan_tier: 'flagship', budget_planned: 110_000,
+            children: [project({ id: 'F', name: 'Feuille', parent_id: 'P', budget_planned: 110_000 })],
+          }),
+        ],
+        details: {
+          P: { confidence: 'planned', budget_by_year: {}, then: then('2027-12-31', photo) },
+          F: { confidence: 'planned', budget_by_year: {}, then: then('2027-12-31', 100_000) },
+        },
+      }
+      const r = review(sections(v, { groupBy: 'theme', outside: false, preprojects: false }))
+      expect(r.budgetDelta).toBe(10_000)
+      // Même chiffre dans la phrase de l'export PDF
+      expect(reviewSentence(r, 'Bilan', '2026-06-01')).toContain(`budget prévu +${shortAmount(10_000)}`)
+    }
+  })
+
+  it('ne compte comme repoussée qu’une fin reculée de plus de sept jours (B15)', () => {
+    const ends: Record<string, string> = { d1: '2027-12-08', d3: '2027-12-10', d4: '2027-12-11', d7: '2027-12-14', d8: '2027-12-15', d31: '2028-01-07' }
+    const v: PlanView = {
+      ...view,
+      projects: Object.entries(ends).map(([id, end]) => project({ id, name: id, plan_tier: 'flagship', end_date: end })),
+      details: Object.fromEntries(Object.keys(ends).map((id) => [id, { confidence: 'planned' as const, budget_by_year: {}, then: then('2027-12-07', 100_000) }])),
+    }
+    const r = review(sections(v, { groupBy: 'theme', outside: false, preprojects: false }))
+    expect(r.slipped.map((x) => x.id)).toEqual(['d31', 'd8'])
+    // Arrondi à l'affichage seulement : 31 jours font 4 semaines, 8 jours une semaine
+    expect(r.slipped.map((x) => x.weeks)).toEqual([4, 1])
+    expect(r.meanSlip).toBe(2.8) // (31 + 8) ÷ 2 ÷ 7, au dixième
   })
 
   it('place une date sur la frise', () => {

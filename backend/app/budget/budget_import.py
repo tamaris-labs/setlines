@@ -206,14 +206,33 @@ class Run:
 # --- Une ligne de chaque feuille ---
 
 
+#: Longueur de la colonne `external_ref` : une référence plus longue est refusée, jamais tronquée
+#: (deux références distinctes se confondaient, revue externe B du 15/12)
+REF_MAX = 80
+
+
 def _ref(run: Run, row: rd.Row) -> str:
-    ref = rd.text(row.values.get("ref"))[:80]
+    ref = rd.text(row.values.get("ref"))
+    if len(ref) > REF_MAX:
+        raise Refused(
+            f"Référence trop longue ({len(ref)} caractères) : {REF_MAX} caractères au plus"
+        )
     if not ref:
         raise Refused("Référence manquante : chaque élément du fichier en porte une")
     if ref in run.seen[row.kind]:
         raise Refused(f"Référence déjà vue ligne {run.seen[row.kind][ref]}")
     run.seen[row.kind][ref] = row.number
     return ref
+
+
+def _vat(row: rd.Row, default: float) -> float:
+    """Taux de TVA de la ligne ; cellule vide : `default` (20 % pour une commande, le taux de sa
+    commande pour une facture) ; illisible : la ligne est refusée (1.1.6, revue externe B)."""
+    try:
+        vat = rd.vat_rate(row.values.get("vat"), percent="vat" in row.percent)
+    except ValueError as error:
+        raise Refused(str(error)) from error
+    return default if vat is None else vat
 
 
 def _need(value, label: str):
@@ -329,10 +348,7 @@ def do_order(run: Run, row: rd.Row) -> tuple[str, str | None, str | None]:
     amount = _need(rd.amount(v.get("amount")), "Montant")
     if not 0 < amount <= 1e12:
         raise Refused("Le montant d'une commande est positif")
-    vat = rd.amount(v.get("vat"))
-    vat = 20.0 if vat is None else vat
-    if not 0 <= vat <= 100:
-        raise Refused("Taux de TVA hors limites")
+    vat = _vat(row, 20.0)
     ordered_on = _need(rd.day(v.get("date")), "Date")
     contract = run.contract(rd.text(v.get("contract")))
     company = run.company(rd.text(v.get("supplier")))
@@ -404,10 +420,9 @@ def do_invoice(run: Run, row: rd.Row) -> tuple[str, str | None, str | None]:
     amount = _need(rd.amount(v.get("amount")), "Montant")
     if not 0 < amount <= 1e12:
         raise Refused("Le montant d'une facture est positif")
-    vat = rd.amount(v.get("vat"))
-    vat = float(order.vat_rate) if vat is None else vat
-    if not 0 <= vat <= 100:
-        raise Refused("Taux de TVA hors limites")
+    # Cellule vide : une facture déjà importée garde son taux, une nouvelle prend celui de sa
+    # commande (une cellule vide ne change rien, même sur une commande soldée)
+    vat = _vat(row, float((existing or order).vat_rate))
     paid_cell = v.get("paid")
     paid_on = rd.day(paid_cell) if not rd.blank(paid_cell) else None
     if not rd.blank(paid_cell) and paid_on is None:
@@ -437,6 +452,17 @@ def do_invoice(run: Run, row: rd.Row) -> tuple[str, str | None, str | None]:
         run.session.flush()
         run.refs["invoices"][ref] = i
         return "created", None, None
+    if order.status != OrderStatus.ordered:
+        # Commande soldée ou annulée : comme à l'écran, seule la date de paiement change ; un
+        # montant changé ferait bouger l'engagé sans contrôle des crédits (revue externe B)
+        moved = [
+            k for k, x in wanted.items() if k != "paid_on" and not _same(getattr(existing, k), x)
+        ]
+        if moved:
+            raise Refused(
+                "Commande soldée ou annulée : seule la date de paiement de ses factures peut "
+                f"changer ({_said(moved).removeprefix('Mis à jour : ')}) ; rouvrez-la d'abord"
+            )
     changed = _changes(existing, wanted)
     if not changed:
         return "same", None, None

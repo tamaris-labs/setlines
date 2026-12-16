@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.portfolio.roi import Gain, compute, flows, irr, nature_of, npv
+from app.portfolio.roi import Gain, compute, flows, irr, nature_of, npv, payback
 
 
 def test_simple_roi_and_payback():
@@ -99,7 +99,10 @@ def test_a_project_puts_benefits_of_every_nature_in_front_of_its_cost(client):
     assert roi["annual_gain"] == 30_000 and roi["gain_over_period"] == 120_000
     assert roi["financial_benefits"] >= 1
     assert any(b["label"] == "Démarches en ligne" for b in roi["non_financial"])
-    if roi["cost_planned"]:
+    if roi["cost_planned"] > roi["gain_over_period"]:
+        # 1.1.6 (A1) : le gain sur sa durée ne couvre pas le coût, aucun délai annoncé
+        assert roi["payback_years_planned"] is None
+    elif roi["cost_planned"]:
         assert roi["payback_years_planned"] == pytest.approx(roi["cost_planned"] / 30_000, 0.01)
     summary = client.get("/api/roi/summary").json()
     assert any(r["id"] == p["id"] for r in summary["projects"])
@@ -219,3 +222,56 @@ def test_npv_is_off_by_default_not_recommended_for_the_public_sector(as_user):
     nadia = as_user("Nadia Haddad")
     hidden = nadia.get(f"/api/projects/{p['id']}/roi").json()
     assert hidden["npv"] is None and hidden["cash_flows"] is None and hidden["irr"] is None
+
+
+# Revue externe du 15/12 (A1) : délai cumulé sur les flux nets non actualisés, chaque flux
+# réparti uniformément dans son année ; aucun délai si le cumul ne couvre pas le coût.
+@pytest.mark.parametrize(
+    ("gains", "running", "expected"),
+    [
+        ([Gain(30_000, 30_000, 3)], 0, None),  # A : 90 000 sur la période, ROI −10 %
+        ([Gain(50_000, 50_000, 1), Gain(10_000, 10_000, 5)], 0, 5.0),  # B
+        ([Gain(40_000, 40_000, 5)], 0, 2.5),  # C
+        ([Gain(30_000, 30_000, 5)], 5_000, 4.0),  # D : charges de 5 000 par an
+        ([Gain(50_000, 50_000, 1), Gain(20_000, 20_000, 4)], 0, 2.5),  # E
+    ],
+    ids=["A", "B", "C", "D", "E"],
+)
+@pytest.mark.parametrize("rate", [None, 0.05], ids=["sans-van", "van-5"])
+def test_payback_is_cumulated_over_the_flows(gains, running, expected, rate):
+    r = compute(100_000, 100_000, gains, running=running, rate=rate)
+    assert r["payback_years_planned"] == expected
+    assert r["payback_years_actual"] == expected
+
+
+def test_payback_reached_to_the_cent_in_the_last_year():
+    # Le cumul couvre le coût au centime près la dernière année : pas d'erreur d'arrondi
+    assert payback([-1000.3] + [100.03] * 10) == 10.0
+    assert payback([-99999.99, 33333.33, 33333.33, 33333.33]) == 3.0
+    assert payback([-100.0, 50.0, -10.0, 70.0]) == 2.86  # 60 restants ÷ 70 la 3e année
+
+
+def test_a_project_paid_back_in_four_years_comes_before_b():
+    d = compute(100_000, None, [Gain(30_000, None, 5)], running=5_000)
+    b = compute(100_000, None, [Gain(50_000, None, 1), Gain(10_000, None, 5)])
+    assert d["payback_years_planned"] < b["payback_years_planned"]
+
+
+def test_payback_needs_a_cost_and_a_net_gain():
+    assert compute(0, 0, [Gain(10_000, 10_000, 3)])["payback_years_planned"] is None
+    assert compute(0, 0, [Gain(10_000, 10_000, 3)])["payback_years_actual"] is None
+    # Fonctionnement plus fort que le gain : le cumul ne couvre jamais le coût
+    worse = compute(100_000, 100_000, [Gain(5_000, 5_000, 5)], running=8_000)
+    assert worse["payback_years_planned"] is None and worse["payback_years_actual"] is None
+
+
+def test_actual_payback_follows_the_measured_gains_only():
+    # Aucun gain mesuré : pas de délai constaté
+    none = compute(100_000, 100_000, [Gain(40_000, None, 5)])
+    assert none["payback_years_planned"] == 2.5 and none["payback_years_actual"] is None
+    # Gains mesurés partiels : seul le gain mesuré compte (30 000 par an sur 5 ans)
+    part = compute(100_000, 120_000, [Gain(40_000, 30_000, 5), Gain(20_000, None, 5)])
+    assert part["payback_years_actual"] == 4.0
+    # Le gain mesuré ne couvre pas le coût réalisé sur sa durée
+    short = compute(100_000, 100_000, [Gain(40_000, 20_000, 4), Gain(20_000, None, 5)])
+    assert short["payback_years_actual"] is None

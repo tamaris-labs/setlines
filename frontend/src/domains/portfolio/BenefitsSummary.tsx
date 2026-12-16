@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { api } from '../../api'
-import { summarySentence, yearsText } from '../../lib/benefits'
+import { paybackText, summarySentence } from '../../lib/benefits'
 import { cn } from '../../lib/cn'
 import { euros } from '../../lib/format'
 import { tr } from '../../lib/i18n'
@@ -31,7 +31,7 @@ export function RoiSummaryCard() {
               <a href={projectPath(p.id)} className="flex min-h-row flex-wrap items-center justify-between gap-x-3 px-5 py-2 text-ink no-underline hover:bg-sunken">
                 <span className="min-w-0 truncate" title={p.name}>{p.name}</span>
                 <span className={cn(small, 'font-data text-muted')}>
-                  {p.payback_years_planned != null ? tr('rentabilisé en {years}', { years: yearsText(p.payback_years_planned) }) : tr('{amount} par an', { amount: euros(p.annual_gain) })}
+                  {p.payback_years_planned != null || p.cost_planned > 0 ? paybackText(p.payback_years_planned) : tr('{amount} par an', { amount: euros(p.annual_gain) })}
                 </span>
               </a>
             </li>

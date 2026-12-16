@@ -273,8 +273,14 @@ export function sections(view: PlanView, opts: { groupBy: GroupBy; outside: bool
     if (p.plan_tier) placed[p.plan_tier].push(p)
     else if (p.children.some((c) => c.plan_tier || c.children.length)) {
       const before = placed.flagship.length + placed.structural.length
+      const outside = placed.outside.length
       p.children.forEach(visit)
-      if (placed.flagship.length + placed.structural.length === before) placed.outside.push(p)
+      // Rien de placé dans la branche : elle entre une fois, par sa racine, sans ses sous-programmes
+      // déjà ajoutés (P → S → F doublait le total de la section, revue externe B du 15/12)
+      if (placed.flagship.length + placed.structural.length === before) {
+        placed.outside.length = outside
+        placed.outside.push(p)
+      }
     } else placed.outside.push(p)
   }
   view.projects.forEach(visit)
@@ -348,18 +354,20 @@ export function planCoverage(list: Section[], confidential?: PlanView['confident
 export interface Review {
   /** Projets présents aux deux dates */
   compared: number
-  /** Projets dont la fin a reculé de plus d'une semaine, et le recul moyen en semaines */
+  /** Projets dont la fin a reculé de plus de sept jours, et le recul moyen en semaines (au
+   *  dixième) ; `weeks`, arrondi pour l'affichage seulement */
   slipped: { id: string; name: string; weeks: number }[]
   meanSlip: number
   /** Projets arrivés depuis (absents à la date de comparaison) */
   added: number
   /** Avancement moyen gagné, en points */
   progressGain: number
-  /** Évolution du budget prévu ; vide si les montants ne sont pas visibles */
+  /** Évolution du budget prévu, sur les feuilles seulement ; vide si les montants ne sont pas
+   *  visibles */
   budgetDelta: number | null
 }
 
-const weeksBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / (7 * 864e5))
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5)
 
 /** Bilan à une date passée (lot CN) : glissements, avancement gagné, budget, nouveaux projets. */
 export function review(list: Section[]): Review {
@@ -371,19 +379,24 @@ export function review(list: Section[]): Review {
     })
   for (const s of list) for (const g of s.groups) walk(g.rows)
   const both = rows.filter((r) => r.then)
-  const slipped = both
-    .filter((r) => r.end && r.then?.end_date && weeksBetween(r.then.end_date, r.end) >= 1)
-    .map((r) => ({ id: r.id, name: r.name, weeks: weeksBetween(r.then!.end_date!, r.end!) }))
-    .sort((a, b) => b.weeks - a.weeks)
+  // Glissement compté en jours, plus de sept (B15, revue externe B) ; arrondi à l'affichage
+  const late = both
+    .map((r) => ({ r, days: r.end && r.then?.end_date ? daysBetween(r.then.end_date, r.end) : 0 }))
+    .filter((x) => x.days > 7)
+    .sort((a, b) => b.days - a.days)
+  const slipped = late.map(({ r, days }) => ({ id: r.id, name: r.name, weeks: Math.round(days / 7) }))
   const gain = both.length ? both.reduce((sum, r) => sum + ((r.progress ?? 0) - (r.then?.progress ?? 0)), 0) / both.length : 0
-  const amounts = both.every((r) => r.then?.budget_planned !== null && r.total !== null)
+  // Budget sur les feuilles seulement : la photo d'un programme vaut sa colonne propre, son
+  // budget courant est consolidé ; additionner les deux comptait chaque hausse deux fois (B14)
+  const leaves = both.filter((r) => !r.children.length)
+  const amounts = leaves.every((r) => r.then?.budget_planned !== null && r.total !== null)
   return {
     compared: both.length,
     slipped,
-    meanSlip: slipped.length ? Math.round((10 * slipped.reduce((a, b) => a + b.weeks, 0)) / slipped.length) / 10 : 0,
+    meanSlip: late.length ? Math.round((10 * late.reduce((a, b) => a + b.days, 0)) / late.length / 7) / 10 : 0,
     added: rows.length - both.length,
     progressGain: Math.round(gain),
-    budgetDelta: amounts && both.length ? both.reduce((sum, r) => sum + ((r.total ?? 0) - (r.then?.budget_planned ?? 0)), 0) : null,
+    budgetDelta: amounts && leaves.length ? leaves.reduce((sum, r) => sum + ((r.total ?? 0) - (r.then?.budget_planned ?? 0)), 0) : null,
   }
 }
 

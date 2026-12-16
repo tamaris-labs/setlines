@@ -7,11 +7,16 @@
 - Trois feuilles reconnues à leur nom (« Lignes », « Commandes », « Factures »), colonnes à leur
   en-tête (sans accents ni majuscules) ; une colonne inconnue est ignorée sans être lue.
 - Aucun contact de fournisseur ni nom de personne n'est demandé par le modèle.
+- 1.1.6 (revue externe B du 15/12) : le taux de TVA lit « 5,5 % » et le format pourcentage
+  d'Excel (0,055 affiché 5,5 %) ; un taux illisible refuse la ligne, une cellule vide garde le
+  taux par défaut. Une date est entière (« 2026-03-07 à confirmer » est refusée). Une référence
+  a 80 caractères au plus.
 """
 
 from __future__ import annotations
 
 import io
+import math
 import re
 import unicodedata
 import zipfile
@@ -84,6 +89,8 @@ class Row:
     number: int  # numéro de ligne dans la feuille (en-tête = 1)
     values: dict[str, object] = field(default_factory=dict)
     error: str | None = None
+    #: Colonnes dont la cellule est au format pourcentage d'Excel (0,055 affiché 5,5 %)
+    percent: set[str] = field(default_factory=set)
 
 
 def normalize(text: object) -> str:
@@ -129,12 +136,14 @@ def read_book(content: bytes) -> list[Row]:
 
 
 def _sheet(kind: str, ws, wf, already: int) -> list[Row]:
-    data = ws.iter_rows(values_only=True, max_row=MAX_ROWS + 2)
+    # Les cellules, pas seulement leurs valeurs : leur format dit si 0,055 est un pourcentage
+    cells_of = ws.iter_rows(max_row=MAX_ROWS + 2)
     forms = wf.iter_rows(values_only=True, max_row=MAX_ROWS + 2)
-    head = next(data, None)
+    first = next(cells_of, None)
     next(forms, None)
-    if head is None:
+    if first is None:
         return []
+    head = tuple(getattr(c, "value", None) for c in first)
     names = [normalize(h) if not blank(h) else "" for h in head]
     cols: dict[str, int] = {}
     for key, words in COLUMNS[kind].items():
@@ -142,13 +151,15 @@ def _sheet(kind: str, ws, wf, already: int) -> list[Row]:
         if i is not None:
             cols[key] = i
     out: list[Row] = []
-    for number, (row, frow) in enumerate(zip(data, forms, strict=False), start=2):
+    for number, (raw, frow) in enumerate(zip(cells_of, forms, strict=False), start=2):
+        row = tuple(getattr(c, "value", None) for c in raw)
         cells = {k: (row[i] if i < len(row) else None) for k, i in cols.items()}
         if all(blank(v) for v in cells.values()):
             continue
         if already + len(out) >= MAX_ROWS:
             raise ReadError(f"Fichier trop long : {MAX_ROWS} lignes au plus")
-        r = Row(kind, number, cells)
+        percent = {k for k, i in cols.items() if i < len(raw) and is_percent(_format(raw[i]))}
+        r = Row(kind, number, cells, percent=percent)
         for k, i in cols.items():
             f = frow[i] if i < len(frow) else None
             if cells[k] is None and isinstance(f, str) and f.startswith("="):
@@ -159,6 +170,16 @@ def _sheet(kind: str, ws, wf, already: int) -> list[Row]:
                 break
         out.append(r)
     return out
+
+
+def _format(cell: object) -> str:
+    return str(getattr(cell, "number_format", "") or "")
+
+
+def is_percent(number_format: str) -> bool:
+    """Format pourcentage d'Excel (la valeur est multipliée par 100 à l'affichage) : un « % »
+    hors texte entre guillemets et hors caractère échappé (`0.00"%"` ou `0\\%` n'en sont pas)."""
+    return "%" in re.sub(r'"[^"]*"|\\.', "", number_format)
 
 
 # --- Valeurs ---
@@ -184,9 +205,47 @@ def amount(v: object) -> float | None:
         return None
 
 
+def vat_rate(v: object, percent: bool = False) -> float | None:
+    """Taux de TVA en % : « 5,5 % », « 5,5 », 5.5, ou 0,055 dans une cellule au format
+    pourcentage (`percent`). Vide : None (le taux par défaut s'applique). Illisible, hors de 0 à
+    100 ou à plus de deux décimales (0,055 sans format pourcentage) : ValueError, jamais un taux
+    deviné. 0,5 reste 0,5 % : rien n'est multiplié par 100 sans le format de la cellule."""
+    if blank(v):
+        return None
+    if isinstance(v, bool):
+        raise ValueError("TVA illisible : un taux en %, par exemple 5,5 % ou 20")
+    if isinstance(v, int | float):
+        n = float(v) * 100 if percent else float(v)
+    else:
+        s = re.sub(r"[\s\u00a0\u202f]", "", text(v)).replace(",", ".")
+        if s.endswith("%"):
+            s = s[:-1]
+        try:
+            n = float(s)
+        except ValueError as error:
+            raise ValueError(
+                f"TVA illisible (« {text(v)} ») : un taux en %, par exemple 5,5 % ou 20"
+            ) from error
+    n = round(n, 6)
+    if not math.isfinite(n) or not 0 <= n <= 100:
+        raise ValueError("Taux de TVA hors limites (de 0 à 100 %)")
+    if round(n, 2) != n:
+        raise ValueError(
+            "TVA illisible : deux décimales au plus (écrivez 5,5 %, ou 0,055 au format pourcentage)"
+        )
+    return n
+
+
 def year(v: object) -> int | None:
     n = amount(v)
     return int(n) if n is not None and n == int(n) and 2000 <= n <= 2100 else None
+
+
+#: Date ISO entière ; un horodatage (heure, fuseau) est admis, aucun texte après
+ISO_DAY = (
+    r"^(\d{4})-(\d{2})-(\d{2})"
+    r"(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$"
+)
 
 
 def day(v: object) -> date | None:
@@ -196,7 +255,8 @@ def day(v: object) -> date | None:
         return v
     s = text(v)
     for pattern, order in (
-        (r"^(\d{4})-(\d{2})-(\d{2})", "ymd"),
+        # Date entière, horodatage admis ; rien d'autre après (« à confirmer » est refusé)
+        (ISO_DAY, "ymd"),
         (r"^(\d{2})/(\d{2})/(\d{4})$", "dmy"),
     ):
         m = re.match(pattern, s)
@@ -238,8 +298,9 @@ GUIDE = (
     "Une commande vise sa ligne par la référence de la ligne ; une facture, sa commande.",
     "Fournisseur : son nom ou son SIRET, tel qu'il est dans Achats. Un fournisseur inconnu fait "
     "refuser la commande : créez-le d'abord.",
-    "Montants {unit}. Dates au format jj/mm/aaaa. Exercice de la commande : vide, celui de sa "
-    "ligne, à défaut l'année de la commande.",
+    "Montants {unit}. Dates au format jj/mm/aaaa. TVA en % (5,5 % ou 20) ; vide, 20 % pour "
+    "une commande et le taux de sa commande pour une facture. Exercice de la commande : vide, "
+    "celui de sa ligne, à défaut l'année de la commande.",
     "L'import se fait en deux temps : un essai à blanc qui dit ligne à ligne ce qui serait créé, "
     "mis à jour ou refusé, puis la confirmation.",
     "5 Mo et 5 000 lignes au plus. Les colonnes en trop sont ignorées.",

@@ -15,6 +15,7 @@ import {
   rateText,
   roiExplanations,
   outcomeText,
+  paybackText,
   resultDraftOf,
   resultPatchOf,
   stateLabel,
@@ -473,8 +474,8 @@ function RoiFigures({ r }: { r: ProjectRoi }) {
     [tr('Gain prévu'), r.running_cost ? tr('{amount} par an', { amount: euros(r.annual_gain) }) : tr('{amount} par an, {total} sur la durée', { amount: euros(r.annual_gain), total: euros(r.gain_over_period) })],
     [tr('Coût de fonctionnement'), r.running_cost ? tr('{amount} par an (maintenance {maintenance}, licences {licences})', { amount: euros(r.running_cost), maintenance: euros(r.running_maintenance ?? 0), licences: euros(r.running_licences ?? 0) }) : null],
     [tr('Gain net'), r.running_cost && r.net_annual_gain != null ? tr('{amount} par an, {total} sur la durée', { amount: euros(r.net_annual_gain), total: euros(r.gain_over_period) }) : null],
-    [tr('Retour prévu'), ratioText(r.roi_planned) && tr('{ratio} · rentabilisé en {years}', { ratio: ratioText(r.roi_planned), years: yearsText(r.payback_years_planned) })],
-    [tr('Retour constaté'), ratioText(r.roi_actual) && tr('{ratio} · rentabilisé en {years}', { ratio: ratioText(r.roi_actual), years: yearsText(r.payback_years_actual) })],
+    [tr('Retour prévu'), ratioText(r.roi_planned) && `${ratioText(r.roi_planned)} · ${paybackText(r.payback_years_planned)}`],
+    [tr('Retour constaté'), ratioText(r.roi_actual) && `${ratioText(r.roi_actual)} · ${paybackText(r.payback_years_actual)}`],
   ]
   const shown = rows.filter((x): x is [string, string] => !!x[1])
   return (

@@ -9,7 +9,11 @@ conformité, risque évité, satisfaction…) se lisent à côté, par leur indi
 - Coût prévu : budget prévu. Coût réalisé : budget réalisé (factures) + temps passés valorisés
   (les prestataires sont déjà dans les factures, pas dans les temps valorisés).
 - Gain : somme des gains annuels des bénéfices financiers, sur la durée de chacun (5 ans à défaut).
-- ROI simple = (gain sur la durée − coût) ÷ coût ; délai de retour = coût ÷ gain annuel.
+- ROI simple = (gain sur la durée − coût) ÷ coût.
+- Délai de retour (1.1.6, revue externe du 15/12) : cumulé sur les flux nets non actualisés de
+  `flows()`, chaque flux réparti uniformément dans son année : années complètes + solde restant ÷
+  flux de l'année où le cumul couvre le coût. Aucun délai si le cumul ne le couvre pas sur la
+  période (« non atteint »), ni sans coût.
 - rc.21.1 (lot SH) : le coût de fonctionnement après le projet (maintenance, licences, par an)
   se déduit du gain chaque année ; ROI et délai se calculent sur le gain **net**.
 - VAN et TRI (rc.21.1), si l'organisation les active : flux par année (année 0 : − coût ;
@@ -62,10 +66,6 @@ def _ratio(gain: float, cost: float) -> float | None:
     return round((gain - cost) / cost, 4) if cost > 0 else None
 
 
-def _payback(cost: float, annual: float) -> float | None:
-    return round(cost / annual, 2) if annual > 0 and cost > 0 else None
-
-
 def horizon(gains: list[Gain]) -> int:
     """Nombre d'années suivies : la plus longue durée des gains (5 ans à défaut)."""
     return max((g.years or DEFAULT_YEARS for g in gains), default=DEFAULT_YEARS)
@@ -86,6 +86,21 @@ def flows(
         )
         out.append(round(value - running, 2))
     return out
+
+
+def payback(cash: list[float]) -> float | None:
+    """Délai de retour en années sur des flux `[−coût, flux de l'année 1, …]` non actualisés :
+    le premier franchissement du coût par le cumul, le flux de cette année réparti uniformément.
+    Aucun sans coût, ni si le cumul ne couvre pas le coût sur la période."""
+    remaining = -cash[0] if cash else 0
+    if remaining <= 0:
+        return None
+    for year, value in enumerate(cash[1:], start=1):
+        if value > 0 and value >= remaining:
+            return round(year - 1 + remaining / value, 2)
+        # Au centime, comme les flux : sinon l'erreur flottante manque un cumul exact
+        remaining = round(remaining - value, 2)
+    return None
 
 
 def npv(rate: float, cash: list[float]) -> float:
@@ -148,14 +163,14 @@ def compute(
         "net_annual_gain": round(annual, 2) if gains else None,
         "gain_over_period": round(over, 2) if gains else None,
         "roi_planned": _ratio(over, cost_planned) if annual > 0 else None,
-        "payback_years_planned": _payback(cost_planned, annual),
+        "payback_years_planned": payback(flows(cost_planned, gains, running)) if gains else None,
         "annual_gain_actual": None if annual_actual is None else round(annual_actual, 2),
         "roi_actual": None,
         "payback_years_actual": None,
     }
     if annual_actual is not None and cost_actual:
         out["roi_actual"] = _ratio(over_actual, cost_actual)
-        out["payback_years_actual"] = _payback(cost_actual, annual_actual)
+        out["payback_years_actual"] = payback(flows(cost_actual, measured, running, actual=True))
     out["running_cost"] = round(running, 2)
     if rate is not None and gains:
         cash = flows(cost_planned, gains, running)
