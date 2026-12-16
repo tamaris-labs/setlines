@@ -11,8 +11,9 @@ Les projets sont placés mois par mois sur la capacité restante des équipes :
    - suspendu → rien jusqu'à la reprise, puis remplissage ; arrêté → retiré ;
    - aucun placement possible dans l'horizon → « non planifiable ».
 3. dépendances entre projets (fin → début) : un projet non démarré attend la fin de ceux dont il
-   dépend ; il est placé après eux même s'il les précède dans le rang. Un projet en cours ou à
-   dates protégées ne bouge pas : une dépendance non tenue est signalée.
+   dépend, qu'il soit ralenti, sans charge ou suspendu avec reprise ; il est placé après eux même
+   s'il les précède dans le rang. Un projet en cours ou à dates protégées ne bouge pas : une
+   dépendance non tenue est signalée, comme un prédécesseur sans fin connue (« indéterminée »).
 
 Les mois sont des index : 0 est le mois en cours, -1 le précédent. Le profil d'un projet est
 exprimé en mois depuis son ancre : son mois de début s'il n'a pas démarré, le mois en cours
@@ -165,16 +166,23 @@ def run(items: list[Item], capacity: dict[str, list[float]], horizon: int = HORI
         if item.status == "suspended" and item.resume is None:
             placements[item.id] = Placement(item.id, "suspended", None, None)
             continue
+        # Non démarré : il attend la fin de ceux dont il dépend, quel que soit son chemin (B01)
+        earliest = 0 if item.started else _earliest(item, placements, broken)
+        if earliest is None:
+            placements[item.id] = Placement(item.id, "unplannable", None, None)
+            continue
         if not any(v > EPSILON for months in item.profile.values() for v in months):
-            # Sans charge déclarée, rien ne le retient : ses dates sont gardées (ou décalées
-            # jusqu'à la reprise s'il est suspendu)
+            # Sans charge déclarée, rien ne le retient que ses prédécesseurs : ses dates sont
+            # gardées, ou décalées jusqu'à la reprise s'il est suspendu, ou après eux
             delta = max((item.resume or 0) - item.anchor, 0) if item.status == "suspended" else 0
+            if not item.started:
+                delta = max(delta, earliest - item.anchor)
             placements[item.id] = Placement(
                 item.id, "planned", item.start + delta, item.end + delta
             )
             continue
         if item.status == "suspended" or item.started or item.slow < 1:
-            first = max(item.resume if item.status == "suspended" else item.anchor, 0)
+            first = max(item.resume if item.status == "suspended" else item.anchor, earliest, 0)
             start = item.start if item.started and item.status != "suspended" else first
             placement = Placement(item.id, "planned", start, None)
             if not _fill(item, remaining, placement, first, horizon):
@@ -183,10 +191,6 @@ def run(items: list[Item], capacity: dict[str, list[float]], horizon: int = HORI
             continue
         # Non démarré : décalage jusqu'au premier mois où tout tient, après ses prédécesseurs
         placement = Placement(item.id, "unplannable", None, None)
-        earliest = _earliest(item, placements, broken)
-        if earliest is None:
-            placements[item.id] = placement
-            continue
         for start in range(max(item.anchor, earliest, 0), horizon):
             if _fits(item, remaining, start, horizon):
                 for team, months in item.profile.items():
@@ -212,7 +216,8 @@ def run(items: list[Item], capacity: dict[str, list[float]], horizon: int = HORI
         for month in range(horizon)
         if remaining[team][month] < -EPSILON
     ]
-    # Projets en cours ou protégés : ils gardent leur cours, une dépendance non tenue se signale
+    # Projets en cours ou protégés : ils gardent leur cours, une dépendance non tenue se signale ;
+    # un prédécesseur sans fin connue (suspendu sans reprise, non planifiable) aussi (B03)
     for item in items:
         mine = placements.get(item.id)
         if mine is None or mine.start is None or not item.after:
@@ -221,9 +226,13 @@ def run(items: list[Item], capacity: dict[str, list[float]], horizon: int = HORI
             continue
         for pred in item.after:
             other = placements.get(pred)
-            if other and other.state not in ("stopped", "done") and other.end is not None:
-                if other.end >= mine.start and (item.id, pred, "overlap") not in broken:
-                    broken.append((item.id, pred, "overlap"))
+            if other is None or other.state in ("stopped", "done"):
+                continue
+            if other.end is None:
+                if (item.id, pred, "undetermined") not in broken:
+                    broken.append((item.id, pred, "undetermined"))
+            elif other.end >= mine.start and (item.id, pred, "overlap") not in broken:
+                broken.append((item.id, pred, "overlap"))
     return Result(placements, load, {t: list(v) for t, v in capacity.items()}, conflicts, broken)
 
 

@@ -36,6 +36,7 @@ from sqlalchemy import and_, exists, func, or_, select
 from app.arbitrage.arbitrage import add_months, can_simulate, can_validate, simulate
 from app.core import signals
 from app.core.auth import Context, Ctx
+from app.core.holidays import WorkCalendar, work_calendar
 from app.models import (
     Absence,
     AccountType,
@@ -426,9 +427,12 @@ def _person(
     today: date,
     weeks: int,
     threshold: int,
+    calendar: WorkCalendar,
 ) -> PersonWeeks:
-    load = weekly.load_weeks(works, base, today, weeks)
-    caps = weekly.capacity_weeks(aways, base, today, weeks, cal.pct, cal.reserve, cal.days)
+    load = weekly.load_weeks(works, base, today, weeks, calendar)
+    caps = weekly.capacity_weeks(
+        aways, base, today, weeks, cal.pct, cal.reserve, cal.days, calendar=calendar
+    )
     v = weekly.verdict(load, caps, threshold)
     return PersonWeeks(
         user_id=user.id,
@@ -456,8 +460,9 @@ def people_load(
     cals = calendars_of(ctx, members, ids)
     aways = aways_of(ctx, ids, base)
     threshold = ctx.tenant.load_alert_pct or 100
+    calendar = work_calendar(ctx.tenant)
     rows = [
-        _person(users[i], works[i], cals[i], aways[i], base, ctx.today, weeks, threshold)
+        _person(users[i], works[i], cals[i], aways[i], base, ctx.today, weeks, threshold, calendar)
         for i in ids
     ]
     rows.sort(key=lambda p: (-p.over_weeks, -(p.peak_pct or 0), p.name))
@@ -536,7 +541,9 @@ def person_detail(
         return access.can_read and not access.vendor_view
 
     shown: dict[uuid.UUID | None, list[float]] = {}
-    for pid, values in weekly.by_project(works, base, ctx.today, n).items():
+    for pid, values in weekly.by_project(
+        works, base, ctx.today, n, work_calendar(ctx.tenant)
+    ).items():
         key = pid if named(pid) else None
         row_ = shown.setdefault(key, [0.0] * n)
         for k, v in enumerate(values):
@@ -696,7 +703,13 @@ def team_figures(ctx: Context) -> list[TeamFigures]:
         key = str(team.id)
         ids = [u for u in links[team.id] if u in works]
         assigned = (
-            load_months([w for u in ids for w in works[u]], base, ctx.today, FIGURE_MONTHS)
+            load_months(
+                [w for u in ids for w in works[u]],
+                base,
+                ctx.today,
+                FIGURE_MONTHS,
+                work_calendar(ctx.tenant),
+            )
             if len(ids) >= SMALL_TEAM
             else None
         )

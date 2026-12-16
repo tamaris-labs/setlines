@@ -235,9 +235,11 @@ def _vat(row: rd.Row, default: float) -> float:
     return default if vat is None else vat
 
 
-def _need(value, label: str):
+def _need(value, message: str):
+    """La valeur, ou le refus `message` (« Date manquante ou illisible ») : le message entier,
+    accordé, pour qu'il se traduise tel quel (1.1.7)."""
     if value is None or value == "":
-        raise Refused(f"{label} manquant ou illisible")
+        raise Refused(message)
     return value
 
 
@@ -285,12 +287,14 @@ def do_line(run: Run, row: rd.Row) -> tuple[str, str | None, str | None]:
     label = rd.text(v.get("label"))
     if not 2 <= len(label) <= 200:
         raise Refused("Libellé manquant (2 à 200 caractères)")
-    amount = _need(rd.amount(v.get("amount")), "Montant")
+    amount = _need(rd.amount(v.get("amount")), "Montant manquant ou illisible")
     if amount < 0 or amount > 1e12:
         raise Refused("Montant hors limites")
     wanted = {
-        "section": BudgetSection(_need(rd.section(v.get("section")), "Section")),
-        "fiscal_year": _need(rd.year(v.get("year")), "Exercice"),
+        "section": BudgetSection(
+            _need(rd.section(v.get("section")), "Section manquante ou illisible")
+        ),
+        "fiscal_year": _need(rd.year(v.get("year")), "Exercice manquant ou illisible"),
         "label": label,
         "amount": round(amount, 2),
     }
@@ -345,11 +349,11 @@ def do_order(run: Run, row: rd.Row) -> tuple[str, str | None, str | None]:
         raise Refused("N° de commande manquant")
     if not 2 <= len(label) <= 200:
         raise Refused("Libellé manquant (2 à 200 caractères)")
-    amount = _need(rd.amount(v.get("amount")), "Montant")
+    amount = _need(rd.amount(v.get("amount")), "Montant manquant ou illisible")
     if not 0 < amount <= 1e12:
         raise Refused("Le montant d'une commande est positif")
     vat = _vat(row, 20.0)
-    ordered_on = _need(rd.day(v.get("date")), "Date")
+    ordered_on = _need(rd.day(v.get("date")), "Date manquante ou illisible")
     contract = run.contract(rd.text(v.get("contract")))
     company = run.company(rd.text(v.get("supplier")))
     if contract and not company:
@@ -417,7 +421,7 @@ def do_invoice(run: Run, row: rd.Row) -> tuple[str, str | None, str | None]:
     number = rd.text(v.get("number"))[:60]
     if not number:
         raise Refused("N° de facture manquant")
-    amount = _need(rd.amount(v.get("amount")), "Montant")
+    amount = _need(rd.amount(v.get("amount")), "Montant manquant ou illisible")
     if not 0 < amount <= 1e12:
         raise Refused("Le montant d'une facture est positif")
     # Cellule vide : une facture déjà importée garde son taux, une nouvelle prend celui de sa
@@ -430,7 +434,7 @@ def do_invoice(run: Run, row: rd.Row) -> tuple[str, str | None, str | None]:
     wanted = {
         "number": number,
         "amount": round(amount, 2),
-        "invoice_date": _need(rd.day(v.get("date")), "Date"),
+        "invoice_date": _need(rd.day(v.get("date")), "Date manquante ou illisible"),
         "paid_on": paid_on,
         "vat_rate": vat,
     }

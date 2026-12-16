@@ -12,6 +12,7 @@ import { cn } from '../../lib/cn'
 import { download } from '../../lib/download'
 import { fileName, stem } from '../../lib/exports'
 import { tr } from '../../lib/i18n'
+import { importDetail } from './budgetRefusals'
 import type { PageAction } from '../../lib/pageActions'
 import { Button } from '../../components/ui/Button'
 import { Segmented } from '../../components/ui/Tabs'
@@ -218,7 +219,7 @@ function Report({ report, all, onAll }: { report: BudgetImportReport; all: boole
                   <td className="px-2 py-1.5 font-data whitespace-nowrap">{r.reference ?? '—'}</td>
                   <td className="py-1.5 pl-2">
                     <span className={cn('font-semibold', r.status === 'refused' ? 'text-rough' : r.warning ? 'text-swell' : undefined)}>{verdict(r)}</span>{' '}
-                    {[r.detail, r.warning].filter(Boolean).join(' ; ')}
+                    {[r.detail, r.warning].filter((x): x is string => Boolean(x)).map(importDetail).join(' ; ')}
                   </td>
                 </tr>
               ))}

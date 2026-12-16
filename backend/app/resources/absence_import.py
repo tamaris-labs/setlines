@@ -5,6 +5,10 @@
 - Identifiant externe (colonne « identifiant » du CSV, UID de l'iCal ; à défaut, l'adresse et
   les dates) : réimporter le même fichier met à jour au lieu de doubler. Une absence saisie à la
   main n'est jamais modifiée : une absence importée qui la chevauche est écartée.
+- Un événement annulé (STATUS:CANCELLED, ou un calendrier METHOD:CANCEL) retire l'absence déjà
+  importée de même source et même identifiant ; rien ne se déduit d'une ligne qui disparaît du
+  fichier (B09, 1.1.7, propriétaire : « retirée »).
+- Au-delà de 5 000 lignes, le fichier est refusé entier, rien n'est appliqué (B10).
 - **Jamais de motif importé** : une absence peut révéler la santé. Seules l'adresse, les dates et
   la demi-journée sont lues ; toute autre colonne (motif, type, commentaire) et le titre d'un
   événement iCal sont ignorés sans être gardés.
@@ -30,12 +34,14 @@ from sqlalchemy.orm import Session
 
 from app.core.auth import Context, Ctx
 from app.core.described import one_of
+from app.core.refusals import invalid
 from app.models import Absence, User
 from app.resources.charge import _members
 
 router = APIRouter(prefix="/api", tags=["équipes"])
 
 MAX_ROWS = 5000
+TOO_LONG = "Fichier trop long : 5 000 absences au plus par import. Découpez-le."
 EMAIL = re.compile(r"[^@\s<>:;,]+@[^@\s<>:;,]+\.[^@\s<>:;,]+")
 
 
@@ -48,6 +54,11 @@ class Parsed:
     half_day: bool
     external_id: str | None
     error: str | None = None
+    cancelled: bool = False
+
+
+def _too_long() -> HTTPException:
+    return invalid(TOO_LONG)
 
 
 def _date(value: str) -> date | None:
@@ -93,10 +104,12 @@ def parse_csv(content: str) -> list[Parsed]:
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "En-têtes attendus : courriel, début, fin (facultatifs : demi-journée, identifiant)",
         )
-    out = []
-    for n, row in enumerate(rows[1 : MAX_ROWS + 1], start=2):
+    out: list[Parsed] = []
+    for n, row in enumerate(rows[1:], start=2):
         if not any(c.strip() for c in row):
             continue
+        if len(out) >= MAX_ROWS:
+            raise _too_long()
 
         def cell(key: str, row=row) -> str:
             i = col[key]
@@ -134,12 +147,18 @@ def parse_ical(content: str) -> list[Parsed]:
     out: list[Parsed] = []
     event: dict[str, str] | None = None
     n = 0
+    method_cancel = False
     for line in _unfold(content):
         n += 1
+        if event is None and line.upper().startswith("METHOD:"):
+            method_cancel = line.split(":", 1)[1].strip().upper() == "CANCEL"
+            continue
         if line.startswith("BEGIN:VEVENT"):
             event = {"line": str(n)}
             continue
         if line.startswith("END:VEVENT") and event is not None:
+            if len(out) >= MAX_ROWS:
+                raise _too_long()
             raw_start, raw_end = event.get("DTSTART", ""), event.get("DTEND", "")
             start = _date(raw_start)
             end = _date(raw_end) if raw_end else start
@@ -157,17 +176,16 @@ def parse_ical(content: str) -> list[Parsed]:
                     half_day=False,
                     external_id=event.get("UID") or None,
                     error=None if start and end else "Date illisible",
+                    cancelled=method_cancel or event.get("STATUS", "").upper() == "CANCELLED",
                 )
             )
             event = None
-            if len(out) >= MAX_ROWS:
-                break
             continue
         if event is None or ":" not in line:
             continue
         name, value = line.split(":", 1)
         key = name.split(";", 1)[0].upper()
-        if key in ("DTSTART", "DTEND", "UID") or (
+        if key in ("DTSTART", "DTEND", "UID", "STATUS") or (
             key in ("ATTENDEE", "ORGANIZER") and key not in event
         ):
             event[key] = value.strip()
@@ -187,8 +205,12 @@ class ImportRow(BaseModel):
     end: date | None = None
     half_day: bool = False
     #: new (ajoutée), update (dates changées), same (déjà là), et les écartées : unknown
-    #: (adresse inconnue), manual (chevauche une absence saisie à la main), invalid
-    status: Annotated[str, one_of("new", "update", "same", "unknown", "manual", "invalid")]
+    #: (adresse inconnue), manual (chevauche une absence saisie à la main), invalid ; un
+    #: événement annulé : removed (absence importée retirée), cancelled (rien à retirer)
+    status: Annotated[
+        str,
+        one_of("new", "update", "same", "unknown", "manual", "invalid", "removed", "cancelled"),
+    ]
 
 
 class ImportOut(BaseModel):
@@ -197,6 +219,7 @@ class ImportOut(BaseModel):
     updated: int
     skipped: int
     applied: bool
+    removed: int = 0
 
 
 def _external(source: str, p: Parsed) -> str:
@@ -219,8 +242,13 @@ def merge(
     existing = list(session.scalars(select(Absence).where(Absence.tenant_id == tenant_id)))
     by_external = {a.external_id: a for a in existing if a.external_id}
     manual = [a for a in existing if not a.external_id]
+    # Ce que l'import aura laissé, ligne après ligne : l'aperçu annonce ainsi ce que l'import
+    # fera, deux lignes au même identifiant comprises (B11)
+    state = {
+        key: (a.user_id, a.start_date, a.end_date, a.half_day) for key, a in by_external.items()
+    }
     rows: list[ImportRow] = []
-    added = updated = skipped = 0
+    added = updated = skipped = removed = 0
     for p in parsed:
         user = people.get(p.email or "")
         row = ImportRow(
@@ -232,7 +260,24 @@ def merge(
             half_day=p.half_day and p.start == p.end,
             status="new",
         )
-        if p.error or p.start is None or p.end is None or p.end < p.start:
+        if p.cancelled:
+            # Annulation : l'absence importée de même source et même identifiant est retirée ;
+            # une saisie à la main ou une autre source n'est jamais touchée (B09)
+            key = _external(source, p)
+            known = state.get(key)
+            if known is not None and (user is None or known[0] == user.id):
+                row.status = "removed"
+                del state[key]
+                if apply and key in by_external:
+                    absence = by_external.pop(key)
+                    # Ajoutée plus haut dans le même fichier : pas encore écrite, on la retire
+                    if absence in session.new:
+                        session.expunge(absence)
+                    else:
+                        session.delete(absence)
+            else:
+                row.status = "cancelled"
+        elif p.error or p.start is None or p.end is None or p.end < p.start:
             row.status = "invalid"
         elif user is None:
             row.status = "unknown"
@@ -242,17 +287,17 @@ def merge(
             row.status = "manual"
         else:
             key = _external(source, p)
-            known = by_external.get(key)
-            if known is not None and known.user_id == user.id:
-                same = (known.start_date, known.end_date, known.half_day) == (
-                    p.start,
-                    p.end,
-                    row.half_day,
-                )
+            known = state.get(key)
+            if known is not None and known[0] == user.id:
+                same = known[1:] == (p.start, p.end, row.half_day)
                 row.status = "same" if same else "update"
-                if apply and not same:
-                    known.start_date, known.end_date, known.half_day = p.start, p.end, row.half_day
+                state[key] = (user.id, p.start, p.end, row.half_day)
+                if apply and not same and key in by_external:
+                    absence = by_external[key]
+                    absence.start_date, absence.end_date = p.start, p.end
+                    absence.half_day = row.half_day
             else:
+                state[key] = (user.id, p.start, p.end, row.half_day)
                 if apply:
                     absence = Absence(
                         tenant_id=tenant_id,
@@ -267,11 +312,14 @@ def merge(
                     by_external[key] = absence
         added += row.status == "new"
         updated += row.status == "update"
+        removed += row.status == "removed"
         skipped += row.status in ("unknown", "manual", "invalid")
         rows.append(row)
     if apply:
         session.flush()
-    return ImportOut(rows=rows, added=added, updated=updated, skipped=skipped, applied=apply)
+    return ImportOut(
+        rows=rows, added=added, updated=updated, skipped=skipped, applied=apply, removed=removed
+    )
 
 
 def people_of(ctx: Context) -> dict[str, User]:
@@ -286,7 +334,7 @@ def _run(ctx: Context, body: ImportIn, apply: bool) -> ImportOut:
         ctx.log(
             "absence",
             f"Absences importées ({body.format.upper()}) : {out.added} ajoutées, {out.updated} "
-            f"mises à jour, {out.skipped} écartées",
+            f"mises à jour, {out.removed} retirées, {out.skipped} écartées",
         )
     return out
 

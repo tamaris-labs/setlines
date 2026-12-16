@@ -318,8 +318,8 @@ ARTICLES: list[Article] = [
         "fériés de métropole ou d'**Alsace-Moselle** (Vendredi saint et 26 décembre en plus), "
         "puis ajoutez les ponts et les fermetures. Le Gantt les grise. Un changement vaut pour "
         "les prochains calculs : les tâches déjà posées ne bougent pas tant qu'on ne les "
-        "déplace pas. La capacité des équipes (Arbitrage) ne tient pas encore compte de ce "
-        "calendrier.",
+        "déplace pas. La charge et la capacité calculée depuis les membres (Arbitrage, Charge, "
+        "Équipes) le suivent aussi ; un forfait d'équipe reste le nombre de jours saisi.",
         "#/parametrage",
         members_only=True,
         module="planning",

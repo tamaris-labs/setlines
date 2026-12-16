@@ -15650,7 +15650,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "new" | "update" | "same" | "unknown" | "manual" | "invalid";
+            status: "new" | "update" | "same" | "unknown" | "manual" | "invalid" | "removed" | "cancelled";
         };
         /** InactiveSettings */
         "InactiveSettings-Input": {
@@ -18431,7 +18431,7 @@ export interface components {
                  * Reason
                  * @enum {string}
                  */
-                reason: "blocked" | "overlap" | "cycle";
+                reason: "blocked" | "overlap" | "cycle" | "undetermined";
                 /** Text */
                 text: string;
             }[];
@@ -21072,6 +21072,8 @@ export interface components {
             project_name: string | null;
             /** Recipients */
             recipients: components["schemas"]["ReportPerson"][];
+            /** Tried On */
+            tried_on: string | null;
         };
         /** ReportPatch */
         ReportPatch: {
@@ -26246,6 +26248,11 @@ export interface components {
             epic_key: string;
             /** Last Error */
             last_error: string | null;
+            /**
+             * Partial
+             * @default false
+             */
+            partial: boolean;
             /** Read At */
             read_at: string | null;
             site: components["schemas"]["SiteBrief"];
@@ -26502,6 +26509,11 @@ export interface components {
             added: number;
             /** Applied */
             applied: boolean;
+            /**
+             * Removed
+             * @default 0
+             */
+            removed: number;
             /** Rows */
             rows: components["schemas"]["ImportRow"][];
             /** Skipped */

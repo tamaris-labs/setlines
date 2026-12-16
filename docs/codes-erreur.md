@@ -6,6 +6,7 @@ Produit par `backend/scripts/codes_erreur.py` depuis le registre gelé `backend/
 | --- | --- | --- |
 | `absence.not_found` | Absence introuvable | Absence not found |
 | `absence_import.headers_invalid` | En-têtes attendus : courriel, début, fin (facultatifs : demi-journée, identifiant) | Expected headers: email, start, end (optional: half day, identifier) |
+| `absence_import.too_long` | Fichier trop long : 5 000 absences au plus par import. Découpez-le. | File too long: 5,000 absences at most per import. Split it. |
 | `access.end_invalid` | Choisissez une date entre aujourd'hui et un an | Choose a date between today and one year from now |
 | `access.end_past` | La fin d'accès doit être dans le futur | The access end date must be in the future |
 | `access.members_only` | Jamais pour un invité ni un prestataire : réservé aux membres de l'organisation | Never for a guest or a contractor: members of the organisation only |

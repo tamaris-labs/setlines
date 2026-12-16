@@ -41,6 +41,7 @@ from app.arbitrage.workbooks import (
 )
 from app.collaboration.work import LIGHT
 from app.core.auth import Context, Ctx
+from app.core.holidays import work_calendar
 from app.core.refusals import conflict
 from app.models import (
     Absence,
@@ -69,6 +70,7 @@ from app.models import (
 from app.portfolio.api import load_tree
 from app.resources import workload
 from app.resources.assigned import task_shares
+from app.resources.aways import aways_of
 
 router = APIRouter(prefix="/api", tags=["équipes"])
 
@@ -671,24 +673,11 @@ def _spread(ctx: Context, works: list[workload.Work]) -> list[MonthLoad]:
     if not works:
         return []
     base = month_start(ctx.today)
-    load = workload.load_months(works, base, ctx.today, MONTHS)
-    return _months(load, [0.0] * MONTHS, base, workload.month_items(works, base, ctx.today, MONTHS))
-
-
-def _aways(ctx: Context, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[workload.Away]]:
-    out: dict[uuid.UUID, list[workload.Away]] = {u: [] for u in user_ids}
-    if not user_ids:
-        return out
-    rows = ctx.session.scalars(
-        select(Absence).where(
-            Absence.tenant_id == ctx.tenant.id,
-            Absence.user_id.in_(user_ids),
-            Absence.end_date >= month_start(ctx.today),
-        )
+    calendar = work_calendar(ctx.tenant)
+    load = workload.load_months(works, base, ctx.today, MONTHS, calendar)
+    return _months(
+        load, [0.0] * MONTHS, base, workload.month_items(works, base, ctx.today, MONTHS, calendar)
     )
-    for a in rows:
-        out[a.user_id].append(workload.Away(a.start_date, a.end_date, a.half_day))
-    return out
 
 
 def _months(
@@ -721,7 +710,8 @@ def _people(
     else:
         return []
     base = month_start(ctx.today)
-    aways = _aways(ctx, [u.id for _, u in shown])
+    aways = aways_of(ctx, [u.id for _, u in shown])
+    calendar = work_calendar(ctx.tenant)
     out = []
     for m, u in shown:
         works = _person_works(ctx, u, readable)
@@ -732,7 +722,7 @@ def _people(
                 allocation_pct=m.allocation_pct,
                 tasks=len(works),
                 months=_months(
-                    workload.load_months(works, base, ctx.today, MONTHS),
+                    workload.load_months(works, base, ctx.today, MONTHS, calendar),
                     workload.capacity_months(
                         aways[u.id],
                         base,
@@ -740,9 +730,10 @@ def _people(
                         MONTHS,
                         m.allocation_pct,
                         team.reserve_pct or 0,
+                        calendar,
                     ),
                     base,
-                    workload.month_items(works, base, ctx.today, MONTHS),
+                    workload.month_items(works, base, ctx.today, MONTHS, calendar),
                 ),
             )
         )
@@ -949,16 +940,17 @@ def my_load(ctx: Ctx) -> MyLoad:
     reserve = min((t.reserve_pct or 0 for _, t in links), default=0)
     base = month_start(ctx.today)
     works = _person_works(ctx, ctx.user, _Readable(ctx))
-    aways = _aways(ctx, [ctx.user.id])[ctx.user.id]
+    aways = aways_of(ctx, [ctx.user.id])[ctx.user.id]
+    calendar = work_calendar(ctx.tenant)
     return MyLoad(
         allocation_pct=pct,
         reserve_pct=reserve,
         tasks=len(works),
         months=_months(
-            workload.load_months(works, base, ctx.today, MONTHS),
-            workload.capacity_months(aways, base, ctx.today, MONTHS, pct, reserve),
+            workload.load_months(works, base, ctx.today, MONTHS, calendar),
+            workload.capacity_months(aways, base, ctx.today, MONTHS, pct, reserve, calendar),
             base,
-            workload.month_items(works, base, ctx.today, MONTHS),
+            workload.month_items(works, base, ctx.today, MONTHS, calendar),
         ),
     )
 

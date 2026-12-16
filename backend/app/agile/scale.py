@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
@@ -28,7 +28,7 @@ from app.agile import cadence
 from app.agile.models import ProgramIncrement, Sprint, SprintKind, SprintStatus, Story, StoryStatus
 from app.agile.sprints import _overlap
 from app.agile.team_people import absences_of, people_of, working_days
-from app.core.auth import Context, Ctx
+from app.core.auth import Context, Ctx, day_bounds
 from app.core.availability import team_capacity
 from app.models import (
     Method,
@@ -404,14 +404,15 @@ def scale_out(ctx: Context, programme: Project, wanted: uuid.UUID | None = None)
         off.append(t)
     stories = 0
     if scrum:
+        low, high = day_bounds(inc.start_date, inc.end_date)  # fuseau de l'organisation (B20)
         stories = (
             ctx.session.scalar(
                 select(func.count(Story.id)).where(
                     Story.tenant_id == ctx.tenant.id,
                     Story.project_id.in_(scrum),
                     Story.status == StoryStatus.done,
-                    Story.done_at >= inc.start_date,
-                    Story.done_at < inc.end_date + timedelta(days=1),
+                    Story.done_at >= low,
+                    Story.done_at < high,
                 )
             )
             or 0

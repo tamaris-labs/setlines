@@ -22,8 +22,18 @@ const STATUS: Record<ImportStatus, string> = {
   unknown: tr('adresse inconnue'),
   manual: tr('saisie à la main, gardée'),
   invalid: tr('ligne illisible'),
+  removed: tr('annulée, retirée'),
+  cancelled: tr('annulée, rien à retirer'),
 }
-const KEPT = new Set<ImportStatus>(['new', 'update'])
+const KEPT = new Set<ImportStatus>(['new', 'update', 'removed'])
+
+/** Compte rendu d'un import ou d'une lecture du flux ; les absences retirées (annulées) si il y en a */
+function imported(out: AbsenceImport): string {
+  const vars = { added: out.added, updated: out.updated, removed: out.removed ?? 0 }
+  return vars.removed
+    ? tr('{added} absence(s) ajoutée(s), {updated} mise(s) à jour, {removed} retirée(s)', vars)
+    : tr('{added} absence(s) ajoutée(s), {updated} mise(s) à jour', vars)
+}
 
 export function AbsenceImportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const qc = useQueryClient()
@@ -45,7 +55,7 @@ export function AbsenceImportDialog({ open, onClose }: { open: boolean; onClose:
     onSuccess: (out) => {
       qc.invalidateQueries({ queryKey: ['load'] })
       qc.invalidateQueries({ queryKey: ['teams'] })
-      toast.success(tr('{added} absence(s) ajoutée(s), {updated} mise(s) à jour', { added: out.added, updated: out.updated }))
+      toast.success(imported(out))
       close()
     },
     onError: (e: Error) => toast.error(e.message),
@@ -121,6 +131,8 @@ export function AbsenceImportDialog({ open, onClose }: { open: boolean; onClose:
 
 /** État d'une lecture : le compte rendu du serveur, traduit */
 function feedStatus(status?: string | null): string {
+  const r = /^(\d+) ajoutées, (\d+) mises à jour, (\d+) retirées, (\d+) écartées$/.exec(status ?? '')
+  if (r) return tr('{added} ajoutées, {updated} mises à jour, {removed} retirées, {skipped} écartées', { added: r[1], updated: r[2], removed: r[3], skipped: r[4] })
   const m = /^(\d+) ajoutées, (\d+) mises à jour, (\d+) écartées$/.exec(status ?? '')
   if (m) return tr('{added} ajoutées, {updated} mises à jour, {skipped} écartées', { added: m[1], updated: m[2], skipped: m[3] })
   return status ? tr(status) : ''
@@ -147,7 +159,7 @@ function FeedSettings() {
     onSuccess: (out) => {
       qc.invalidateQueries({ queryKey: ['absences', 'feed'] })
       qc.invalidateQueries({ queryKey: ['load'] })
-      toast.success(tr('{added} absence(s) ajoutée(s), {updated} mise(s) à jour', { added: out.added, updated: out.updated }))
+      toast.success(imported(out))
     },
     onError: (e: Error) => {
       qc.invalidateQueries({ queryKey: ['absences', 'feed'] })

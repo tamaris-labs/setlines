@@ -162,7 +162,7 @@ export interface PeakView {
   /** unplannable compte aussi les demandes insérées ; unplannable_extras les isole */
   summary: { shifted: number; delay_weeks: number; gain_weeks: number; conflicts: number; unplannable: number; unplannable_extras?: number; boost_days?: number; boost_cost?: number | null }
   /** Dépendances entre projets non tenues */
-  dependencies?: { project: string; after: string; reason: 'blocked' | 'overlap' | 'cycle'; text: string }[]
+  dependencies?: { project: string; after: string; reason: 'blocked' | 'overlap' | 'cycle' | 'undetermined'; text: string }[]
   /** Ce que le calcul suppose (warn : à vérifier) et la part des projets à charge déclarée */
   hypotheses?: { key: string; text: string; warn?: boolean }[]
   coverage?: PeakCoverage

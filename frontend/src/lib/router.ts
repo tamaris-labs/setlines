@@ -241,6 +241,11 @@ function restore(top: number) {
  * Retour en charge un nouveau, sans hashchange. Une seule fois par document, quel que soit le
  * nombre d'écrans qui lisent la route. */
 let loadChecked = false
+
+/** Dernier changement d'adresse dont la position de départ est relevée (1.1.7, U03 sous charge) :
+ * plusieurs écrans lisent la route et le premier remonte en haut ; les suivants ne doivent pas
+ * relever cette position-là à la place de la vraie. */
+let recorded: Event | null = null
 function loadedByHistory(): boolean {
   try {
     const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
@@ -273,7 +278,14 @@ export function useRoute(): Route {
       positions.delete(current)
       positions.set(current, window.scrollY)
     }
-    const onChange = () => {
+    const onChange = (event: Event) => {
+      // Position de l'entrée qu'on quitte, relevée au moment du départ : sous charge, l'événement
+      // de défilement arrive après le changement d'adresse, et Retour ramenait en haut (U03)
+      if (recorded !== event) {
+        recorded = event
+        positions.delete(current)
+        positions.set(current, window.scrollY)
+      }
       keepPositions()
       const known = entrySeq()
       const seq = known ?? markEntry()

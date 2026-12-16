@@ -160,7 +160,7 @@ class PeakSummary(TypedDict):
 class PeakDependency(TypedDict):
     project: str
     after: str
-    reason: Literal["blocked", "overlap", "cycle"]
+    reason: Literal["blocked", "overlap", "cycle", "undetermined"]
     text: str
 
 

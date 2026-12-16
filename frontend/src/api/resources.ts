@@ -236,13 +236,14 @@ export interface AbsenceFeed {
   read_at?: string | null
   status?: string | null
 }
-export type ImportStatus = 'new' | 'update' | 'same' | 'unknown' | 'manual' | 'invalid'
+export type ImportStatus = 'new' | 'update' | 'same' | 'unknown' | 'manual' | 'invalid' | 'removed' | 'cancelled'
 export interface AbsenceImport {
   rows: { line: number; email?: string | null; name?: string | null; start?: string | null; end?: string | null; half_day: boolean; status: ImportStatus }[]
   added: number
   updated: number
   skipped: number
   applied: boolean
+  removed?: number
 }
 
 export interface ProjectTime {

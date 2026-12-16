@@ -516,6 +516,7 @@ CODES: dict[str, str] = {
     "Un programme se lit par ses projets, il ne se note pas": "rating.programme",
     "Seul un projet en cours se note": "requests.ongoing_project_rated",
     "En-têtes attendus : courriel, début, fin (facultatifs : demi-journée, identifiant)": "absence_import.headers_invalid",
+    "Fichier trop long : 5 000 absences au plus par import. Découpez-le.": "absence_import.too_long",
     "Semaine envoyée ou validée : ce temps ne se modifie plus. Demandez au responsable du projet de vous la renvoyer": "timesheet.week_locked",
     "Semaine à venir": "resources.upcoming_week",
     "Rien à envoyer : aucun temps cette semaine sur un projet à temps validés, ou semaine déjà envoyée": "timesheet.nothing_to_send",

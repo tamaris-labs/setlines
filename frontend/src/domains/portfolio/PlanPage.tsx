@@ -370,7 +370,7 @@ export function PlanPage() {
             <li className={bilan.slipped.length ? 'text-swell' : undefined}>
               {bilan.slipped.length ? (
                 <>
-                  <span className="font-data font-semibold">{bilan.slipped.length}</span>{' '}{tr('fin{v} repoussée{v2} (en moyenne +{meanSlip} sem.)', { v: bilan.slipped.length > 1 ? 's' : '', v2: bilan.slipped.length > 1 ? 's' : '', meanSlip: bilan.meanSlip })}</>
+                  <span className="font-data font-semibold">{bilan.slipped.length}</span>{' '}{bilan.slipped.length > 1 ? tr('fins repoussées (en moyenne +{meanSlip} sem.)', { meanSlip: bilan.meanSlip }) : tr('fin repoussée (en moyenne +{meanSlip} sem.)', { meanSlip: bilan.meanSlip })}</>
               ) : (
                 tr('Aucune fin repoussée')
               )}

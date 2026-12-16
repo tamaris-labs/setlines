@@ -94,6 +94,19 @@ def org_today(settings: Settings | None = None, moment: datetime | None = None) 
     return aware(moment or now()).astimezone(zone).date()
 
 
+def day_bounds(start: date, end: date, zone: str | None = None) -> tuple[datetime, datetime]:
+    """Bornes d'une période de jours entiers dans le fuseau de l'organisation, en UTC : minuit
+    local du premier jour, minuit local du lendemain du dernier (exclu). Une story terminée le
+    1er juillet à 0 h 30 à Paris tombe dans l'incrément de juillet ; deux périodes contiguës n'ont
+    ni trou ni double compte, changement d'heure compris (B20, 1.1.7)."""
+    tz = ZoneInfo(zone or get_settings().timezone)
+
+    def midnight(day: date) -> datetime:
+        return datetime(day.year, day.month, day.day, tzinfo=tz).astimezone(UTC)
+
+    return midnight(start), midnight(end + timedelta(days=1))
+
+
 # --- Chargement de la personne et de ses rôles ---
 
 

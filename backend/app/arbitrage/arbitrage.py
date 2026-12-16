@@ -13,11 +13,9 @@ l'organisation, car la validation renumérote tout le portefeuille et crée une 
 
 from __future__ import annotations
 
-import calendar
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from functools import lru_cache
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
@@ -27,13 +25,21 @@ from sqlalchemy.orm import Session
 from app.arbitrage.budget_years import extra_budget_by_year, spread
 from app.arbitrage.coverage import of_leaves, scenario_actions, with_extras
 from app.arbitrage.labels import hidden_name
+from app.arbitrage.months import (
+    absence_days,
+    add_months,
+    business_days,
+    month_index,
+    month_start,
+    people_months,
+    tenant_calendar,
+)
 from app.arbitrage.peak import HORIZON, Item, Result, overflow, run
 from app.core.access import LEVEL
 from app.core.auth import Context, Ctx
 from app.core.concurrency import lock_ranking
-from app.core.holidays import count_working_days
+from app.core.holidays import DEFAULT_CALENDAR, WorkCalendar
 from app.models import (
-    Absence,
     Baseline,
     LoadProfile,
     Project,
@@ -65,37 +71,7 @@ STATUS = {
 }
 
 
-# --- Calendrier mensuel ---
-
-
-def month_start(day: date) -> date:
-    return day.replace(day=1)
-
-
-def month_index(day: date, base: date) -> int:
-    return (day.year - base.year) * 12 + day.month - base.month
-
-
-def add_months(day: date, months: int) -> date:
-    year, month = divmod(day.month - 1 + months, 12)
-    year, month = day.year + year, month + 1
-    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
-
-
-@lru_cache(maxsize=8192)
-def business_days(start: date, end: date) -> tuple[date, ...]:
-    """Jours ouvrés de start à end inclus : lundi à vendredi, hors jours fériés (E7).
-
-    Gardés en mémoire (0.1.16) : les mêmes intervalles reviennent à chaque écran. Tuple, pour
-    qu'aucun appelant ne modifie la valeur partagée."""
-    from app.core.holidays import is_working_day
-
-    out, current = [], start
-    while current <= end:
-        if is_working_day(current):
-            out.append(current)
-        current += timedelta(days=1)
-    return tuple(out)
+# --- Calendrier mensuel : app/arbitrage/months.py ---
 
 
 # --- Données du moteur ---
@@ -113,8 +89,9 @@ def gross_months(session: Session, teams: list[Team], base: date) -> dict[str, l
     """Capacité brute de chaque équipe, mois par mois : la valeur habituelle, sauf les mois
     ajustés (congés, renfort)."""
     gross = {str(t.id): [float(t.monthly_capacity_days)] * HORIZON for t in teams}
+    calendar = tenant_calendar(session, teams[0].tenant_id) if teams else DEFAULT_CALENDAR
     # Équipes calculées depuis leurs membres (N1) : absences déjà comptées, à la quotité
-    computed = people_months(session, teams, base)
+    computed = people_months(session, teams, base, calendar)
     for team_id, months in computed.items():
         gross[team_id] = list(months)
     if teams:
@@ -130,77 +107,11 @@ def gross_months(session: Session, teams: list[Team], base: date) -> dict[str, l
         for row in rows:
             gross[str(row.team_id)][month_index(row.month, base)] = float(row.days)
         adjusted = {(str(r.team_id), month_index(r.month, base)) for r in rows}
-        for team_id, months in absence_days(session, teams, base).items():
+        for team_id, months in absence_days(session, teams, base, calendar).items():
             for m, days in enumerate(months):
                 if days and (team_id, m) not in adjusted and team_id not in computed:
                     gross[team_id][m] = max(0.0, gross[team_id][m] - days)
     return gross
-
-
-def absence_days(session: Session, teams: list[Team], base: date) -> dict[str, list[float]]:
-    """Jours ouvrés d'absence des membres de chaque équipe, mois par mois (0.1.8). Un mois
-    ajusté à la main (congés, renfort) garde sa valeur : l'ajustement en tient déjà compte."""
-    out = {str(t.id): [0.0] * HORIZON for t in teams}
-    if not teams:
-        return out
-    end = add_months(base, HORIZON) - timedelta(days=1)
-    rows = session.execute(
-        select(TeamMember.team_id, Absence)
-        .join(Absence, Absence.user_id == TeamMember.user_id)
-        .where(
-            TeamMember.team_id.in_([t.id for t in teams]),
-            Absence.tenant_id == teams[0].tenant_id,
-            Absence.end_date >= base,
-            Absence.start_date <= end,
-        )
-    )
-    for team_id, absence in rows:
-        weight = 0.5 if absence.half_day else 1.0
-        for day in business_days(max(absence.start_date, base), min(absence.end_date, end)):
-            out[str(team_id)][month_index(day, base)] += weight
-    return out
-
-
-def people_months(session: Session, teams: list[Team], base: date) -> dict[str, list[float]]:
-    """Capacité brute calculée depuis les membres (N1), pour les équipes réglées ainsi et qui ont
-    des membres : jours ouvrés du mois hors fériés, moins les absences de chacun, à sa quotité.
-    Les autres équipes n'y figurent pas : leur forfait s'applique."""
-    chosen = [t for t in teams if t.capacity_source == "people"]
-    if not chosen:
-        return {}
-    members = session.execute(
-        select(TeamMember.team_id, TeamMember.user_id, TeamMember.allocation_pct).where(
-            TeamMember.team_id.in_([t.id for t in chosen])
-        )
-    ).all()
-    if not members:
-        return {}
-    end = add_months(base, HORIZON) - timedelta(days=1)
-    off: dict[uuid.UUID, list[float]] = {}
-    for absence in session.scalars(
-        select(Absence).where(
-            Absence.tenant_id == chosen[0].tenant_id,
-            Absence.user_id.in_({m.user_id for m in members}),
-            Absence.end_date >= base,
-            Absence.start_date <= end,
-        )
-    ):
-        months = off.setdefault(absence.user_id, [0.0] * HORIZON)
-        weight = 0.5 if absence.half_day else 1.0
-        for day in business_days(max(absence.start_date, base), min(absence.end_date, end)):
-            months[month_index(day, base)] += weight
-    open_days = [
-        len(business_days(add_months(base, k), add_months(base, k + 1) - timedelta(days=1)))
-        for k in range(HORIZON)
-    ]
-    out: dict[str, list[float]] = {}
-    for m in members:
-        share = max(0, min(m.allocation_pct or 0, 100)) / 100
-        away = off.get(m.user_id, [0.0] * HORIZON)
-        months = out.setdefault(str(m.team_id), [0.0] * HORIZON)
-        for k in range(HORIZON):
-            months[k] += max(0.0, open_days[k] - away[k]) * share
-    return {t: [round(v, 1) for v in months] for t, months in out.items()}
 
 
 def usual_gross(session: Session, team: Team, month: date) -> float:
@@ -232,7 +143,13 @@ def capacities(
     return cap, teams
 
 
-def task_profile(project: Project, base: date, today: date, anchor: int) -> dict[str, list[float]]:
+def task_profile(
+    project: Project,
+    base: date,
+    today: date,
+    anchor: int,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
+) -> dict[str, list[float]]:
     profile: dict[str, list[float]] = {}
     for task in project.tasks:
         if task.kind != TaskKind.task or task.team_id is None or task.vendor:
@@ -242,10 +159,12 @@ def task_profile(project: Project, base: date, today: date, anchor: int) -> dict
         effort = (
             task.effort
             if task.effort is not None
-            else count_working_days(task.start_date, task.end_date)
+            else calendar.count(task.start_date, task.end_date)
         )
         left = effort * (1 - (task.progress or 0) / 100)
-        days = business_days(max(task.start_date, today), max(task.end_date, today)) or [today]
+        days = business_days(max(task.start_date, today), max(task.end_date, today), calendar) or [
+            today
+        ]
         months = profile.setdefault(str(task.team_id), [])
         for day in days:
             k = month_index(day, base) - anchor
@@ -321,6 +240,7 @@ def build(
 
     out: list[Leaf] = []
     loads = load_rows(session, tenant_id)
+    calendar = tenant_calendar(session, tenant_id)
     for top in tops:
         action = actions.get(top.id)
         for project in leaves(top):
@@ -333,7 +253,7 @@ def build(
             # Un projet Scrum se charge par mois et par équipe (son équipe dédiée), pas par
             # tâches du planning, qui n'en porte plus (lot CD)
             if project.has_plan and getattr(project.method, "value", None) != "scrum":
-                profile = task_profile(project, base, today, anchor)
+                profile = task_profile(project, base, today, anchor, calendar)
             else:
                 profile = load_profile(session, project, base, anchor, loads.get(project.id, []))
             state = STATUS[project.status]
@@ -847,6 +767,7 @@ def view(ctx: Context, scenario: PeakScenario | None) -> PeakView:
         "blocked": "ne peut pas démarrer : le projet dont il dépend n'a pas de fin dans l'horizon",
         "overlap": "déjà commencé (ou à dates protégées) avant la fin du projet dont il dépend",
         "cycle": "dépendances en boucle : la boucle est rompue dans l'ordre du rang",
+        "undetermined": "garde ses dates, mais le projet dont il dépend n'a pas de fin connue",
     }
     issues, seen = [], set()
     for succ, pred, why in result.broken:

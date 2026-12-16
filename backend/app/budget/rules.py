@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 
 from app.budget.models import OrderStatus
 
@@ -103,10 +104,26 @@ def vat_exact(amount: float, rate: float, unit: str) -> tuple[float, float]:
     return amount, amount * (1 + rate / 100)
 
 
+CENT = Decimal("0.01")
+
+
+def _cents(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
 def vat_split(amount: float, rate: float, unit: str) -> dict:
-    """HT, TVA et TTC d'un montant saisi dans l'unité de l'organisation."""
-    ht, ttc = vat_exact(amount, rate, unit)
-    return {"ht": round(ht, 2), "vat": round(ttc - ht, 2), "ttc": round(ttc, 2)}
+    """HT, TVA et TTC d'un montant saisi dans l'unité de l'organisation, au centime.
+
+    Le montant saisi fait référence ; l'autre se calcule en décimal, au centime le plus proche
+    (demi vers le haut) ; la TVA est leur différence : HT + TVA = TTC au centime (B06, 1.1.7).
+    """
+    entered = _cents(Decimal(str(amount or 0)))
+    factor = 1 + Decimal(str(rate or 0)) / 100
+    if unit == "TTC":
+        ttc, ht = entered, _cents(entered / factor)
+    else:
+        ht, ttc = entered, _cents(entered * factor)
+    return {"ht": float(ht), "vat": float(ttc - ht), "ttc": float(ttc)}
 
 
 Change = tuple[float | None, date | None]  # variation du maximum, nouvelle fin

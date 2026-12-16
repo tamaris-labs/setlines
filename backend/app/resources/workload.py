@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.arbitrage.arbitrage import add_months, business_days, month_index
-from app.core.holidays import count_working_days
+from app.core.holidays import DEFAULT_CALENDAR, WorkCalendar
 
 #: Part du temps d'une tâche sans effort saisi
 DEFAULT_SHARE = 1 / 3
@@ -59,23 +59,26 @@ def add_days_business(start: date, n: int) -> date:
     return date.fromordinal(start.toordinal() + n * 2 + 7)
 
 
-def remaining(work: Work) -> float:
+def remaining(work: Work, calendar: WorkCalendar = DEFAULT_CALENDAR) -> float:
     if work.effort is not None:
         effort = work.effort * work.share
     else:
-        effort = count_working_days(work.start, work.end) * DEFAULT_SHARE * work.rate
+        effort = calendar.count(work.start, work.end) * DEFAULT_SHARE * work.rate
     return effort * (1 - min(max(work.progress, 0), 100) / 100)
 
 
-def daily(work: Work, today: date) -> Iterator[tuple[date, float]]:
-    """La charge d'un travail, jour ouvré par jour ouvré, à partir d'aujourd'hui."""
-    left = remaining(work)
+def daily(
+    work: Work, today: date, calendar: WorkCalendar = DEFAULT_CALENDAR
+) -> Iterator[tuple[date, float]]:
+    """La charge d'un travail, jour ouvré par jour ouvré, à partir d'aujourd'hui, sur les jours
+    ouvrés de l'organisation (B08, 1.1.7)."""
+    left = remaining(work, calendar)
     if left <= 0:
         return
     if work.end < today:
-        days = business_days(today, add_days_business(today, LATE_DAYS))[:LATE_DAYS]
+        days = business_days(today, add_days_business(today, LATE_DAYS), calendar)[:LATE_DAYS]
     else:
-        days = business_days(max(work.start, today), work.end)
+        days = business_days(max(work.start, today), work.end, calendar)
     days = days or (today,)
     # Sans effort saisi, on ne sait pas ce qui reste : la tâche occupe sa part de temps
     # chaque jour, sans rattrapage tassé sur les derniers jours
@@ -87,49 +90,71 @@ def daily(work: Work, today: date) -> Iterator[tuple[date, float]]:
         yield day, per_day
 
 
-def spread(work: Work, base: date, today: date, months: int) -> list[float]:
+def spread(
+    work: Work, base: date, today: date, months: int, calendar: WorkCalendar = DEFAULT_CALENDAR
+) -> list[float]:
     """La charge d'un travail, mois par mois, non arrondie."""
     out = [0.0] * months
-    for day, value in daily(work, today):
+    for day, value in daily(work, today, calendar):
         k = month_index(day, base)
         if 0 <= k < months:
             out[k] += value
     return out
 
 
-def load_months(works: list[Work], base: date, today: date, months: int) -> list[float]:
+def load_months(
+    works: list[Work],
+    base: date,
+    today: date,
+    months: int,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
+) -> list[float]:
     out = [0.0] * months
     for work in works:
-        for k, v in enumerate(spread(work, base, today, months)):
+        for k, v in enumerate(spread(work, base, today, months, calendar)):
             out[k] += v
     return [round(x, 1) for x in out]
 
 
 def month_items(
-    works: list[Work], base: date, today: date, months: int
+    works: list[Work],
+    base: date,
+    today: date,
+    months: int,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
 ) -> list[list[tuple[str, float]]]:
     """Ce qui compose chaque mois (E10) : les travaux qui y pèsent, le plus lourd d'abord."""
     out: list[list[tuple[str, float]]] = [[] for _ in range(months)]
     for work in works:
-        for k, v in enumerate(spread(work, base, today, months)):
+        for k, v in enumerate(spread(work, base, today, months, calendar)):
             if v >= 0.05:
                 out[k].append((work.label, round(v, 1)))
     return [sorted(m, key=lambda x: (-x[1], x[0])) for m in out]
 
 
+def days_off(aways: list[Away], days) -> float:
+    """Jours d'absence d'une personne parmi `days` : un jour au plus par jour, quelles que soient
+    ses absences, la plus forte comptant (même règle que `core.availability.person_days`, B07)."""
+    return sum(
+        max((0.5 if a.half_day else 1.0 for a in aways if a.start <= day <= a.end), default=0.0)
+        for day in days
+    )
+
+
 def capacity_months(
-    aways: list[Away], base: date, today: date, months: int, pct: int, reserve_pct: int
+    aways: list[Away],
+    base: date,
+    today: date,
+    months: int,
+    pct: int,
+    reserve_pct: int,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
 ) -> list[float]:
     share = max(0, min(pct, 100)) / 100 * (1 - max(0, min(reserve_pct, 100)) / 100)
     out = []
     for k in range(months):
         first = add_months(base, k)
         last = add_months(base, k + 1).toordinal() - 1
-        days = set(business_days(max(first, today), date.fromordinal(last)))
-        off = 0.0
-        for away in aways:
-            for day in business_days(max(away.start, first), min(away.end, date.fromordinal(last))):
-                if day in days:
-                    off += 0.5 if away.half_day else 1.0
-        out.append(round(max(0.0, len(days) - off) * share, 1))
+        days = business_days(max(first, today), date.fromordinal(last), calendar)
+        out.append(round(max(0.0, len(days) - days_off(aways, days)) * share, 1))
     return out

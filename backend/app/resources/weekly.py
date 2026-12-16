@@ -16,7 +16,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from app.arbitrage.arbitrage import business_days
-from app.resources.workload import Away, Work, daily
+from app.core.holidays import DEFAULT_CALENDAR, WorkCalendar
+from app.resources.workload import Away, Work, daily, days_off
 
 #: Jours travaillés par défaut : lundi (1) à vendredi (5)
 WEEKDAYS = "12345"
@@ -30,32 +31,44 @@ def week_index(day: date, base: date) -> int:
     return (day - base).days // 7
 
 
-def spread_weeks(work: Work, base: date, today: date, weeks: int) -> list[float]:
+def spread_weeks(
+    work: Work, base: date, today: date, weeks: int, calendar: WorkCalendar = DEFAULT_CALENDAR
+) -> list[float]:
     """La charge d'un travail, semaine par semaine, non arrondie."""
     out = [0.0] * weeks
-    for day, value in daily(work, today):
+    for day, value in daily(work, today, calendar):
         k = week_index(day, base)
         if 0 <= k < weeks:
             out[k] += value
     return out
 
 
-def load_weeks(works: list[Work], base: date, today: date, weeks: int) -> list[float]:
+def load_weeks(
+    works: list[Work],
+    base: date,
+    today: date,
+    weeks: int,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
+) -> list[float]:
     out = [0.0] * weeks
     for work in works:
-        for k, v in enumerate(spread_weeks(work, base, today, weeks)):
+        for k, v in enumerate(spread_weeks(work, base, today, weeks, calendar)):
             out[k] += v
     return [round(x, 1) for x in out]
 
 
 def by_project(
-    works: list[Work], base: date, today: date, weeks: int
+    works: list[Work],
+    base: date,
+    today: date,
+    weeks: int,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
 ) -> dict[uuid.UUID | None, list[float]]:
     """La charge de chaque projet, semaine par semaine (le détail d'une personne)."""
     out: dict[uuid.UUID | None, list[float]] = {}
     for work in works:
         row = out.setdefault(work.project_id, [0.0] * weeks)
-        for k, v in enumerate(spread_weeks(work, base, today, weeks)):
+        for k, v in enumerate(spread_weeks(work, base, today, weeks, calendar)):
             row[k] += v
     return {p: [round(x, 1) for x in row] for p, row in out.items()}
 
@@ -68,20 +81,20 @@ def capacity_weeks(
     pct: int,
     reserve_pct: int,
     work_days: str | None = None,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
 ) -> list[float]:
+    """Capacité de chaque semaine : jours travaillés de la personne parmi les jours ouvrés de
+    l'organisation (B08), moins ses absences, un jour au plus par jour (B07)."""
     share = max(0, min(pct, 100)) / 100 * (1 - max(0, min(reserve_pct, 100)) / 100)
     worked = {int(c) for c in (work_days or WEEKDAYS) if c.isdigit()}
     out = []
     for k in range(weeks):
         first = base + timedelta(weeks=k)
         last = first + timedelta(days=6)
-        days = {d for d in business_days(max(first, today), last) if d.isoweekday() in worked}
-        off = 0.0
-        for away in aways:
-            for day in business_days(max(away.start, first), min(away.end, last)):
-                if day in days:
-                    off += 0.5 if away.half_day else 1.0
-        out.append(round(max(0.0, len(days) - off) * share, 1))
+        days = [
+            d for d in business_days(max(first, today), last, calendar) if d.isoweekday() in worked
+        ]
+        out.append(round(max(0.0, len(days) - days_off(aways, days)) * share, 1))
     return out
 
 

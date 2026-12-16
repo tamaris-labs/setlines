@@ -176,3 +176,43 @@ describe('Retour retrouve la position (U03)', () => {
     await act(async () => app.unmount())
   })
 })
+
+describe('Retour retrouve la position sous charge (U03, 1.1.7)', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  // CI de publication de la 1.1.5 (run 49638675145, portable chargé à 12,8) : pas de rechargement,
+  // repère d'historique retrouvé, page assez haute, et pourtant 422 → 0 dès 0,5 s. Le navigateur
+  // chargé n'avait pas encore livré l'événement « scroll » du défilement quand le lien a été suivi :
+  // la position du tableau de bord n'était jamais gardée, et Retour remontait en haut.
+  it('garde la position de l’entrée quittée même sans événement « scroll » livré avant le départ', async () => {
+    ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+    const restored: number[] = []
+    vi.spyOn(window, 'scrollTo').mockImplementation(((o: ScrollToOptions) => {
+      restored.push(o.top ?? 0)
+      Object.defineProperty(window, 'scrollY', { value: o.top ?? 0, configurable: true })
+    }) as typeof window.scrollTo)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      cb(0)
+      return 0
+    })
+    window.history.replaceState(null, '', '#/tableau-de-bord')
+    const root = createRoot(document.createElement('div'))
+    // Plusieurs écrans lisent la route : chacun a son écouteur
+    await act(async () => root.render(createElement('div', null, createElement(Probe), createElement(Probe))))
+    // Défilement fait, événement « scroll » pas encore livré
+    Object.defineProperty(window, 'scrollY', { value: 422, configurable: true })
+    window.history.pushState(null, '', '#/projets/p1')
+    await act(async () => window.dispatchEvent(new HashChangeEvent('hashchange')))
+    // L'événement en retard arrive après le départ, puis la fiche s'affiche en haut
+    window.dispatchEvent(new Event('scroll'))
+    scrollTo(0)
+    restored.length = 0
+    window.history.back()
+    await new Promise((r) => window.addEventListener('popstate', r, { once: true }))
+    await act(async () => window.dispatchEvent(new HashChangeEvent('hashchange')))
+    expect(window.location.hash).toBe('#/tableau-de-bord')
+    expect(restored.at(-1)).toBe(422)
+    expect(window.scrollY).toBe(422)
+    await act(async () => root.unmount())
+  })
+})

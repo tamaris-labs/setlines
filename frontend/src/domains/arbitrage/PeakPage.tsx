@@ -813,7 +813,7 @@ export function PeakPage() {
             {current.dependencies.map((d, i) => (
               <p key={i} className="m-0 border-t border-line px-5 py-2">
                 <span className="font-semibold">{d.project}</span>{' '}{tr('après')}{' '}<span className="font-semibold">{d.after}</span>
-                <span className="block text-[length:var(--sl-text-small)] text-muted">{d.text}</span>
+                <span className="block text-[length:var(--sl-text-small)] text-muted">{tr(d.text)}</span>
               </p>
             ))}
           </Card>
