@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 
 from app.arbitrage.arbitrage import can_read_peak, can_simulate
 from app.core import background
-from app.core.access import Actor, capped, highest
+from app.core.access import capped, highest
 from app.core.auth import (
     COOKIE,
     Context,
@@ -22,6 +22,7 @@ from app.core.auth import (
     aware,
     digest,
     load_actor,
+    load_actors,
     login_link,
     membership_for,
     now,
@@ -38,6 +39,7 @@ from app.identity.assisted import open_grants
 from app.identity.demo_access import PREFIX, record_visit
 from app.identity.invitations import InviteCookie, demo_closed, require_demo_access, tester
 from app.identity.menu_flags import has_skills, reads_procurement
+from app.identity.profile_summary import ROLE_LABEL, describe, scope_names
 from app.identity.second_factor import (
     CodeIn,
     admin_due,
@@ -53,9 +55,6 @@ from app.models import (
     AccountType,
     LoginToken,
     Membership,
-    OrgUnit,
-    Portfolio,
-    Project,
     RequestStatus,
     Role,
     RoleAssignment,
@@ -88,13 +87,6 @@ from app.schemas import (
 
 router = APIRouter(prefix="/api/auth", tags=["connexion"])
 
-ROLE_LABEL = {
-    Role.admin: "Administrateur",
-    Role.pilot: "Pilote",
-    Role.manager: "Responsable",
-    Role.contributor: "Contributeur",
-    Role.reader: "Lecteur",
-}
 ACCOUNT_LABEL = {
     AccountType.member: "Membre",
     AccountType.guest: "Invité",
@@ -205,34 +197,6 @@ def me_out(ctx: Context, settings: Settings) -> MeOut:
         language=None if ctx.tenant.is_demo else ctx.user.language,
         session_idle_hours=settings.session_idle_hours,
     )
-
-
-def describe(session, actor: Actor, membership: Membership, lang: str = "fr") -> str:
-    """Résumé d'un profil : « Pilote · Direction des systèmes d'information ». En anglais pour la
-    démonstration anglaise (lot SC, rc.21.1) : les noms viennent déjà traduits de la base."""
-    if not actor.grants:
-        base = "Lecteur · tous les projets ouverts" if actor.is_member else "Aucun projet"
-        return t(lang, base)
-    top = highest(g.role for g in actor.grants)
-    grant = next(g for g in actor.grants if g.role == top)
-    where = {
-        Scope.tenant: lambda _: t(lang, "toute l'organisation"),
-        Scope.org_unit: lambda i: session.get(OrgUnit, i).name,
-        Scope.portfolio: lambda i: t(
-            lang, "portefeuille {name}", name=session.get(Portfolio, i).name
-        ),
-        Scope.project: lambda i: session.get(Project, i).name,
-    }[grant.scope](grant.scope_id)
-    # Un périmètre par projet, même tenu à titre personnel et par une équipe, sans les accès en
-    # lecture : le résumé suit « Équipe et droits » (0.2.1, F6 : « +13 » pour dix projets)
-    count = len(
-        {(g.scope, g.scope_id) for g in actor.grants if g.role != Role.reader or top == Role.reader}
-    )
-    more = f" (+{count - 1})" if count > 1 else ""
-    label = t(lang, ROLE_LABEL[top])
-    if membership.company:
-        return f"{label} · {where}{more} · {membership.company.name}"
-    return f"{label} · {where}{more}"
 
 
 def sso_required_for(session, settings: Settings, membership, email: str) -> str | None:
@@ -542,12 +506,18 @@ def personas(
     from demo.seed_company_en import NAME as EN_NAME
 
     reference = reference_emails()
+    memberships = [m for m in memberships if m.user.email.lower() in reference]
+    # Droits lus en lot, une organisation à la fois (1.1.9, profilage sous charge : lus personne
+    # par personne, ils prenaient 45 % du processeur de l'API à l'arrivée de 100 personnes)
+    people: dict = {}
+    for m in memberships:
+        people.setdefault(m.tenant_id, []).append(m.user_id)
+    actors = {t: load_actors(session, t, ids) for t, ids in people.items()}
+    scopes = scope_names(session, (a for by in actors.values() for a in by.values() if a))
     out = []
     for m in memberships:
-        if m.user.email.lower() not in reference:
-            continue
-        actor = load_actor(session, m)
-        if not actor.valid(date.today()):
+        actor = actors[m.tenant_id][m.user_id]
+        if actor is None or not actor.valid(date.today()):
             continue
         top = highest(g.role for g in actor.grants)
         rank = list(ROLE_LABEL).index(top) if top else len(ROLE_LABEL)
@@ -563,7 +533,7 @@ def personas(
                     account_type=m.account_type,
                     company=m.company.name if m.company else None,
                     summary=describe(
-                        session, actor, m, "en" if names[m.tenant_id] == EN_NAME else "fr"
+                        actor, m, scopes, "en" if names[m.tenant_id] == EN_NAME else "fr"
                     ),
                     organisation=names[m.tenant_id],
                     preset=preset_of(hidden[m.tenant_id]),

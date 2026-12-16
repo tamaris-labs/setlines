@@ -5921,3 +5921,59 @@ def test_grants_read_together_match_one_by_one(db):
                 )
             )
             assert expected and len(alone.grants) == expected
+
+
+def test_demo_personas_name_only_their_own_scopes(anonymous, db):
+    """1.1.9 : la liste des profils lit droits et noms de périmètres en lot, toutes organisations
+    de démonstration ensemble. Chaque résumé reste celui de la personne seule (relecture
+    sécurité) : aucun périmètre d'une autre organisation, ni de rôle qu'elle n'a pas."""
+    from sqlalchemy import select
+
+    from app.core.access import Scope
+    from app.core.actors import load_actor
+    from app.identity.models import Membership
+    from app.identity.profile_summary import describe
+    from app.models import OrgUnit, Portfolio, Project, Tenant
+    from demo.seed_company_en import NAME as EN_NAME
+    from demo.seed_team import seed_team_demo
+
+    with db() as s:
+        seed_team_demo(s)
+        s.commit()
+    # Un accès expiré et un accès désactivé ne sont jamais proposés
+    with db() as s:
+        rows = s.scalars(select(Membership).where(Membership.active).order_by(Membership.id)).all()
+        expired, inactive = rows[0], rows[1]
+        expired.expires_on = date.today() - timedelta(days=1)
+        inactive.active = False
+        gone = {(expired.tenant_id, expired.user_id), (inactive.tenant_id, inactive.user_id)}
+        s.commit()
+    personas = anonymous.get("/api/auth/personas").json()
+    with db() as s:
+        tenants = {t.name: t.id for t in s.scalars(select(Tenant))}
+    offered = {(tenants[p["organisation"]], uuid.UUID(p["user"]["id"])) for p in personas}
+    assert not gone & offered
+    assert len({p["organisation"] for p in personas}) >= 2
+    models = {Scope.org_unit: OrgUnit, Scope.portfolio: Portfolio, Scope.project: Project}
+    with db() as s:
+        for p in personas:
+            m = s.scalars(
+                select(Membership).where(
+                    Membership.user_id == uuid.UUID(p["user"]["id"]),
+                    Membership.tenant_id == tenants[p["organisation"]],
+                )
+            ).one()
+            # Référence : les rôles de cette personne seule, noms lus un par un (avant la 1.1.9)
+            actor = load_actor(s, m)
+            names = {}
+            for g in actor.grants:
+                if g.scope in models:
+                    obj = s.get(models[g.scope], g.scope_id)
+                    assert obj.tenant_id == m.tenant_id, (p["user"]["name"], obj.name)
+                    names[(m.tenant_id, g.scope_id)] = obj.name
+            lang = "en" if p["organisation"] == EN_NAME else "fr"
+            assert p["summary"] == describe(actor, m, names, lang), p["user"]["name"]
+            # Les mêmes noms rangés sous une autre organisation ne sont jamais repris
+            foreign = {(uuid.uuid4(), i): name for (_, i), name in names.items()}
+            summary = describe(actor, m, foreign, lang)
+            assert not [n for n in names.values() if n in summary], (p["user"]["name"], summary)

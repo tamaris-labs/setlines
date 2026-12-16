@@ -67,3 +67,19 @@ def test_entries_typed_before_stay_readable(db, as_user, operator):
     assert not any(
         r["title"] == "Ancien élément saisi" for r in reader.get("/api/auth/product-roadmap").json()
     )
+
+
+def test_released_versions_run_from_newest_to_oldest():
+    """1.1.9, retour du propriétaire du 16/12 : la feuille de route de l'Aide mêlait les versions.
+    Les fichiers publiés gardent leurs lignes livrées de la plus récente à la plus ancienne (une
+    publication insère la sienne en tête) ; l'API les rend dans cet ordre quoi qu'il arrive."""
+    from app.platform.published import ROOT, parse_roadmap, roadmap, version_key
+
+    for lang, name in (("fr", "feuille-de-route.md"), ("en", "feuille-de-route.en.md")):
+        rows = parse_roadmap((ROOT / name).read_text(encoding="utf-8"))
+        done = [r["horizon"] for r in rows if r["status"] == "released"]
+        assert done and done == sorted(done, key=version_key, reverse=True), name
+        served = [r["horizon"] for r in roadmap(lang) if r["status"] == "released"]
+        assert served == sorted(served, key=version_key, reverse=True), lang
+    assert version_key("1.1.10") > version_key("1.1.9") > version_key("1.1.2")
+    assert version_key("0.1.0") > version_key("0.1.0-rc.21.1") > version_key("0.1.0-rc.3")

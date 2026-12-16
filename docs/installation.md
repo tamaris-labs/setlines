@@ -151,7 +151,10 @@ en commentaire, et une valeur d'exemple laissée bloque le démarrage) :
   sauvegarde n'est faite ; voir « Comptes de la base » ci-dessous) ;
 - `SETLINE_SMTP_*` : votre serveur d'envoi, et `SETLINE_SMTP_SECURITY` : `starttls` (port 587,
   défaut), `ssl` (TLS direct, port 465) ou `aucun` (relais interne, port 25). Pour une évaluation
-  sans courriel, `SETLINE_LINKS_IN_LOG=true` ;
+  sans courriel, `SETLINE_LINKS_IN_LOG=true`. Un mot de passe copié depuis un fichier ou un poste
+  Windows peut garder un retour chariot final, invisible : l'envoi échoue alors
+  (`SMTPAuthenticationError` dans le journal de l'API). Retirez-le, puis relancez l'API :
+  `sed -i "s/\r'\$/'/; s/\r\$//" .env && docker compose up -d api` (essai réel du kit, 1.1.9) ;
 - `SETLINE_BACKUP_PATH` : le dossier des sauvegardes, hors du dossier du kit
   (`/srv/setline-sauvegardes` par défaut), pour qu'il survive aux mises à jour.
 
@@ -270,7 +273,14 @@ l'organisation ou le certificat interne (Let's Encrypt doit joindre le serveur).
 - **Certificat interne** : Caddy crée une autorité propre au serveur (dans son volume) et des
   certificats renouvelés tout seuls. L'installation exporte l'autorité dans
   `certs/autorite-setlines.crt`, à déployer sur les postes comme autorité de confiance
-  (stratégie de groupe sous Windows). Valable aussi pour une adresse IP.
+  (stratégie de groupe sous Windows). Valable aussi pour une adresse IP. Sur un poste, à la main :
+  Windows, `certutil -user -addstore Root autorite-setlines.crt` (compte de la personne ; une
+  fenêtre demande de confirmer) ; macOS, `sudo security add-trusted-cert -d -r trustRoot -k
+  /Library/Keychains/System.keychain autorite-setlines.crt` ; Debian ou Ubuntu, copier le fichier
+  dans `/usr/local/share/ca-certificates/` puis `sudo update-ca-certificates`. Pour vérifier
+  depuis un poste sans rien installer : `curl --cacert autorite-setlines.crt
+  https://ADRESSE/api/health` (sous Windows, ajouter `--ssl-no-revoke` : l'autorité interne ne
+  publie pas de liste de révocation).
 - **HSTS** (le navigateur refuse ensuite le HTTP pour ce nom) : seulement avec Let's Encrypt ou le
   certificat de l'organisation, jamais avec le certificat interne.
 

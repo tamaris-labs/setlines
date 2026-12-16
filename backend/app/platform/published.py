@@ -8,6 +8,7 @@ jusqu'à leur reprise. Module pur, hors lecture des fichiers.
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import date
 from functools import lru_cache
@@ -114,9 +115,26 @@ def _file(stem: str, lang: str) -> str:
     return (_read(f"{stem}.en.md") if lang == "en" else "") or _read(f"{stem}.md")
 
 
+def version_key(text: str | None) -> tuple:
+    """Clé de tri d'une version : 1.1.10 après 1.1.9, une candidate (0.1.0-rc.21) avant sa
+    version (0.1.0) ; ce qui n'est pas une version passe en dernier."""
+    m = re.match(r"(\d+(?:\.\d+)*)(?:-rc\.(\d+(?:\.\d+)*))?", (text or "").strip())
+    if not m:
+        return ((-1,), 0, ())
+    base = tuple(int(x) for x in m[1].split("."))
+    base += (0,) * (3 - len(base))
+    rc = tuple(int(x) for x in m[2].split(".")) if m[2] else ()
+    return (base, 0 if rc else 1, rc)
+
+
 def roadmap(lang: str = "fr") -> list[dict]:
+    """En cours, puis prévu (ordre du fichier), puis livré de la plus récente à la plus ancienne
+    (1.1.9, retour du 16/12 : l'ordre du fichier faisait foi et s'était mélangé)."""
     order = {"in_progress": 0, "planned": 1, "released": 2}
     rows = parse_roadmap(_file("feuille-de-route", lang))
+    rows.sort(
+        key=lambda r: version_key(r["horizon"]) if r["status"] == "released" else (), reverse=True
+    )
     return sorted(rows, key=lambda r: order[r["status"]])
 
 

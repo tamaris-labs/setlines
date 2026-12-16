@@ -20,7 +20,8 @@ from app.core.auth import Context, Ctx, SettingsDep, load_actor, login_link, sen
 from app.core.i18n import lang_of, translate
 from app.core.i18n import t as say
 from app.core.refusals import Refusal, invalid
-from app.identity.account import ACCOUNT_LABEL, ROLE_LABEL
+from app.identity.account import ACCOUNT_LABEL
+from app.identity.profile_summary import ROLE_LABEL
 from app.models import (
     AccountType,
     ActivityLog,

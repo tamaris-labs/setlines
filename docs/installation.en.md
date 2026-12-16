@@ -149,7 +149,10 @@ in a comment, and an example value left in place blocks startup):
   backup is made; see "Database accounts" below);
 - `SETLINE_SMTP_*`: your outgoing mail server, and `SETLINE_SMTP_SECURITY`: `starttls` (port 587,
   default), `ssl` (direct TLS, port 465) or `aucun` (internal relay, port 25). For an evaluation
-  without email, `SETLINE_LINKS_IN_LOG=true`;
+  without email, `SETLINE_LINKS_IN_LOG=true`. A password copied from a Windows file or workstation
+  may keep an invisible trailing carriage return: sending then fails
+  (`SMTPAuthenticationError` in the API log). Remove it, then restart the API:
+  `sed -i "s/\r'\$/'/; s/\r\$//" .env && docker compose up -d api` (real kit trial, 1.1.9);
 - `SETLINE_BACKUP_PATH`: the backup folder, outside the kit folder
   (`/srv/setline-sauvegardes` by default), so that it survives updates.
 
@@ -268,7 +271,14 @@ certificate or the internal certificate (Let's Encrypt must reach the server).
 - **Internal certificate**: Caddy creates an authority specific to the server (in its volume) and
   automatically renewed certificates. The installation exports the authority to
   `certs/autorite-setlines.crt`, to be deployed on the workstations as a trusted authority
-  (group policy on Windows). Also valid for an IP address.
+  (group policy on Windows). Also valid for an IP address. On a workstation, by hand: Windows,
+  `certutil -user -addstore Root autorite-setlines.crt` (the person's account; a window asks for
+  confirmation); macOS, `sudo security add-trusted-cert -d -r trustRoot -k
+  /Library/Keychains/System.keychain autorite-setlines.crt`; Debian or Ubuntu, copy the file into
+  `/usr/local/share/ca-certificates/` then `sudo update-ca-certificates`. To check from a
+  workstation without installing anything: `curl --cacert autorite-setlines.crt
+  https://ADDRESS/api/health` (on Windows, add `--ssl-no-revoke`: the internal authority publishes
+  no revocation list).
 - **HSTS** (the browser then refuses HTTP for this name): only with Let's Encrypt or the
   organisation's certificate, never with the internal certificate.
 

@@ -75,6 +75,30 @@ def test_school_groups_have_an_objective_and_isabelle_a_role_phrase(db):
     assert RECOMMENDED[demo_email("isabelle.moreau")]
 
 
+def test_personas_read_rights_in_bulk(anonymous, db):
+    """1.1.9, profilage sous charge : chaque connexion à la démonstration lit cette liste ; les
+    droits des profils, lus personne par personne, prenaient 45 % du processeur de l'API à
+    l'arrivée de 100 personnes. Lus par organisation : moins de requêtes que de profils."""
+    from sqlalchemy import event
+
+    with db() as s:
+        seed_team_demo(s)
+        s.commit()
+    engine = db.kw["bind"]
+    seen = []
+
+    def count(*_a, **_k):
+        seen.append(1)
+
+    event.listen(engine, "before_cursor_execute", count)
+    try:
+        r = anonymous.get("/api/auth/personas")
+    finally:
+        event.remove(engine, "before_cursor_execute", count)
+    assert r.status_code == 200
+    assert len(seen) < len(r.json()) // 2, (len(seen), len(r.json()))
+
+
 def test_personas_stay_closed_outside_the_demo(anonymous, settings):
     settings.demo_login = False
     assert anonymous.get("/api/auth/personas").status_code == 404
