@@ -9,6 +9,10 @@ Une tâche en retard s'étale sur les deux semaines qui viennent, au lieu de tou
 Affectation en pourcentage (0.4.2) : une personne affectée à 50 % d'une tâche en porte la moitié
 (`Work.share`). Le jumeau hebdomadaire vit dans `weekly.py` et partage `daily`.
 
+Intervention exceptionnelle (1.1.8) : sa charge s'étale sur ses jours calendaires, week-end
+compris, et se compte hors capacité. Elle n'entre ni dans la charge ni dans la surcharge ; elle
+se lit à part (« dont exceptionnel », `exceptional_load`).
+
 Capacité d'un mois : jours ouvrés (à partir d'aujourd'hui pour le mois en cours), moins les jours
 d'absence, × quotité, moins la réserve de l'activité courante.
 """
@@ -45,6 +49,8 @@ class Work:
     #: Part de son temps que la personne donne à la tâche (0.4.2) : sans effort saisi, elle y
     #: passe ce pourcentage de la règle du tiers chaque jour
     rate: float = 1.0
+    #: Intervention exceptionnelle (1.1.8) : hors capacité, sur ses jours calendaires
+    exceptional: bool = False
 
 
 @dataclass(frozen=True)
@@ -59,9 +65,16 @@ def add_days_business(start: date, n: int) -> date:
     return date.fromordinal(start.toordinal() + n * 2 + 7)
 
 
+def calendar_days(start: date, end: date) -> list[date]:
+    """Tous les jours de `start` à `end` inclus, week-end compris (intervention exceptionnelle)."""
+    return [date.fromordinal(n) for n in range(start.toordinal(), end.toordinal() + 1)]
+
+
 def remaining(work: Work, calendar: WorkCalendar = DEFAULT_CALENDAR) -> float:
     if work.effort is not None:
         effort = work.effort * work.share
+    elif work.exceptional:
+        effort = len(calendar_days(work.start, work.end)) * DEFAULT_SHARE * work.rate
     else:
         effort = calendar.count(work.start, work.end) * DEFAULT_SHARE * work.rate
     return effort * (1 - min(max(work.progress, 0), 100) / 100)
@@ -75,7 +88,12 @@ def daily(
     left = remaining(work, calendar)
     if left <= 0:
         return
-    if work.end < today:
+    if work.exceptional:
+        # Ses jours calendaires, week-end compris ; passée, elle pèse aujourd'hui
+        days: tuple[date, ...] = (
+            tuple(calendar_days(max(work.start, today), work.end)) if work.end >= today else ()
+        )
+    elif work.end < today:
         days = business_days(today, add_days_business(today, LATE_DAYS), calendar)[:LATE_DAYS]
     else:
         days = business_days(max(work.start, today), work.end, calendar)
@@ -109,8 +127,29 @@ def load_months(
     months: int,
     calendar: WorkCalendar = DEFAULT_CALENDAR,
 ) -> list[float]:
+    """Charge comptée contre la capacité : sans les interventions exceptionnelles (1.1.8)."""
     out = [0.0] * months
     for work in works:
+        if work.exceptional:
+            continue
+        for k, v in enumerate(spread(work, base, today, months, calendar)):
+            out[k] += v
+    return [round(x, 1) for x in out]
+
+
+def exceptional_months(
+    works: list[Work],
+    base: date,
+    today: date,
+    months: int,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
+) -> list[float]:
+    """« Dont exceptionnel » (1.1.8) : la charge des interventions exceptionnelles, hors
+    capacité, mois par mois."""
+    out = [0.0] * months
+    for work in works:
+        if not work.exceptional:
+            continue
         for k, v in enumerate(spread(work, base, today, months, calendar)):
             out[k] += v
     return [round(x, 1) for x in out]
@@ -126,6 +165,8 @@ def month_items(
     """Ce qui compose chaque mois (E10) : les travaux qui y pèsent, le plus lourd d'abord."""
     out: list[list[tuple[str, float]]] = [[] for _ in range(months)]
     for work in works:
+        if work.exceptional:
+            continue
         for k, v in enumerate(spread(work, base, today, months, calendar)):
             if v >= 0.05:
                 out[k].append((work.label, round(v, 1)))

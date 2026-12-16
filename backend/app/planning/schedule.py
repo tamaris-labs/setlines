@@ -62,9 +62,10 @@ def earliest_start(
     Sans calendrier, en jours calendaires : fin-début `début ≥ fin(préd.) + décalage`, début-début
     `début ≥ début(préd.) + décalage`, fin-fin `fin ≥ fin(préd.) + décalage`, début-fin
     `fin ≥ début(préd.) + décalage` (fins exclusives). Avec le calendrier (tâche seulement), le
-    décalage se compte en jours ouvrés et la tâche garde `length` jours ouvrés.
+    décalage se compte en jours ouvrés et la tâche garde `length` jours ouvrés. Une intervention
+    exceptionnelle (1.1.8) garde ses jours calendaires : elle peut tomber un week-end.
     """
-    worked = calendar is not None and task.kind == TaskKind.task
+    worked = calendar is not None and task.kind == TaskKind.task and not task.exceptional
     best: date | None = None
     for pred, lag, kind in links:
         anchor = pred.start_date if kind[0] == "S" else exclusive_end(pred)
@@ -126,6 +127,8 @@ def propagate(
     Avec le calendrier de l'organisation (P15), une tâche poussée démarre un jour ouvré et garde
     sa durée en jours ouvrés : elle ne tombe plus un week-end ou un jour férié, et sa fin se
     recompte. Sans calendrier, les durées restent en jours calendaires (comportement d'avant).
+    Une intervention exceptionnelle (1.1.8) se décale en jours calendaires, sans rejoindre le
+    premier jour ouvré.
     """
     work = [t for t in tasks if t.kind != TaskKind.phase]
     preds = _links(work, deps)
@@ -134,7 +137,7 @@ def propagate(
         task = work[i]
         if not preds[i]:
             continue
-        worked = calendar is not None and task.kind == TaskKind.task
+        worked = calendar is not None and task.kind == TaskKind.task and not task.exceptional
         length = (
             calendar.working_length(task.start_date, task.end_date) if calendar and worked else None
         )

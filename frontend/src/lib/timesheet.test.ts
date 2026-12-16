@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { daysLabel, halfLabel, lastWorkdays, mondayOf, nextHalf, nextWorkday, toSend, visibleToManager, weekIsEmpty } from './timesheet'
+import { daysLabel, halfLabel, kindToSend, stepDay, lastWorkdays, mondayOf, nextHalf, nextWorkday, toSend, visibleToManager, weekIsEmpty } from './timesheet'
 
 describe('temps passés', () => {
   it('semaine sans tâche : pas de bloc, sauf en revenant d’une semaine passée', () => {
@@ -51,5 +51,29 @@ describe('semaine non envoyée, visible du responsable (0.6.1)', () => {
     expect(visibleToManager('approved', '2026-11-16', '2026-11-30')).toBe(false)
     // La semaine en cours n'est pas encore en retard
     expect(visibleToManager('draft', '2026-11-30', '2026-12-02')).toBe(false)
+  })
+})
+
+describe('jour voisin au téléphone (1.1.8)', () => {
+  it('saute le week-end depuis la semaine, le parcourt depuis le samedi', () => {
+    expect(stepDay('2027-01-08', 1)).toBe('2027-01-11') // vendredi → lundi
+    expect(stepDay('2027-01-09', 1)).toBe('2027-01-10') // samedi → dimanche
+    expect(stepDay('2027-01-10', 1)).toBe('2027-01-11') // dimanche → lundi
+    expect(stepDay('2027-01-10', -1)).toBe('2027-01-09') // dimanche → samedi
+    expect(stepDay('2027-01-09', -1)).toBe('2027-01-08') // samedi → vendredi
+  })
+})
+
+describe('type d’un temps un jour non travaillé (1.1.8)', () => {
+  const off = ['2027-01-09', '2027-01-10']
+  it('rien un jour travaillé', () => {
+    expect(kindToSend(off, '2027-01-08', undefined, false, 'on_call')).toBeUndefined()
+  })
+  it('le type choisi pour une case vide, celui du temps déjà saisi sinon', () => {
+    expect(kindToSend(off, '2027-01-09', undefined, false, 'overtime')).toBe('overtime')
+    expect(kindToSend(off, '2027-01-09', 'on_call', true, 'overtime')).toBe('on_call')
+    // Temps d'avant la 1.1.8 : le serveur garde « normal »
+    expect(kindToSend(off, '2027-01-09', undefined, true, 'overtime')).toBeUndefined()
+    expect(kindToSend(off, '2027-01-09', 'normal', true, 'overtime')).toBeUndefined()
   })
 })

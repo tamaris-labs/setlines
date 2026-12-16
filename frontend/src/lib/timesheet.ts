@@ -26,6 +26,38 @@ export function daysLabel(days: number): string {
   return tr('{n} j', { n: days.toLocaleString(locale(), { maximumFractionDigits: 1 }) })
 }
 
+/** Type d'un temps exceptionnel (1.1.8), pour l'écran */
+export const kindLabel = (kind: string): string =>
+  kind === 'on_call' ? tr('Astreinte') : kind === 'overtime' ? tr('Heures supplémentaires') : kind === 'intervention' ? tr('Intervention') : tr('Normal')
+
+/** Marque courte d'un type dans une case de « Ma semaine » (1.1.8) : le type sans la couleur */
+export const kindShort = (kind: string): string => (kind === 'on_call' ? tr('A') : kind === 'overtime' ? tr('HS') : tr('I'))
+
+/**
+ * Jour voisin au téléphone (1.1.8) : un jour ouvré, sauf depuis le week-end, qu'on parcourt jour
+ * par jour (samedi, dimanche, puis lundi ; du samedi en arrière, le vendredi). Le week-end
+ * s'ouvre par son bouton.
+ */
+export function stepDay(isoDay: string, step: -1 | 1): string {
+  const [y, m, d] = isoDay.split('-').map(Number)
+  const date = new Date(y, m - 1, d)
+  const weekend = date.getDay() === 0 || date.getDay() === 6
+  if (!weekend) return nextWorkday(isoDay, step)
+  date.setDate(date.getDate() + step)
+  return iso(date)
+}
+
+/**
+ * Type envoyé pour une case (1.1.8) : rien un jour travaillé ; un jour non travaillé, celui du
+ * temps déjà saisi (le serveur le garde ; rien pour un temps « normal » d'avant), sinon celui choisi.
+ */
+export function kindToSend(offDays: readonly string[] | undefined, day: string, held: string | undefined, hasTime: boolean, chosen: string): string | undefined {
+  if (!offDays?.includes(day)) return undefined
+  // Un temps d'avant la 1.1.8 reste « normal » : on ne renvoie pas ce type, le serveur le garde
+  if (hasTime) return held === 'normal' ? undefined : held
+  return chosen
+}
+
 /** Cellule de la semaine : 0 → 1 → 2 → 0 */
 /**
  * Demi-journée suivante au clic : vide → ½ → 1 j → vide. `room` : ce que la journée peut encore

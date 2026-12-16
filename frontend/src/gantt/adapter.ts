@@ -49,6 +49,7 @@ export function toGantt(plan: Plan, origin: number): Task[] {
       protected: t.protected,
       due: t.protected && t.due_date ? dayOf(origin, t.due_date) : undefined,
       vendor: t.vendor,
+      ...(t.exceptional ? { exceptional: true } : {}),
       progress: t.progress,
       // Référence figée au lancement (N17) : la barre fantôme se dessine sous la barre réelle
       ...(t.ref_start && t.kind !== 'phase'

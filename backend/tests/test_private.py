@@ -1,8 +1,10 @@
 """Fonctions du privé (lot PB, rc.20) : entités, projet client (CA et marge), temps facturable,
 devise, modèles de projet privés. Les montants suivent les mêmes droits que le budget."""
 
+from datetime import timedelta
+
 from test_rights import flat, named
-from test_timesheet import last_weekday
+from test_timesheet import last_weekday, org_today
 
 
 def test_sector_currency_and_entity_label(client):
@@ -87,9 +89,29 @@ def test_billable_time_defaults_on_a_client_project_and_exports(client):
         headers={"X-Setline-Lang": "en"},
     )
     rows = english.text.lstrip("\ufeff").strip().splitlines()
-    assert rows[0] == "Date;Person;Task;Days;Billable;Comment"
-    assert ";0.5;yes;" in rows[1]
+    # Type du temps (1.1.8) en dernière colonne : les colonnes d'avant gardent leur position
+    assert rows[0] == "Date;Person;Task;Days;Billable;Comment;Type"
+    assert rows[1].split(";")[3:] == ["0.5", "yes", "", "normal"]
     assert 'filename="billable-time.csv"' in english.headers["content-disposition"]
+
+
+def test_time_export_gives_the_kind_of_a_weekend_intervention(client):
+    """Colonne « Type » (1.1.8) : un samedi saisi en astreinte se lit « astreinte » (« on-call » en
+    anglais) dans la dernière colonne, après le commentaire."""
+    pid = named(client, "Messagerie et agendas")["id"]
+    plan = client.get(f"/api/projects/{pid}/plan").json()
+    task = next(t for t in plan["tasks"] if t["kind"] == "task")
+    today = org_today()
+    saturday = today - timedelta(days=(today.weekday() - 5) % 7 or 7)
+    entry = {"task_id": task["id"], "day": saturday.isoformat(), "half_days": 1}
+    logged = client.put("/api/time", json={**entry, "kind": "on_call", "comment": "bascule"})
+    assert logged.status_code == 200, logged.text
+    for lang, label in (("fr", "astreinte"), ("en", "on-call")):
+        csv = client.get(f"/api/projects/{pid}/time.csv", headers={"X-Setline-Lang": lang})
+        rows = [r.split(";") for r in csv.text.lstrip("\ufeff").strip().splitlines()]
+        assert len(rows[0]) == 7 and rows[0][5] in ("Commentaire", "Comment")
+        line = next(r for r in rows[1:] if r[0] == saturday.isoformat())
+        assert line[5:] == ["bascule", label]
 
 
 def test_private_templates_come_first_in_the_private_sector(client):

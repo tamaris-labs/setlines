@@ -15,7 +15,13 @@ export function MilestoneMark({ tone, critical }: { tone: string; critical: bool
   )
 }
 
+/** Rayures d'une intervention exceptionnelle (1.1.8), barre et légende : jetons neutres, pas de teinte de la mer */
+export const EXCEPTIONAL_STRIPES = 'repeating-linear-gradient(90deg, var(--sl-accent-soft) 0 4px, var(--sl-line) 4px 8px)'
+/** Hachures d'une tâche confiée à un prestataire */
+export const VENDOR_STRIPES = 'repeating-linear-gradient(135deg, var(--sl-accent-soft) 0 6px, var(--sl-sunken) 6px 12px)'
+
 /** Barre de 10 px de la phase, sur toute la largeur de son bouton. */
+
 export function PhaseMark() {
   return <span aria-hidden="true" className="block h-2.5 w-full rounded-full bg-muted/70" />
 }

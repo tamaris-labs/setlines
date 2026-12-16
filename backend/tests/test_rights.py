@@ -4846,22 +4846,94 @@ def test_programme_authorisation_and_carryovers_by_profile(as_user):
     assert as_user("Sophie Garnier").delete(f"/api/carryovers/{carry_id}").status_code == 200
 
 
-def test_weekend_time_is_refused_for_every_profile(as_user):
-    """0.5.1, lot 5 : un samedi non travaillé, sans temps déjà saisi, est refusé à tous ceux qui
-    saisissent (contributeur, responsable), avec le même message ; rien n'est écrit."""
-    from app.core.auth import org_today
-
+def _last_saturday():
     now = org_today()
-    saturday = now - timedelta(days=(now.weekday() - 5) % 7 or 7)
+    return now - timedelta(days=(now.weekday() - 5) % 7 or 7)
+
+
+def test_weekend_time_needs_a_kind_for_every_profile(as_user):
+    """1.1.8 (étude interventions exceptionnelles, option B) : un samedi non travaillé se saisit
+    avec un type. Sans type : refusé à tous ceux qui saisissent, avec le même message ; avec un
+    type : accepté. Une lectrice reste refusée ; un prestataire ne saisit que l'intervention,
+    sur les tâches de son entreprise ; un type un jour ouvré est refusé."""
+    from app.core.holidays import WorkCalendar
+
+    saturday = _last_saturday().isoformat()
+    working = org_today() - timedelta(days=1)
+    while not WorkCalendar().is_working(working):
+        working -= timedelta(days=1)
     for name in ("Thomas Roux", "Julie Bernard"):
         c = as_user(name)
         m365 = named(c, "Messagerie et agendas")["id"]
         task = next(
             t for t in c.get(f"/api/projects/{m365}/plan").json()["tasks"] if t["kind"] == "task"
         )
-        body = {"task_id": task["id"], "day": saturday.isoformat(), "half_days": 1}
+        body = {"task_id": task["id"], "day": saturday, "half_days": 1}
         sent = c.put("/api/time", json=body)
-        assert sent.status_code == 422 and "samedi" in sent.json()["detail"], (name, sent.text)
+        assert sent.status_code == 422 and "type d'intervention" in sent.json()["detail"], (
+            name,
+            sent.text,
+        )
+        assert sent.json()["code"] == "timesheet.weekend", sent.text
+        typed = c.put("/api/time", json={**body, "kind": "on_call"})
+        assert typed.status_code == 200, (name, typed.text)
+        assert any(e["kind"] == "on_call" for e in typed.json()["mine"]), name
+        assert c.put("/api/time", json={**body, "half_days": 0}).status_code == 200, name
+        # Un type un jour ouvré : refusé, rien n'est écrit
+        typed_on_working = {**body, "day": working.isoformat(), "kind": "overtime"}
+        refused = c.put("/api/time", json=typed_on_working)
+        assert refused.status_code == 422, (name, refused.text)
+    # Lectrice : refusée, avec ou sans type
+    nadia = as_user("Nadia Haddad")
+    m365 = named(nadia, "Messagerie et agendas")["id"]
+    plan = nadia.get(f"/api/projects/{m365}/plan").json()
+    hexa = next(t for t in plan["tasks"] if t["name"] == "Généralisation")  # Hexa Réseaux
+    other = next(t for t in plan["tasks"] if t["kind"] == "task" and t["id"] != hexa["id"])
+    body = {"task_id": hexa["id"], "day": saturday, "half_days": 1, "kind": "on_call"}
+    assert nadia.put("/api/time", json=body).status_code == 403
+    # Prestataire : l'intervention seule, sur les tâches de son entreprise
+    karim = as_user("Karim Benali")
+    assert karim.put("/api/time", json=body).status_code == 403
+    sent = karim.put("/api/time", json={**body, "kind": "intervention"})
+    assert sent.status_code == 200, sent.text
+    assert karim.get("/api/me/time").json()["kinds"] == ["intervention"]
+    assert karim.put("/api/time", json={**body, "half_days": 0}).status_code == 200
+    elsewhere = {**body, "task_id": other["id"], "kind": "intervention"}
+    assert karim.put("/api/time", json=elsewhere).status_code in (403, 404)
+
+
+def test_exceptional_task_by_profile(as_user):
+    """1.1.8 : marquer une tâche « intervention exceptionnelle », c'est modifier le planning :
+    le responsable du projet le peut ; contributeur, lectrice, prestataire, invité non ; un
+    projet invisible reste introuvable."""
+    julie = as_user("Julie Bernard")
+    m365 = named(julie, "Messagerie et agendas")["id"]
+    plan = julie.get(f"/api/projects/{m365}/plan").json()
+    task = next(t for t in plan["tasks"] if t["name"] == "Généralisation")
+
+    def mark(c, value):
+        body = {"updates": [{"id": task["id"], "exceptional": value}]}
+        return c.post(f"/api/projects/{m365}/plan", json=body)
+
+    for name in ("Thomas Roux", "Nadia Haddad", "Karim Benali", "Paul Mercier"):
+        assert mark(as_user(name), True).status_code in (403, 404), name
+    julie = as_user("Julie Bernard")  # le client suit la dernière personne connectée
+    sent = mark(julie, True)
+    assert sent.status_code == 200, sent.text
+    assert next(t for t in sent.json()["tasks"] if t["id"] == task["id"])["exceptional"]
+    assert mark(julie, False).status_code == 200
+    # Projet invisible : introuvable
+    readable = {p["id"] for p in flat(as_user("Thomas Roux").get("/api/projects").json())}
+    admin = as_user("Sophie Garnier")
+    hidden = next(
+        p
+        for p in flat(admin.get("/api/projects").json())
+        if p["id"] not in readable and not p["children"] and p["has_plan"]
+    )
+    their = admin.get(f"/api/projects/{hidden['id']}/plan").json()["tasks"][0]
+    body = {"updates": [{"id": their["id"], "exceptional": True}]}
+    got = as_user("Thomas Roux").post(f"/api/projects/{hidden['id']}/plan", json=body)
+    assert got.status_code in (403, 404), got.text
 
 
 # --- Version Pro (0.6.0, lots 1 et 2) : frontière, licence, liste des fonctions Pro ---

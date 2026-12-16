@@ -16,8 +16,11 @@ def m365_task(c, name):
 def last_weekday(n=0):
     # Jour de l'organisation (Europe/Paris), comme le serveur et le jeu de démonstration : la CI
     # tourne en UTC, et entre minuit et 1 h les deux jours diffèrent (constaté le 4 novembre)
+    # Un férié aussi est sauté : il se saisit avec un type depuis la 1.1.8
+    from app.core.holidays import WorkCalendar
+
     d = org_today() - timedelta(days=1 + n)
-    while d.weekday() >= 5:
+    while not WorkCalendar().is_working(d):
         d -= timedelta(days=1)
     return d
 

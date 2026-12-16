@@ -38,6 +38,8 @@ export function ProjectTimePanel({ projectId }: { projectId: string }) {
           t.pending_days ? tr('{daysLabel} à valider, non comptés', { daysLabel: daysLabel(t.pending_days) }) : null,
           t.vendor_days ? tr('dont {daysLabel} de prestataires (non valorisés)', { daysLabel: daysLabel(t.vendor_days) }) : null,
           t.billable_days ? `${daysLabel(t.billable_days)} facturables` : null,
+          // Interventions un jour non travaillé (1.1.8), au taux normal
+          t.exceptional_days ? tr('dont exceptionnel : {daysLabel}', { daysLabel: daysLabel(t.exceptional_days) }) : null,
         ]
           .filter(Boolean)
           .join(' · ')}
@@ -75,7 +77,10 @@ export function ProjectTimePanel({ projectId }: { projectId: string }) {
                 const over = r.planned_days !== null && r.spent_days > r.planned_days
                 return (
                   <tr key={r.task_id} className="border-t border-line">
-                    <td className="px-5 py-2">{r.task}</td>
+                    <td className="px-5 py-2">
+                      {r.task}
+                      {r.exceptional_days ? <span className="block text-[length:var(--sl-text-min)] text-muted">{tr('dont exceptionnel : {daysLabel}', { daysLabel: daysLabel(r.exceptional_days) })}</span> : null}
+                    </td>
                     <td className="px-2 py-2 text-right font-data text-muted">{r.planned_days !== null ? daysLabel(r.planned_days) : '—'}</td>
                     <td className={over ? 'px-2 py-2 text-right font-data font-semibold text-rough' : 'px-2 py-2 text-right font-data'}>{daysLabel(r.spent_days)}</td>
                     <td className="px-2 py-2 text-right font-data text-muted">{pct(r.progress)}</td>

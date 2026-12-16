@@ -9128,8 +9128,9 @@ export interface paths {
         /**
          * Project Time Csv
          * @description Temps passés du projet (facturables seuls avec ?billable=true), pour la facturation :
-         *     date, personne, tâche, jours, facturable, commentaire. Mêmes droits que la lecture des temps ;
-         *     jamais les taux ni les montants.
+         *     date, personne, tâche, jours, facturable, commentaire, puis type (1.1.8, en fin de ligne : les
+         *     colonnes d'avant gardent leur position). Mêmes droits que la lecture des temps ; jamais les
+         *     taux ni les montants.
          */
         get: operations["project_time_csv_api_projects__project_id__time_csv_get"];
         put?: never;
@@ -20004,12 +20005,24 @@ export interface components {
              * @default 0
              */
             billable_days: number;
+            /**
+             * By Kind
+             * @default {}
+             */
+            by_kind: {
+                [key: string]: number;
+            };
             /** By Team */
             by_team: {
                 [key: string]: unknown;
             }[];
             /** Cost */
             cost: number | null;
+            /**
+             * Exceptional Days
+             * @default 0
+             */
+            exceptional_days: number;
             /** Pending Days */
             pending_days: number | null;
             /** Required */
@@ -20032,6 +20045,11 @@ export interface components {
         ProjectTimeRow: {
             /** Cost */
             cost: number | null;
+            /**
+             * Exceptional Days
+             * @default 0
+             */
+            exceptional_days: number;
             /** Planned Days */
             planned_days: number | null;
             /** Progress */
@@ -23338,6 +23356,11 @@ export interface components {
             board_column?: string | null;
             /** End Date */
             end_date?: string | null;
+            /**
+             * Exceptional
+             * @default false
+             */
+            exceptional?: boolean;
             /** @default task */
             kind?: components["schemas"]["TaskKind"];
             milestone_kind?: components["schemas"]["MilestoneKind"] | null;
@@ -23411,6 +23434,11 @@ export interface components {
              */
             end_date: string;
             /**
+             * Exceptional
+             * @default false
+             */
+            exceptional: boolean;
+            /**
              * Id
              * Format: uuid
              */
@@ -23467,6 +23495,15 @@ export interface components {
              */
             client_project: boolean;
             /**
+             * Kinds
+             * @default [
+             *       "on_call",
+             *       "overtime",
+             *       "intervention"
+             *     ]
+             */
+            kinds: ("on_call" | "overtime" | "intervention")[];
+            /**
              * Locked Weeks
              * @default []
              */
@@ -23475,6 +23512,11 @@ export interface components {
             mine: components["schemas"]["app__resources__timesheet__EntryOut"][];
             /** My Days */
             my_days: number;
+            /**
+             * Off Days
+             * @default []
+             */
+            off_days: string[];
             /** People */
             people: {
                 [key: string]: unknown;
@@ -23513,6 +23555,8 @@ export interface components {
             effort?: number | null;
             /** End Date */
             end_date?: string | null;
+            /** Exceptional */
+            exceptional?: boolean | null;
             /**
              * Id
              * Format: uuid
@@ -24090,6 +24134,8 @@ export interface components {
             day: string;
             /** Half Days */
             half_days: number;
+            /** Kind */
+            kind?: ("normal" | "on_call" | "overtime" | "intervention") | null;
             /** Remaining Half Days */
             remaining_half_days?: number | null;
             /**
@@ -24660,6 +24706,11 @@ export interface components {
         WeekLoad: {
             /** Capacity */
             capacity: number;
+            /**
+             * Exceptional
+             * @default 0
+             */
+            exceptional: number;
             /** Load */
             load: number;
             /**
@@ -24712,6 +24763,13 @@ export interface components {
             /** Cells */
             cells: {
                 [key: string]: number;
+            };
+            /**
+             * Kinds
+             * @default {}
+             */
+            kinds: {
+                [key: string]: "on_call" | "overtime" | "intervention";
             };
             /**
              * Locked
@@ -26591,6 +26649,12 @@ export interface components {
             day: string;
             /** Half Days */
             half_days: number;
+            /**
+             * Kind
+             * @default normal
+             * @enum {string}
+             */
+            kind: "normal" | "on_call" | "overtime" | "intervention";
             /** Remaining Half Days */
             remaining_half_days: number | null;
         };
@@ -26598,14 +26662,33 @@ export interface components {
         app__resources__timesheet__WeekOut: {
             /** Days */
             days: string[];
+            /**
+             * Kinds
+             * @default [
+             *       "on_call",
+             *       "overtime",
+             *       "intervention"
+             *     ]
+             */
+            kinds: ("on_call" | "overtime" | "intervention")[];
             /** Missing */
             missing: string[];
+            /**
+             * Off Days
+             * @default []
+             */
+            off_days: string[];
             /** Rows */
             rows: components["schemas"]["WeekRow"][];
             /** Totals */
             totals: {
                 [key: string]: number;
             };
+            /**
+             * Weekend
+             * @default []
+             */
+            weekend: string[];
             /**
              * Weeks
              * @default []

@@ -254,6 +254,8 @@ chercher. Même chose pour le responsable de projet.
 4. **Saisir son temps** : sur la fiche de la tâche, panneau **Temps passés**, à la demi-journée
    (un appui : ½ journée, deux : la journée). Indiquer le **reste à faire** fait monter
    l'avancement (jamais baisser : un recul se corrige sur la tâche). **Ma semaine** (dans **Mon travail**) reprend tout, jour par jour.
+   Un samedi, un dimanche, un férié ou un jour de fermeture demande un **type** (astreinte, heures
+   supplémentaires ; « intervention » pour un prestataire) : dans **Ma semaine**, ouvrir **Week-end**.
 5. **Répondre à une question** : un message qui vous mentionne arrive dans les notifications ;
    **Répondre** l'ajoute au fil de la tâche ou du projet.
 6. **Mentionner quelqu'un** : dans **Échanges et documents**, tapez `@` ; seules les personnes

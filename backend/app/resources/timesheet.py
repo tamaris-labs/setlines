@@ -24,7 +24,7 @@ from fastapi import APIRouter, HTTPException, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from app.core.access import VENDOR_REFUSAL
+from app.core.access import VENDOR_REFUSAL, Access
 from app.core.auth import Ctx, teams_of
 from app.core.cells import csv_text
 from app.core.described import one_of
@@ -32,6 +32,7 @@ from app.core.holidays import WorkCalendar, work_calendar
 from app.core.i18n import lang_of, t
 from app.core.refusals import Refusal
 from app.models import (
+    AccountType,
     DailyRate,
     Project,
     Task,
@@ -44,6 +45,14 @@ from app.models import (
 from app.planning.schedule import sync_project
 from app.projects.projects import forbidden, log
 from app.resources.approvals import LOCKED, planned_cells, refuse_if_locked, states_for
+from app.resources.time_kinds import (
+    EXCEPTIONAL_KINDS,
+    KIND_LABELS,
+    KINDS,
+    VENDOR_KIND,
+    TimeKind,
+    kind_for,
+)
 from app.resources.validated import costing_entries
 
 router = APIRouter(prefix="/api", tags=["temps passés"])
@@ -56,17 +65,11 @@ def days(half: int | float) -> float:
     return half / 2
 
 
-#: Un samedi ou un dimanche non travaillé (0.5.1, lot 5)
-WEEKEND_REFUSAL = (
-    "Le samedi et le dimanche ne sont pas travaillés dans votre organisation : saisissez ce "
-    "temps sur un jour ouvré"
-)
-
-
 def shown_day(calendar: WorkCalendar, day: date, has_time: bool) -> bool:
-    """Jour montré dans « Ma semaine » et ouvert à la saisie (0.5.1, propriétaire, 28/11) : du
-    lundi au vendredi ; le samedi ou le dimanche s'il porte déjà un temps de la personne ou que
-    le calendrier ouvré de l'organisation le compte travaillé. Ailleurs, la saisie est refusée."""
+    """Jour montré d'emblée dans « Ma semaine » (0.5.1, propriétaire, 28/11) : du lundi au
+    vendredi ; le samedi ou le dimanche s'il porte déjà un temps de la personne ou que le
+    calendrier ouvré de l'organisation le compte travaillé. Les autres se déplient sous
+    « Week-end » et se saisissent avec un type (1.1.8)."""
     return day.weekday() < 5 or has_time or calendar.is_working(day)
 
 
@@ -106,6 +109,9 @@ class TimeIn(BaseModel):
     comment: str | None = Field(default=None, max_length=300)
     #: Facturable au client (lot PB) ; vide : oui sur un projet client, non sinon
     billable: bool | None = None
+    #: Type (1.1.8) : exigé un jour non travaillé (astreinte, heures supplémentaires,
+    #: intervention d'un prestataire) ; vide : `normal`, ou celui du temps déjà saisi
+    kind: TimeKind | None = None
 
 
 class EntryOut(BaseModel):
@@ -114,6 +120,7 @@ class EntryOut(BaseModel):
     remaining_half_days: int | None
     comment: str | None
     billable: bool = False
+    kind: Annotated[str, one_of(*KINDS)] = "normal"
 
 
 class TaskTimeOut(BaseModel):
@@ -133,9 +140,13 @@ class TaskTimeOut(BaseModel):
     client_project: bool = False
     #: Temps validés (0.4.3) : lundis de mes semaines envoyées ou validées sur ce projet
     locked_weeks: list[date] = []
+    #: Jours non travaillés de l'organisation sur les deux dernières semaines (1.1.8) : leur
+    #: saisie exige un type, parmi `kinds` (l'intervention seule pour un prestataire)
+    off_days: list[date] = []
+    kinds: list[Annotated[str, one_of(*EXCEPTIONAL_KINDS)]] = list(EXCEPTIONAL_KINDS)
 
 
-def _task(ctx, task_id: uuid.UUID) -> tuple[Task, Project, object]:
+def _task(ctx, task_id: uuid.UUID) -> tuple[Task, Project, Access]:
     task = ctx.session.get(Task, task_id)
     if task is None or task.tenant_id != ctx.tenant.id or task.kind != TaskKind.task:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Tâche introuvable")
@@ -185,6 +196,21 @@ def _locked_weeks(ctx, project: Project) -> list[date]:
     )
 
 
+def _off_days(ctx, back: int) -> list[date]:
+    """Jours non travaillés de l'organisation, d'aujourd'hui à `back` jours en arrière."""
+    calendar = work_calendar(ctx.tenant)
+    span = (ctx.today - timedelta(days=n) for n in range(back, -1, -1))
+    return [d for d in span if not calendar.is_working(d)]
+
+
+def _kinds(ctx) -> list[str]:
+    """Types qu'une personne saisit un jour non travaillé : l'intervention seule pour un
+    prestataire (son surcoût est dans la commande)."""
+    # Même critère que la saisie (`access.vendor_view`) : le type de compte
+    vendor = ctx.actor.account_type == AccountType.vendor
+    return [VENDOR_KIND] if vendor else list(EXCEPTIONAL_KINDS)
+
+
 def task_time(ctx, task: Task, project: Project, access) -> TaskTimeOut:
     entries = ctx.session.scalars(select(TimeEntry).where(TimeEntry.task_id == task.id)).all()
     mine = sorted((e for e in entries if e.user_id == ctx.user.id), key=lambda e: e.day)
@@ -209,12 +235,15 @@ def task_time(ctx, task: Task, project: Project, access) -> TaskTimeOut:
                 remaining_half_days=e.remaining_half_days,
                 comment=e.comment,
                 billable=bool(e.billable),
+                kind=e.kind or "normal",
             )
             for e in mine[-10:]
         ],
         people=people,
         client_project=bool(project.client_name),
         locked_weeks=_locked_weeks(ctx, project),
+        off_days=_off_days(ctx, 14),
+        kinds=_kinds(ctx),
     )
 
 
@@ -256,10 +285,15 @@ def log_time(body: TimeIn, ctx: Ctx) -> TaskTimeOut:
             TimeEntry.task_id != task.id,
         )
     ).all()
-    if body.half_days and not shown_day(
-        work_calendar(ctx.tenant), body.day, existing is not None or any(others)
-    ):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, WEEKEND_REFUSAL)
+    kind = "normal"
+    if body.half_days:
+        kind = kind_for(
+            work_calendar(ctx.tenant),
+            body.day,
+            body.kind,
+            existing.kind if existing is not None else None,
+            bool(access.vendor_view),
+        )
     if sum(others) + body.half_days > 2:
         raise Refusal(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -291,6 +325,7 @@ def log_time(body: TimeIn, ctx: Ctx) -> TaskTimeOut:
             )
             session.add(existing)
         existing.half_days = body.half_days
+        existing.kind = kind
         existing.comment = (body.comment or "").strip() or None
         existing.remaining_half_days = body.remaining_half_days
         if body.billable is not None:
@@ -330,6 +365,8 @@ class WeekRow(BaseModel):
     locked: bool = False
     #: Préremplissage (0.4.3) : ce que mes affectations prévoient, date ISO → demi-journées
     planned: dict[str, int] = {}
+    #: Type des temps exceptionnels (1.1.8), date ISO → type ; un temps `normal` n'y est pas
+    kinds: dict[str, Annotated[str, one_of(*EXCEPTIONAL_KINDS)]] = {}
 
 
 class WeekState(BaseModel):
@@ -348,6 +385,15 @@ class WeekOut(BaseModel):
     totals: dict[str, int]
     #: État de la semaine sur chaque projet à temps validés où je saisis (0.4.3)
     weeks: list[WeekState] = []
+    #: Jours repliés sous « Week-end » (1.1.8) : le samedi et le dimanche non travaillés et sans
+    #: temps, qui se déplient pour saisir une intervention
+    weekend: list[date] = []
+    #: Jours non travaillés de l'organisation parmi `days` et `weekend` (1.1.8) : leur saisie
+    #: exige un type
+    off_days: list[date] = []
+    #: Types que la personne peut saisir un jour non travaillé : l'intervention seule pour un
+    #: prestataire
+    kinds: list[Annotated[str, one_of(*EXCEPTIONAL_KINDS)]] = list(EXCEPTIONAL_KINDS)
 
 
 @router.get("/me/time", response_model=WeekOut)
@@ -366,11 +412,8 @@ def my_week(ctx: Ctx, start: date | None = None) -> WeekOut:
     # Samedi et dimanche montrés s'ils portent un temps ou sont travaillés (0.5.1, lot 5)
     calendar = work_calendar(ctx.tenant)
     timed_days = {e.day for e in entries}
-    week = [
-        d
-        for d in (monday + timedelta(days=i) for i in range(7))
-        if shown_day(calendar, d, d in timed_days)
-    ]
+    seven = [monday + timedelta(days=i) for i in range(7)]
+    week = [d for d in seven if shown_day(calendar, d, d in timed_days)]
     # Les tâches en retard confiées à d'autres (« À relancer », N16) ne se saisissent pas ici
     task_ids = [
         i.id for i in my_work(ctx) if i.kind == "task" and i.can_update and i.via != "votre projet"
@@ -416,6 +459,11 @@ def my_week(ctx: Ctx, start: date | None = None) -> WeekOut:
                 locked=bool(project.time_validation)
                 and getattr(states.get(project.id), "status", None) in LOCKED,
                 planned=plan.get(task.id, {}),
+                kinds={
+                    e.day.isoformat(): e.kind
+                    for e in entries
+                    if e.task_id == task.id and e.kind in EXCEPTIONAL_KINDS
+                },
             )
         )
     totals = {d.isoformat(): 0 for d in week}
@@ -428,7 +476,8 @@ def my_week(ctx: Ctx, start: date | None = None) -> WeekOut:
         if required
         and d < ctx.today
         and totals[d.isoformat()] < 2
-        and (d.weekday() < 5 or calendar.is_working(d))
+        # Un férié ou une fermeture n'est jamais incomplet (1.1.8, relecture)
+        and calendar.is_working(d)
     ]
     timed = {r.project_id for r in rows if r.validation and any(r.cells.values())}
     weeks = [
@@ -440,7 +489,16 @@ def my_week(ctx: Ctx, start: date | None = None) -> WeekOut:
         )
         for r in {r.project_id: r for r in rows if r.project_id in timed or r.locked}.values()
     ]
-    return WeekOut(days=week, rows=rows, missing=missing, totals=totals, weeks=weeks)
+    return WeekOut(
+        days=week,
+        rows=rows,
+        missing=missing,
+        totals=totals,
+        weeks=weeks,
+        weekend=[d for d in seven if d not in week],
+        off_days=[d for d in seven if not calendar.is_working(d)],
+        kinds=_kinds(ctx),
+    )
 
 
 # --- Synthèse d'un projet ---
@@ -453,6 +511,8 @@ class ProjectTimeRow(BaseModel):
     spent_days: float
     progress: int
     cost: float | None = None
+    #: Dont temps exceptionnel (1.1.8) : saisi un jour non travaillé avec un type
+    exceptional_days: float = 0
 
 
 class SelfApproved(BaseModel):
@@ -471,6 +531,9 @@ class ProjectTimeOut(BaseModel):
     required: bool
     #: Temps facturable (lot PB) : jours et part du temps passé
     billable_days: float = 0
+    #: Dont temps exceptionnel (1.1.8), par type ; coûté au taux normal, sans majoration
+    exceptional_days: float = 0
+    by_kind: dict[Annotated[str, one_of(*EXCEPTIONAL_KINDS)], float] = {}
     #: Projet à temps validés (0.5.0) : jours saisis dont la semaine n'est pas encore validée,
     #: qui ne coûtent pas encore ; vide sans validation des temps
     pending_days: float | None = None
@@ -539,6 +602,9 @@ def project_time(project_id: uuid.UUID, ctx: Ctx) -> ProjectTimeOut:
                 spent_days=sum(days(e.half_days) for e in mine),
                 progress=task.progress or 0,
                 cost=cost_of(mine_costing, rates)[0] if amounts and rates else None,
+                exceptional_days=sum(
+                    days(e.half_days) for e in mine if e.kind in EXCEPTIONAL_KINDS
+                ),
             )
         )
     by_team: dict[str, float] = {}
@@ -546,7 +612,13 @@ def project_time(project_id: uuid.UUID, ctx: Ctx) -> ProjectTimeOut:
         key = "Prestataires" if e.vendor else teams.get(e.team_id, "Sans équipe")
         by_team[key] = by_team.get(key, 0) + days(e.half_days)
     total, unrated = cost_of(costing, rates)
+    by_kind: dict[str, float] = {}
+    for e in entries:
+        if e.kind in EXCEPTIONAL_KINDS:
+            by_kind[e.kind] = by_kind.get(e.kind, 0) + days(e.half_days)
     return ProjectTimeOut(
+        exceptional_days=sum(by_kind.values()),
+        by_kind=dict(sorted(by_kind.items())),
         pending_days=pending if project.time_validation and amounts else None,
         self_approved=_self_approved(ctx, project),
         rows=rows,
@@ -655,8 +727,9 @@ def delete_rate(rate_id: uuid.UUID, ctx: Ctx) -> RatesOut:
 @router.get("/projects/{project_id}/time.csv")
 def project_time_csv(project_id: uuid.UUID, ctx: Ctx, billable: bool = False) -> Response:
     """Temps passés du projet (facturables seuls avec ?billable=true), pour la facturation :
-    date, personne, tâche, jours, facturable, commentaire. Mêmes droits que la lecture des temps ;
-    jamais les taux ni les montants."""
+    date, personne, tâche, jours, facturable, commentaire, puis type (1.1.8, en fin de ligne : les
+    colonnes d'avant gardent leur position). Mêmes droits que la lecture des temps ; jamais les
+    taux ni les montants."""
     access = ctx.access(project_id)
     project = ctx.session.get(Project, project_id)
     if project is None or not access.can_read:
@@ -670,7 +743,7 @@ def project_time_csv(project_id: uuid.UUID, ctx: Ctx, billable: bool = False) ->
     tasks = {task.id: task.name for task in project.tasks}
     # Dans la langue de la personne, comme le classeur du budget (1.0.6, constat 1.0.3)
     lang = lang_of(ctx.user)
-    head = ("Date", "Personne", "Tâche", "Jours", "Facturable", "Commentaire")
+    head = ("Date", "Personne", "Tâche", "Jours", "Facturable", "Commentaire", "Type")
     rows = [[t(lang, h) for h in head]]
     comma = lang != "en"
     for e in sorted(ctx.session.scalars(query), key=lambda e: (e.day, e.person_name)):
@@ -683,6 +756,7 @@ def project_time_csv(project_id: uuid.UUID, ctx: Ctx, billable: bool = False) ->
                 amount.replace(".", ",") if comma else amount,
                 t(lang, "oui" if e.billable else "non"),
                 e.comment or "",
+                t(lang, KIND_LABELS.get(e.kind or "normal", "normal")),
             ]
         )
     if lang == "en":

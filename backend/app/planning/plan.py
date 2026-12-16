@@ -351,6 +351,8 @@ def apply_changes(project_id: uuid.UUID, body: PlanChanges, ctx: Ctx, partial: b
             task.done = update.done
         if update.vendor is not None:
             task.vendor = update.vendor
+        if update.exceptional is not None and task.kind != TaskKind.phase:
+            task.exceptional = update.exceptional
         if "skill_id" in update.model_fields_set and task.kind == TaskKind.task:
             task.skill_id = skill_of(session, tenant, update.skill_id)
         # Dates réelles (0.4.0) : saisies, ou proposées par l'avancement (référence figée)
@@ -476,6 +478,7 @@ def create_task(project_id: uuid.UUID, body: TaskIn, ctx: Ctx):
         milestone_kind=kind,
         due_date=body.start_date if kind and kind != MilestoneKind.internal else None,
         vendor=body.vendor,
+        exceptional=body.exceptional and body.kind != TaskKind.phase,
         progress=0,
         done=False,
         sort_order=_next_order(project, body.parent_id),

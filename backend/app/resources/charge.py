@@ -77,6 +77,9 @@ class WeekLoad(BaseModel):
     #: Charge affectée (j/h) et capacité de la personne (j/h) sur la semaine
     load: float
     capacity: float
+    #: Dont exceptionnel (1.1.8) : interventions exceptionnelles, hors capacité, en plus de
+    #: `load` ; jamais dans la surcharge
+    exceptional: float = 0
 
 
 class PersonWeeks(BaseModel):
@@ -250,6 +253,7 @@ def works_of(ctx: Context, people: dict[uuid.UUID, User]) -> dict[uuid.UUID, lis
         Task.end_date,
         Task.progress,
         Task.effort,
+        Task.exceptional,
     )
     # L'effort saisi se partage au prorata des pourcentages (unités de MS Project) ; sans effort,
     # chacun passe son pourcentage de temps sur la tâche
@@ -262,7 +266,19 @@ def works_of(ctx: Context, people: dict[uuid.UUID, User]) -> dict[uuid.UUID, lis
         .group_by(TaskAssignment.task_id)
         .subquery()
     )
-    for user_id, pct, total, _tid, pid, name, start, end, progress, effort in ctx.session.execute(
+    for (
+        user_id,
+        pct,
+        total,
+        _tid,
+        pid,
+        name,
+        start,
+        end,
+        progress,
+        effort,
+        rare,
+    ) in ctx.session.execute(
         select(TaskAssignment.user_id, TaskAssignment.allocation_pct, totals.c.total, *cols)
         .join(Task, Task.id == TaskAssignment.task_id)
         .join(totals, totals.c.task_id == Task.id)
@@ -275,12 +291,22 @@ def works_of(ctx: Context, people: dict[uuid.UUID, User]) -> dict[uuid.UUID, lis
         )
     ):
         out[user_id].append(
-            Work(start, end, progress or 0, effort, name, pct / (total or pct), pid, pct / 100)
+            Work(
+                start,
+                end,
+                progress or 0,
+                effort,
+                name,
+                pct / (total or pct),
+                pid,
+                pct / 100,
+                bool(rare),
+            )
         )
     # Tâches sans affectation : la personne de la tâche, ou le nom venu d'un import
     by_name = {_key(u.name): uid for uid, u in people.items()}
     assigned = exists().where(TaskAssignment.task_id == Task.id)
-    for _tid, pid, name, start, end, progress, effort, who, owner in ctx.session.execute(
+    for _tid, pid, name, start, end, progress, effort, rare, who, owner in ctx.session.execute(
         select(*cols, Task.assignee_id, Task.owner)
         .join(Project, active)
         .where(
@@ -293,7 +319,9 @@ def works_of(ctx: Context, people: dict[uuid.UUID, User]) -> dict[uuid.UUID, lis
     ):
         uid = who if who in out else by_name.get(_key(owner))
         if uid is not None:
-            out[uid].append(Work(start, end, progress or 0, effort, name, 1.0, pid))
+            out[uid].append(
+                Work(start, end, progress or 0, effort, name, 1.0, pid, exceptional=bool(rare))
+            )
     # Tâches de sprint (Scrum), à 7 h par jour ; sans estimation, la règle du tiers
     for item, sprint in ctx.session.execute(
         select(WorkItem, Sprint)
@@ -430,6 +458,7 @@ def _person(
     calendar: WorkCalendar,
 ) -> PersonWeeks:
     load = weekly.load_weeks(works, base, today, weeks, calendar)
+    rare = weekly.exceptional_weeks(works, base, today, weeks, calendar)
     caps = weekly.capacity_weeks(
         aways, base, today, weeks, cal.pct, cal.reserve, cal.days, calendar=calendar
     )
@@ -440,7 +469,12 @@ def _person(
         work_pct=cal.pct,
         work_days=cal.days,
         weeks=[
-            WeekLoad(week=base + timedelta(weeks=k), load=load[k], capacity=caps[k])
+            WeekLoad(
+                week=base + timedelta(weeks=k),
+                load=load[k],
+                capacity=caps[k],
+                exceptional=rare[k],
+            )
             for k in range(weeks)
         ],
         peak_pct=v.peak_pct,

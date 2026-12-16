@@ -231,7 +231,8 @@ def prefill_week(body: WeekIn, ctx: Ctx) -> PrefillOut:
     from app.resources.timesheet import TimeIn, log_time, my_week
 
     week = my_week(ctx, monday(body.start))
-    days = [d for d in week.days if d <= ctx.today]
+    # Un jour non travaillé se saisit avec un type (1.1.8) : jamais prérempli
+    days = [d for d in week.days if d <= ctx.today and d not in week.off_days]
     tasks = list(
         ctx.session.scalars(select(Task).where(Task.id.in_([r.task_id for r in week.rows])))
     )

@@ -178,10 +178,13 @@ function PersonPanel({ userId, weeks, threshold, mobile }: { userId: string; wee
   const d = detail.data
   if (!d) return null
   const others = d.projects.some((p) => p.project_id === null)
+  // Interventions exceptionnelles (1.1.8) : hors capacité, à part, jamais dans la surcharge
+  const rare = d.weeks.map((w) => w.exceptional ?? 0)
+  const hasRare = rare.some((v) => v > 0)
   return (
     <div className={`flex flex-col gap-3 ${itemBox} px-3 py-2`}>
       {mobile && <WeekCells person={d} threshold={threshold} />}
-      {d.projects.length === 0 ? (
+      {d.projects.length === 0 && !hasRare ? (
         <p className="m-0 text-muted">{tr('Aucune tâche affectée sur cette période.')}</p>
       ) : (
         <div role="region" tabIndex={0} aria-label={tr('Charge de {name} par projet, en jours', { name: d.name })} className="min-w-0 overflow-x-auto">
@@ -218,10 +221,25 @@ function PersonPanel({ userId, weeks, threshold, mobile }: { userId: string; wee
                 )}
               </tr>
             ))}
+            {hasRare && (
+              <tr className="border-t border-dashed border-line-strong text-muted">
+                <th scope="row" className="py-1 pr-3 font-normal italic">{tr('Exceptionnel (hors capacité)')}</th>
+                {mobile ? (
+                  <td className="py-1 text-right font-data">{tr('{n} j', { n: days(rare.reduce((s, v) => s + v, 0)) })}</td>
+                ) : (
+                  rare.map((v, k) => (
+                    <td key={k} className="px-1 py-1 text-right font-data">
+                      {v > 0 ? days(v) : ''}
+                    </td>
+                  ))
+                )}
+              </tr>
+            )}
           </tbody>
         </table>
         </div>
       )}
+      {hasRare && <p className="m-0 text-[length:var(--sl-text-small)] text-muted">{tr('Interventions exceptionnelles : datées un jour non travaillé, elles s’ajoutent à la capacité sans la réduire ni compter dans la surcharge.')}</p>}
       {others && <p className="m-0 text-[length:var(--sl-text-small)] text-muted">{tr('Autres engagements : ses autres projets, ceux que vous ne lisez pas, comptés sans nom pour que la charge reste juste.')}</p>}
       {d.can_set_calendar && <CalendarForm person={d} />}
     </div>

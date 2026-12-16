@@ -50,8 +50,29 @@ def load_weeks(
     weeks: int,
     calendar: WorkCalendar = DEFAULT_CALENDAR,
 ) -> list[float]:
+    """Charge comptée contre la capacité : sans les interventions exceptionnelles (1.1.8)."""
     out = [0.0] * weeks
     for work in works:
+        if work.exceptional:
+            continue
+        for k, v in enumerate(spread_weeks(work, base, today, weeks, calendar)):
+            out[k] += v
+    return [round(x, 1) for x in out]
+
+
+def exceptional_weeks(
+    works: list[Work],
+    base: date,
+    today: date,
+    weeks: int,
+    calendar: WorkCalendar = DEFAULT_CALENDAR,
+) -> list[float]:
+    """« Dont exceptionnel » (1.1.8) : la charge des interventions exceptionnelles, hors
+    capacité, semaine par semaine ; jamais dans la surcharge."""
+    out = [0.0] * weeks
+    for work in works:
+        if not work.exceptional:
+            continue
         for k, v in enumerate(spread_weeks(work, base, today, weeks, calendar)):
             out[k] += v
     return [round(x, 1) for x in out]
@@ -67,6 +88,8 @@ def by_project(
     """La charge de chaque projet, semaine par semaine (le détail d'une personne)."""
     out: dict[uuid.UUID | None, list[float]] = {}
     for work in works:
+        if work.exceptional:
+            continue
         row = out.setdefault(work.project_id, [0.0] * weeks)
         for k, v in enumerate(spread_weeks(work, base, today, weeks, calendar)):
             row[k] += v

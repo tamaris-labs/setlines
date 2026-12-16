@@ -556,10 +556,12 @@ Produit par `backend/scripts/codes_erreur.py` depuis le registre gelé `backend/
 | `timesheet.approve_manager_only` | Seul le responsable du projet valide les temps | Only the project manager approves time |
 | `timesheet.contributors_only` | Les temps passés sont réservés aux contributeurs et au-dessus | Time spent is reserved for contributors and above |
 | `timesheet.entry_forbidden` | Saisie du temps non permise | Time entry not allowed |
+| `timesheet.kind_working_day` | Le type d'intervention ne se saisit qu'un jour non travaillé | The type of intervention is only entered on a non-working day |
 | `timesheet.nothing_to_send` | Rien à envoyer : aucun temps cette semaine sur un projet à temps validés, ou semaine déjà envoyée | Nothing to send: no time this week on a project with approved time, or week already sent |
 | `timesheet.project_forbidden` | Vos droits sur ce projet ne permettent pas de saisir des temps | Your rights on this project do not allow entering time |
+| `timesheet.vendor_kind` | Un prestataire saisit une intervention, pas une astreinte ni des heures supplémentaires | A contractor enters an intervention, not on-call time or overtime |
 | `timesheet.week_locked` | Semaine envoyée ou validée : ce temps ne se modifie plus. Demandez au responsable du projet de vous la renvoyer | Week sent or approved: this time can no longer be changed. Ask the project manager to return it to you |
-| `timesheet.weekend` | Le samedi et le dimanche ne sont pas travaillés dans votre organisation : saisissez ce temps sur un jour ouvré | Saturday and Sunday are not working days in your organisation: enter this time on a working day |
+| `timesheet.weekend` | Ce jour n'est pas travaillé dans votre organisation : indiquez le type d'intervention | This day is not a working day in your organisation: give the type of intervention |
 | `token.missing` | Jeton d'accès requis (Authorization: Bearer …) | Access token required (Authorization: Bearer …) |
 | `token.networks_missing` | Outil interne sans OAuth : l'administration doit d'abord déclarer les réseaux | Internal tool without OAuth: the administrator must first declare the networks |
 | `token.not_found` | Jeton introuvable | Token not found |

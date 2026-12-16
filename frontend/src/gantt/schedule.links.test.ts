@@ -116,3 +116,17 @@ describe('déplacement groupé et dates réelles (0.4.0)', () => {
     expect(plain.actualStart).toBeUndefined()
   })
 })
+
+describe('intervention exceptionnelle (1.1.8, jumelle de backend/tests/test_interventions.py)', () => {
+  it('garde son samedi quand une tâche ordinaire passe au lundi', () => {
+    // A finit le vendredi (jour 4) ; samedi = jour 5, lundi = jour 7
+    const tasks: Task[] = [
+      { id: 'a', name: 'Préparation', start: 0, duration: 5, deps: [] },
+      { id: 'x', name: 'Bascule', start: 1, duration: 1, deps: ['a'], exceptional: true },
+      { id: 'r', name: 'Recette', start: 1, duration: 1, deps: ['a'] },
+    ]
+    const out = propagate(tasks, CAL)
+    expect([get(out, 'x').start, get(out, 'x').duration]).toEqual([5, 1])
+    expect(get(out, 'r').start).toBe(7)
+  })
+})

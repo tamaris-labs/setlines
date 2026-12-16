@@ -481,9 +481,11 @@ def test_weekend_time_is_refused_unless_already_there(db, as_user, today):
     project, task = m365_task(thomas, "Retour d'expérience")
     saturday = "2026-11-21"
     refused = thomas.put("/api/time", json={"task_id": task["id"], "day": saturday, "half_days": 2})
-    assert refused.status_code == 422 and "samedi et le dimanche" in refused.json()["detail"]
+    # Sans type depuis la 1.1.8 (étude interventions exceptionnelles)
+    assert refused.status_code == 422 and "type d'intervention" in refused.json()["detail"]
     week = thomas.get("/api/me/time?start=2026-11-16").json()
     assert week["days"] == ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20"]
+    assert week["weekend"] == ["2026-11-21", "2026-11-22"]
     # Un temps déjà saisi un samedi (avant la 0.5.1) se montre et se corrige
     with db() as s:
         user = s.scalar(select(User).where(User.name == "Thomas Roux"))
@@ -498,9 +500,19 @@ def test_weekend_time_is_refused_unless_already_there(db, as_user, today):
     assert "2026-11-21" not in week["missing"]
     fixed = thomas.put("/api/time", json={"task_id": task["id"], "day": saturday, "half_days": 2})
     assert fixed.status_code == 200, fixed.text
+    # Le temps d'avant la 1.1.8 garde son type « normal »
+    assert next(e for e in fixed.json()["mine"] if e["day"] == saturday)["kind"] == "normal"
     # Effacer reste toujours possible
     assert thomas.put("/api/time", json={"task_id": task["id"], "day": saturday,
                                          "half_days": 0}).status_code == 200  # fmt: skip
+
+
+def test_a_weekday_holiday_is_never_missing(as_user, today):
+    """1.1.8 (relecture) : un férié en semaine est non travaillé, jamais incomplet."""
+    today.set(date(2026, 11, 13))  # un vendredi ; le mercredi 11 novembre est férié
+    week = as_user("Thomas Roux").get("/api/me/time?start=2026-11-09").json()
+    assert "2026-11-11" in week["off_days"] and "2026-11-11" in week["days"]
+    assert "2026-11-11" not in week["missing"]
 
 
 def test_demo_has_a_programme_ap_with_a_carryover(as_user):

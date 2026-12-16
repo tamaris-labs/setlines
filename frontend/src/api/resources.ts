@@ -116,6 +116,10 @@ export interface TeamDetail {
   can_set_allocation: boolean
 }
 
+/** Type d'un temps (1.1.8) : un jour non travaillé en exige un autre que `normal` */
+export type TimeKind = 'normal' | 'on_call' | 'overtime' | 'intervention'
+export type ExceptionalKind = Exclude<TimeKind, 'normal'>
+
 export interface TaskTime {
   task_id: string
   spent_days: number
@@ -124,12 +128,15 @@ export interface TaskTime {
   progress: number
   required: boolean
   can_log: boolean
-  mine: { day: string; half_days: number; remaining_half_days: number | null; comment: string | null; billable?: boolean }[]
+  mine: { day: string; half_days: number; remaining_half_days: number | null; comment: string | null; billable?: boolean; kind?: TimeKind }[]
   people: { name: string; days: number }[] | null
   /** Projet client (lot PB) : le temps est proposé facturable */
   client_project?: boolean
   /** Temps validés (0.4.3) : lundis de mes semaines envoyées ou validées sur ce projet */
   locked_weeks?: string[]
+  /** Jours non travaillés des deux dernières semaines : la saisie exige un type (1.1.8) */
+  off_days?: string[]
+  kinds?: ExceptionalKind[]
 }
 
 export interface TimeWeekRow {
@@ -144,6 +151,8 @@ export interface TimeWeekRow {
   locked?: boolean
   /** Ce que mes affectations prévoient (préremplissage, 0.4.3) */
   planned?: Record<string, number>
+  /** Type des temps exceptionnels (1.1.8), date → type */
+  kinds?: Record<string, ExceptionalKind>
 }
 
 /** État de ma semaine sur un projet à temps validés (0.4.3) */
@@ -161,6 +170,12 @@ export interface TimeWeek {
   missing: string[]
   totals: Record<string, number>
   weeks?: WeekState[]
+  /** Jours repliés sous « Week-end » (1.1.8) */
+  weekend?: string[]
+  /** Jours non travaillés de l'organisation : leur saisie exige un type (1.1.8) */
+  off_days?: string[]
+  /** Types permis un jour non travaillé : l'intervention seule pour un prestataire */
+  kinds?: ExceptionalKind[]
 }
 
 /** Semaine envoyée, à valider par le responsable du projet (0.4.3) */
@@ -247,7 +262,7 @@ export interface AbsenceImport {
 }
 
 export interface ProjectTime {
-  rows: { task_id: string; task: string; planned_days: number | null; spent_days: number; progress: number; cost: number | null }[]
+  rows: { task_id: string; task: string; planned_days: number | null; spent_days: number; progress: number; cost: number | null; exceptional_days?: number }[]
   spent_days: number
   by_team: { team: string; days: number }[]
   cost: number | null
@@ -256,6 +271,9 @@ export interface ProjectTime {
   required: boolean
   /** Temps facturable (lot PB) */
   billable_days?: number
+  /** Dont temps exceptionnel (1.1.8), et par type */
+  exceptional_days?: number
+  by_kind?: Partial<Record<ExceptionalKind, number>>
   /** Projet à temps validés (0.5.0) : jours non encore validés, qui ne coûtent pas encore */
   pending_days?: number | null
   /** Semaines validées par la personne qui les a saisies (0.5.0) : signalées */
@@ -272,6 +290,8 @@ export interface WeekLoad {
   week: string
   load: number
   capacity: number
+  /** Dont exceptionnel (1.1.8) : hors capacité, jamais dans la surcharge */
+  exceptional?: number
 }
 
 /** Charge d'une personne semaine par semaine, tous projets confondus (0.4.2) */
@@ -373,7 +393,7 @@ export const resourcesApi = {
   time: {
     task: (taskId: string) => request<TaskTime>(`/tasks/${taskId}/time`),
     /** Saisir, corriger ou effacer (0) une journée ; reste à faire en demi-journées, facultatif */
-    log: (body: { task_id: string; day: string; half_days: number; remaining_half_days?: number | null; comment?: string | null; billable?: boolean | null }) =>
+    log: (body: { task_id: string; day: string; half_days: number; remaining_half_days?: number | null; comment?: string | null; billable?: boolean | null; kind?: TimeKind | null }) =>
       request<TaskTime>('/time', send('PUT', body)),
     week: (start?: string) => request<TimeWeek>(start ? `/me/time?start=${start}` : '/me/time'),
     project: (projectId: string) => request<ProjectTime>(`/projects/${projectId}/time`),

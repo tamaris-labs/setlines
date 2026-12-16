@@ -59,6 +59,12 @@ EN: dict[str, str] = {
     "Commentaire": "Comment",
     "oui": "yes",
     "non": "no",
+    # Type du temps (1.1.8)
+    "Type": "Type",
+    "normal": "normal",
+    "astreinte": "on-call",
+    "heures supplémentaires": "overtime",
+    "intervention": "intervention",
     # --- Notifications : titres ---
     "D-{number} : {subject}": "D-{number}: {subject}",
     "D-{number} : nouvelle demande": "D-{number}: new request",

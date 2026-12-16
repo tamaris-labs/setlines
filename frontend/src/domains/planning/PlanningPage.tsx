@@ -24,6 +24,7 @@ import { readExtra, storeExtra, type ExtraKey } from '../../gantt/sheetColumns'
 import { dateOf, dayOf, newTaskDay } from '../../gantt/adapter'
 import { assigneeOptions } from '../../gantt/assignees'
 import { GanttChart, type Scale } from '../../gantt/GanttChart'
+import { EXCEPTIONAL_STRIPES } from '../../gantt/GanttMarks'
 import { brokenMilestones, end, type Task } from '../../gantt/schedule'
 import { usePlan } from '../../gantt/usePlan'
 import { day, localToday } from '../../lib/format'
@@ -318,6 +319,13 @@ export function ProjectPlanPage({ id, embedded = false }: { id: string; embedded
         <p data-reference-legend className="m-0 flex items-center gap-2 text-[length:var(--sl-text-min)] text-muted">
           <span aria-hidden="true" className="inline-block h-1 w-6 rounded-full bg-line-strong" />
           {tr('Référence du lancement sous chaque barre ; à droite, l’écart de fin en jours.')}
+        </p>
+      )}
+      {/* Intervention exceptionnelle (1.1.8) : ce que disent les rayures et la pastille */}
+      {!compact && !listOnly && tasks.some((t) => t.exceptional) && (
+        <p data-exceptional-legend className="m-0 flex items-center gap-2 text-[length:var(--sl-text-min)] text-muted">
+          <span aria-hidden="true" className="inline-block h-2 w-6 rounded-full" style={{ background: EXCEPTIONAL_STRIPES }} />
+          {tr('Except. : intervention exceptionnelle, datée même un jour non travaillé, comptée hors capacité.')}
         </p>
       )}
 

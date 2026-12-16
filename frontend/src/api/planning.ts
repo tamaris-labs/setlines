@@ -49,6 +49,8 @@ export interface PlanTask {
   milestone_kind: MilestoneKind | null
   due_date: string | null
   vendor: boolean
+  /** Intervention exceptionnelle (1.1.8) : jours calendaires, charge hors capacité */
+  exceptional?: boolean
   company_id: string | null
   sort_order: number
   protected: boolean
@@ -130,7 +132,7 @@ export interface Plan {
 }
 
 export interface PlanChanges {
-  updates: { id: string; version?: number; name?: string; description?: string; start_date?: string; end_date?: string; progress?: number; board_column?: string; assignee_id?: string; unassign?: boolean; labels?: string[]; effort?: number; actual_start?: string | null; actual_end?: string | null; assignments?: AssignmentOut[]; skill_id?: string | null }[]
+  updates: { id: string; version?: number; name?: string; description?: string; start_date?: string; end_date?: string; progress?: number; board_column?: string; assignee_id?: string; unassign?: boolean; labels?: string[]; effort?: number; actual_start?: string | null; actual_end?: string | null; assignments?: AssignmentOut[]; skill_id?: string | null; exceptional?: boolean }[]
   add_dependencies: { predecessor_id: string; successor_id: string; link_type?: LinkType; lag_days?: number }[]
   remove_dependencies: string[]
   label?: string

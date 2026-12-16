@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { IconCheck } from '@tabler/icons-react'
 
 import { api, type AssignmentOut } from '../api'
+import { notifyError } from '../lib/apiError'
 import { cn } from '../lib/cn'
 import { day, pct } from '../lib/format'
 import { storePlan } from '../lib/planCache'
@@ -20,6 +21,7 @@ import { RichText } from './ui/RichText'
 import { RichTextEditor } from './ui/RichTextEditor'
 import { Dialog, DialogContent } from './ui/Dialog'
 import { Combobox } from './ui/Combobox'
+import { Checkbox } from './ui/Field'
 import { toast } from './ui/toast'
 import { SavedMark } from './ui/SavedMark'
 import { useMobile } from '../lib/breakpoint'
@@ -166,6 +168,7 @@ export function TaskSheet({ task, canUpdate, canEdit = false, onClose, inPlannin
           <TaskLabels projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />
           {(task.kind ?? 'task') === 'task' && <TaskAssignee projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
           {(task.kind ?? 'task') === 'task' && <TaskEffort projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
+          {(task.kind ?? 'task') !== 'phase' && <TaskExceptional projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
           {!hidden.has('skills') && (task.kind ?? 'task') === 'task' && <TaskSkill projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
           <div className="border-b border-line px-5 py-4">
             <TaskLines projectId={task.projectId} holder={{ task_id: task.id }} canUpdate={canUpdate} canDelete={canEdit} label={tr('Sous-tâches')} />
@@ -368,6 +371,46 @@ function TaskEffort({ projectId, taskId, name, canEdit }: { projectId: string; t
         </>
       ) : (
         <span className="font-data">{tr('{n} jours', { n: effort })}</span>
+      )}
+    </section>
+  )
+}
+
+/**
+ * Intervention exceptionnelle (1.1.8) : une tâche ou un jalon daté un week-end ou un jour de
+ * fermeture garde ses dates et pèse hors capacité. Qui modifie le planning coche la case ; les
+ * autres lisent la mention si elle est posée.
+ */
+function TaskExceptional({ projectId, taskId, name, canEdit }: { projectId: string; taskId: string; name: string; canEdit: boolean }) {
+  const qc = useQueryClient()
+  const plan = useQuery({ queryKey: ['plan', projectId], queryFn: () => api.plan.get(projectId) })
+  const on = Boolean(plan.data?.tasks.find((t) => t.id === taskId)?.exceptional)
+  const save = useMutation({
+    mutationKey: ['fiche', taskId],
+    mutationFn: (exceptional: boolean) => api.plan.apply(projectId, { updates: [{ id: taskId, exceptional }], add_dependencies: [], remove_dependencies: [], label: tr('Intervention exceptionnelle « {name} »', { name }) }),
+    onSuccess: (next) => {
+      storePlan(qc, projectId, next)
+      qc.invalidateQueries({ queryKey: ['teams'] })
+      qc.invalidateQueries({ queryKey: ['load'] })
+    },
+    onError: (e: Error) => notifyError(e),
+  })
+  if (!plan.data || (!canEdit && !on)) return null
+  return (
+    <section aria-label={tr('Intervention exceptionnelle')} className="flex flex-col gap-1 border-b border-line px-5 py-3">
+      {canEdit ? (
+        <Checkbox
+          label={tr('Intervention exceptionnelle (jour non travaillé)')}
+          checked={on}
+          disabled={save.isPending}
+          onChange={(checked) => save.mutate(checked)}
+          hint={tr('Ses dates restent telles quelles, même un week-end ; sa charge est comptée hors capacité.')}
+        />
+      ) : (
+        <>
+          <span className="text-[length:var(--sl-text-small)]">{tr('Intervention exceptionnelle (jour non travaillé)')}</span>
+          <span className="text-[length:var(--sl-text-min)] text-muted">{tr('Ses dates restent telles quelles, même un week-end ; sa charge est comptée hors capacité.')}</span>
+        </>
       )}
     </section>
   )

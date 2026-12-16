@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useContext, useState } from 'react'
 
-import { api, type TimeWeek, type TimeWeekRow } from '../../api'
+import { api, type ExceptionalKind, type TimeWeek, type TimeWeekRow } from '../../api'
+import { TimeKindPicker } from '../../components/TimeKindPicker'
 import { cn } from '../../lib/cn'
 import { ToggleButton } from '../../components/ui/ToggleButton'
 import { day as frDay, localToday } from '../../lib/format'
-import { daysLabel, halfLabel, mondayOf, nextHalf, nextWorkday, toSend, visibleToManager, weekIsEmpty, weekStatusLabel } from '../../lib/timesheet'
+import { daysLabel, halfLabel, kindLabel, kindShort, kindToSend, mondayOf, nextHalf, nextWorkday, stepDay, toSend, visibleToManager, weekIsEmpty, weekStatusLabel } from '../../lib/timesheet'
 import { Button } from '../../components/ui/Button'
 import { Card, CardHeader, InFold, cardBox } from '../../components/ui/Card'
 import { FoldButton, useFold } from '../../components/ui/Fold'
@@ -25,6 +26,10 @@ const today = () => localToday()
  * ligne est verrouillée ; renvoyée, le motif s'affiche. « Préremplir » reprend mes affectations
  * dans les cases vides. Au téléphone, une journée à l'écran, ½ ou 1 en grand, jour précédent et
  * suivant.
+ *
+ * Jours non travaillés (1.1.8) : le samedi et le dimanche sans temps se replient sous
+ * « Week-end ». Un jour non travaillé (week-end, férié, fermeture) se saisit avec un type
+ * (astreinte, heures supplémentaires, intervention d'un prestataire), choisi au-dessus du tableau.
  */
 const MY_WEEK_ROWS = 3
 const hasTime = (cells: Record<string, number>) => Object.values(cells).some((v) => v > 0)
@@ -62,10 +67,12 @@ function WeekStates({ w, start, now }: { w: TimeWeek; start: string; now: string
   )
 }
 
-function Cell({ row, d, w, onSet, pending }: { row: TimeWeekRow; d: string; w: TimeWeek; onSet: (half: number) => void; pending: boolean }) {
+function Cell({ row, d, w, onSet, pending, chosen }: { row: TimeWeekRow; d: string; w: TimeWeek; onSet: (half: number) => void; pending: boolean; chosen: ExceptionalKind }) {
   const half = row.cells[d] ?? 0
   const future = d > today()
   const locked = Boolean(row.locked)
+  const kind = row.kinds?.[d]
+  const what = kind ? `${halfLabel(half)}, ${kindLabel(kind).toLowerCase()}` : halfLabel(half)
   return (
     <button
       type="button"
@@ -75,10 +82,20 @@ function Cell({ row, d, w, onSet, pending }: { row: TimeWeekRow; d: string; w: T
       aria-disabled={pending || undefined}
       aria-label={
         locked
-          ? tr('{task}, {frDay} : {halfLabel}, semaine envoyée', { task: row.task, frDay: frDay(d, false), halfLabel: halfLabel(half) })
-          : tr('{task}, {frDay} : {halfLabel}. Appuyer pour changer, Suppr pour effacer', { task: row.task, frDay: frDay(d, false), halfLabel: halfLabel(half) })
+          ? tr('{task}, {frDay} : {halfLabel}, semaine envoyée', { task: row.task, frDay: frDay(d, false), halfLabel: what })
+          : tr('{task}, {frDay} : {halfLabel}. Appuyer pour changer, Suppr pour effacer', { task: row.task, frDay: frDay(d, false), halfLabel: what })
       }
-      title={locked ? tr('Semaine envoyée ou validée : elle ne change plus') : half ? tr('Cliquer pour changer · Suppr pour effacer') : undefined}
+      title={
+        locked
+          ? tr('Semaine envoyée ou validée : elle ne change plus')
+          : kind
+            ? `${kindLabel(kind)} · ${tr('Cliquer pour changer · Suppr pour effacer')}`
+            : half
+              ? tr('Cliquer pour changer · Suppr pour effacer')
+              : w.off_days?.includes(d)
+                ? tr('Jour non travaillé : saisi comme {kind}', { kind: kindLabel(chosen).toLowerCase() })
+                : undefined
+      }
       onClick={() => !pending && onSet(nextHalf(half, 2 - ((w.totals[d] ?? 0) - half)))}
       onKeyDown={(e) => {
         if ((e.key === 'Delete' || e.key === 'Backspace') && half > 0 && !pending && !locked) {
@@ -88,31 +105,42 @@ function Cell({ row, d, w, onSet, pending }: { row: TimeWeekRow; d: string; w: T
       }}
       className={cn(
         'h-10 w-full rounded-ui-sm border text-[length:var(--sl-text-small)] transition-colors max-lg:h-[var(--sl-target-min)]',
-        half === 2 ? 'border-accent bg-accent text-accent-ink' : half === 1 ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-surface text-muted hover:bg-sunken',
+        half === 2 ? 'bg-accent text-accent-ink' : half === 1 ? 'bg-accent-soft text-accent' : 'bg-surface text-muted hover:bg-sunken',
+        // Temps typé (1.1.8) : bordure pointillée et marque courte, pas la seule couleur
+        kind ? 'border-2 border-dashed border-line-strong' : half ? 'border-accent' : 'border-line',
         (future || locked) && 'opacity-50',
       )}
     >
       {half === 2 ? daysLabel(1) : half === 1 ? '½' : ''}
+      {kind && <span aria-hidden="true" className="ml-1 font-semibold">{kindShort(kind)}</span>}
     </button>
   )
 }
 
 /** Téléphone : une journée, chaque tâche avec ½ et 1 en grand, veille et lendemain ouvrés. */
-function DayView({ w, current, setCurrent, onSet, pending }: { w: TimeWeek; current: string; setCurrent: (d: string) => void; onSet: (taskId: string, d: string, half: number) => void; pending: boolean }) {
+function DayView({ w, current, setCurrent, onSet, pending, kind, setKind }: { w: TimeWeek; current: string; setCurrent: (d: string) => void; onSet: (taskId: string, d: string, half: number) => void; pending: boolean; kind: ExceptionalKind; setKind: (k: ExceptionalKind) => void }) {
   const total = w.totals[current] ?? 0
+  const saturday = (w.weekend ?? [])[0]
+  const off = w.off_days?.includes(current)
   return (
     <div className="flex flex-col gap-2 px-4 pb-3">
       <div className="flex items-center justify-between gap-2">
-        <Button size="sm" variant="ghost" aria-label={tr('Jour précédent')} onClick={() => setCurrent(nextWorkday(current, -1))}>
+        <Button size="sm" variant="ghost" aria-label={tr('Jour précédent')} onClick={() => setCurrent(stepDay(current, -1))}>
           ‹
         </Button>
         <span className="font-semibold">
           {frDay(current, false)} · <span className="font-data">{daysLabel(total / 2)}</span>
         </span>
-        <Button size="sm" variant="ghost" aria-label={tr('Jour suivant')} disabled={current >= today()} onClick={() => setCurrent(nextWorkday(current, 1))}>
+        <Button size="sm" variant="ghost" aria-label={tr('Jour suivant')} disabled={current >= today()} onClick={() => setCurrent(stepDay(current, 1))}>
           ›
         </Button>
       </div>
+      {saturday && saturday <= today() && !w.weekend?.includes(current) && (
+        <Button size="sm" variant="ghost" onClick={() => setCurrent(saturday)}>
+          {tr('Week-end')}
+        </Button>
+      )}
+      {off && <TimeKindPicker kinds={w.kinds ?? ['on_call', 'overtime', 'intervention']} value={kind} onChange={setKind} />}
       <ul className="m-0 flex list-none flex-col p-0">
         {w.rows.map((r) => {
           const half = r.cells[current] ?? 0
@@ -121,7 +149,7 @@ function DayView({ w, current, setCurrent, onSet, pending }: { w: TimeWeek; curr
             <li key={r.task_id} className="flex items-center justify-between gap-3 border-t border-line py-2">
               <span className="min-w-0">
                 <span className="block font-medium [overflow-wrap:anywhere]">{r.task}</span>
-                <span className="text-[length:var(--sl-text-min)] text-muted">{r.project}{r.locked ? ` · ${tr('semaine verrouillée')}` : ''}</span>
+                <span className="text-[length:var(--sl-text-min)] text-muted">{r.project}{r.locked ? ` · ${tr('semaine verrouillée')}` : ''}{r.kinds?.[current] ? ` · ${kindLabel(r.kinds[current])}` : ''}</span>
               </span>
               <span className="flex shrink-0 gap-2" role="group" aria-label={r.task}>
                 {[1, 2].map((h) => (
@@ -159,8 +187,10 @@ export function MyWeek({ fold = false }: { fold?: boolean }) {
   // Au téléphone, la semaine suit le jour affiché
   const shownStart = fold ? mondayOf(current) : start
   const q = useQuery({ queryKey: ['me', 'time', shownStart], queryFn: () => api.time.week(shownStart) })
+  const [weekend, setWeekend] = useState(false)
+  const [chosen, setChosen] = useState<ExceptionalKind | null>(null)
   const save = useMutation({
-    mutationFn: (v: { task_id: string; day: string; half_days: number }) => api.time.log(v),
+    mutationFn: (v: { task_id: string; day: string; half_days: number; kind?: string }) => api.time.log({ ...v, kind: v.kind as ExceptionalKind | undefined }),
     onSuccess: (_, v) => {
       qc.invalidateQueries({ queryKey: ['me', 'time'] })
       qc.invalidateQueries({ queryKey: ['time', v.task_id] })
@@ -183,6 +213,12 @@ export function MyWeek({ fold = false }: { fold?: boolean }) {
   const shownRows = useFold(rows, MY_WEEK_ROWS, Math.max(MY_WEEK_ROWS, rows.filter((r) => hasTime(r.cells)).length))
   if (!w || weekIsEmpty(w.rows.length, shownStart, today())) return null
   const now = today()
+  const kind: ExceptionalKind = chosen && (w.kinds ?? []).includes(chosen) ? chosen : (w.kinds?.[0] ?? 'on_call')
+  // Le week-end replié se déplie sous « Week-end » (1.1.8)
+  const days = weekend ? [...w.days, ...(w.weekend ?? [])].sort() : w.days
+  const offShown = days.some((d) => w.off_days?.includes(d))
+  const setCell = (r: TimeWeekRow, d: string, half_days: number) =>
+    save.mutate({ task_id: r.task_id, day: d, half_days, kind: kindToSend(w.off_days, d, r.kinds?.[d], (r.cells[d] ?? 0) > 0, kind) })
   const pending = toSend(w.weeks)
   const actions = (
     <span className="flex flex-wrap gap-2 px-5 pb-3 max-lg:px-4">
@@ -206,6 +242,11 @@ export function MyWeek({ fold = false }: { fold?: boolean }) {
         actions={
           fold ? undefined : (
             <span className="flex gap-1">
+              {(w.weekend?.length ?? 0) > 0 && (
+                <ToggleButton pressed={weekend} onPressedChange={setWeekend}>
+                  {tr('Week-end')}
+                </ToggleButton>
+              )}
               <Button size="sm" variant="ghost" aria-label={tr('Semaine précédente')} onClick={() => setStart(mondayOf(start, -1))}>
                 ‹
               </Button>
@@ -218,18 +259,35 @@ export function MyWeek({ fold = false }: { fold?: boolean }) {
       />
       <WeekStates w={w} start={shownStart} now={now} />
       {fold ? (
-        <DayView w={w} current={current} setCurrent={setCurrent} pending={save.isPending} onSet={(task_id, d, half_days) => save.mutate({ task_id, day: d, half_days })} />
+        <DayView
+          w={w}
+          current={current}
+          setCurrent={setCurrent}
+          pending={save.isPending}
+          kind={kind}
+          setKind={setChosen}
+          onSet={(task_id, d, half_days) => {
+            const r = w.rows.find((x) => x.task_id === task_id)
+            if (r) setCell(r, d, half_days)
+          }}
+        />
       ) : (
         <>
+          {offShown && (
+            <div className="px-5 pb-2">
+              <TimeKindPicker kinds={w.kinds ?? ['on_call', 'overtime', 'intervention']} value={kind} onChange={setChosen} hint={tr('S’applique aux cases vides des jours marqués « non travaillé ».')} />
+            </div>
+          )}
           <div role="region" tabIndex={0} aria-label={tr('Temps de la semaine, défilant')} className="overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-[length:var(--sl-text-small)]">
               <caption className="sr-only">{tr('Temps de la semaine')}</caption>
               <thead>
                 <tr className="text-[length:var(--sl-text-min)] text-muted">
                   <th className="px-5 py-2 text-left font-normal">{tr('Tâche')}</th>
-                  {w.days.map((d) => (
+                  {days.map((d) => (
                     <th key={d} className={cn('w-20 px-1 py-2 font-normal', w.missing.includes(d) && 'text-swell')}>
                       {frDay(d, false)}
+                      {w.off_days?.includes(d) && <span className="block">{tr('non travaillé')}</span>}
                     </th>
                   ))}
                 </tr>
@@ -241,16 +299,16 @@ export function MyWeek({ fold = false }: { fold?: boolean }) {
                       <span className="block font-medium">{r.task}</span>
                       <span className="text-[length:var(--sl-text-min)] text-muted">{r.project}</span>
                     </td>
-                    {w.days.map((d) => (
+                    {days.map((d) => (
                       <td key={d} className="px-1 py-1.5 text-center">
-                        <Cell row={r} d={d} w={w} pending={save.isPending} onSet={(half_days) => save.mutate({ task_id: r.task_id, day: d, half_days })} />
+                        <Cell row={r} d={d} w={w} chosen={kind} pending={save.isPending} onSet={(half_days) => setCell(r, d, half_days)} />
                       </td>
                     ))}
                   </tr>
                 ))}
                 <tr className="border-t border-line text-[length:var(--sl-text-small)] text-muted">
                   <td className="px-5 py-2">{tr('Total')}</td>
-                  {w.days.map((d) => (
+                  {days.map((d) => (
                     <td key={d} className={cn('py-2 text-center font-data', w.missing.includes(d) && 'font-semibold text-swell')}>
                       {daysLabel((w.totals[d] ?? 0) / 2)}
                     </td>

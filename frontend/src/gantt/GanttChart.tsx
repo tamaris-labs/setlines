@@ -26,7 +26,7 @@ import { clampLabelWidth, defaultLabelWidth, LABEL_MIN, readLabelWidth, storeLab
 import { durationLabel, parsePredecessors, predecessorText } from './sheetInput'
 import { clampColumn, fitSheet, readChosen, sheetColumns, storeChosen, type Chosen, type ExtraKey, type SheetKey } from './sheetColumns'
 import { SheetCells, SheetHeader, useEscapeClears, type SheetSource } from './SheetCells'
-import { MilestoneMark, PhaseMark } from './GanttMarks'
+import { EXCEPTIONAL_STRIPES, MilestoneMark, PhaseMark, VENDOR_STRIPES } from './GanttMarks'
 import { dayMonthShort, monthsShort, tr } from '../lib/i18n'
 import { scrollBehavior } from '../lib/motion'
 import { itemBox } from '../components/ui/Card' // le cadre du Gantt n'est pas une section : jamais aplati en Registre
@@ -614,6 +614,7 @@ export function GanttChart(props: GanttProps) {
                   {/* Au doigt, la marque céderait sa place au nom : les hachures et le menu « … » la portent */}
                   {props.mine?.has(task.id) && <span className="shrink-0 rounded-full bg-accent px-1.5 text-[length:var(--sl-text-min)] font-semibold text-accent-ink" title={tr('Une de vos tâches')}>{tr('Moi')}</span>}
                   {!compact && task.vendor && <span className="shrink-0 rounded-full border border-line-strong px-1.5 text-[length:var(--sl-text-min)] text-muted pointer-coarse:hidden" title={tr('Confiée à un prestataire')}>{tr('Presta.')}</span>}
+                  {!compact && task.exceptional && <span className="shrink-0 rounded-full border border-dashed border-line-strong px-1.5 text-[length:var(--sl-text-min)] text-muted pointer-coarse:hidden" title={tr('Intervention exceptionnelle (jour non travaillé)')}><span aria-hidden="true">{tr('Except.')}</span><span className="sr-only">{tr('Intervention exceptionnelle')}</span></span>}
                   {/* Au survol, les commandes se posent sur la fin du nom : la marque s'efface au lieu d'être recouverte (P28) */}
                   {broken && <span className="shrink-0 rounded-full bg-rough/12 px-1.5 text-[length:var(--sl-text-min)] font-medium text-rough group-hover/row:opacity-0 pointer-coarse:group-hover/row:opacity-100">{tr('Dépassée')}</span>}
                   {/* Au doigt (tablette, téléphone), le nom passe avant les commandes : elles sont
@@ -743,7 +744,7 @@ export function GanttChart(props: GanttProps) {
                       <button
                         type="button"
                         data-task-id={task.id}
-                        aria-label={((a) => (readOnly ? tr('{name}, du {fmt} au {fmt2}, {duration} jours.', a) : tr('{name}, du {fmt} au {fmt2}, {duration} jours. Entrée pour ouvrir, flèches pour déplacer, Maj et flèches pour la durée, Espace pour choisir.', a)))({ name: task.name, fmt: fmt(task.start), fmt2: fmt(end(task) - 1), duration: task.duration }) + (isCritical ? ` ${tr('Sur le chemin critique.')}` : '')}
+                        aria-label={((a) => (readOnly ? tr('{name}, du {fmt} au {fmt2}, {duration} jours.', a) : tr('{name}, du {fmt} au {fmt2}, {duration} jours. Entrée pour ouvrir, flèches pour déplacer, Maj et flèches pour la durée, Espace pour choisir.', a)))({ name: task.name, fmt: fmt(task.start), fmt2: fmt(end(task) - 1), duration: task.duration }) + (isCritical ? ` ${tr('Sur le chemin critique.')}` : '') + (task.exceptional ? ` ${tr('Intervention exceptionnelle.')}` : '')}
                         aria-pressed={selected.size ? selected.has(task.id) : undefined} data-critical={isCritical || undefined}
                         onPointerDown={(e) => begin(e, task, 'move')}
                         onPointerMove={track}
@@ -754,9 +755,7 @@ export function GanttChart(props: GanttProps) {
                         title={props.onOpenThread && !compact ? tr('Double-clic : ouvrir la fiche') : undefined}
                         className={cn('sl-gantt-task absolute inset-0 overflow-hidden rounded-full', grab, selected.has(task.id) ? 'ring-2 ring-ink' : (dragging || props.mine?.has(task.id)) && 'ring-2 ring-accent')}
                         style={{
-                          background: task.vendor
-                            ? 'repeating-linear-gradient(135deg, var(--sl-accent-soft) 0 6px, var(--sl-sunken) 6px 12px)'
-                            : 'var(--sl-accent-soft)',
+                          background: task.exceptional ? EXCEPTIONAL_STRIPES : task.vendor ? VENDOR_STRIPES : 'var(--sl-accent-soft)',
                           outline: isCritical ? '2px solid var(--sl-rough)' : undefined,
                           outlineOffset: 1,
                         }}

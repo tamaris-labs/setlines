@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { api } from '../api'
+import { api, type ExceptionalKind } from '../api'
 import { cn } from '../lib/cn'
 import { day as frDay } from '../lib/format'
-import { lastWorkdays, halfLabel, daysLabel } from '../lib/timesheet'
+import { lastWorkdays, halfLabel, daysLabel, kindLabel, kindToSend } from '../lib/timesheet'
+import { TimeKindPicker } from './TimeKindPicker'
 import { Badge } from './ui/Badge'
 import { Button } from './ui/Button'
 import { Input } from './ui/Field'
@@ -13,7 +14,8 @@ import { tr } from '../lib/i18n'
 
 /**
  * Temps passés sur une tâche (lot U) : à la demi-journée, sans validation. Le reste à faire,
- * facultatif, met à jour l'avancement (passé ÷ (passé + reste)).
+ * facultatif, met à jour l'avancement (passé ÷ (passé + reste)). Un jour non travaillé (férié,
+ * fermeture) se saisit avec un type (1.1.8).
  */
 export function TimePanel({ taskId, projectId }: { taskId: string; projectId: string }) {
   const qc = useQueryClient()
@@ -24,6 +26,10 @@ export function TimePanel({ taskId, projectId }: { taskId: string; projectId: st
   const [comment, setComment] = useState('')
   /** Facturable (lot PB) : choix explicite, sinon celui du jour ou du projet client */
   const [billable, setBillable] = useState<boolean | null>(null)
+  const [chosen, setChosen] = useState<ExceptionalKind | null>(null)
+  const kinds: ExceptionalKind[] = q.data?.kinds ?? ['on_call', 'overtime', 'intervention']
+  const kind: ExceptionalKind = chosen && kinds.includes(chosen) ? chosen : (kinds[0] ?? 'on_call')
+  const held = q.data?.mine.find((e) => e.day === day)
   const save = useMutation({
     mutationFn: (half: number) =>
       api.time.log({
@@ -33,6 +39,7 @@ export function TimePanel({ taskId, projectId }: { taskId: string; projectId: st
         remaining_half_days: remaining === '' ? null : Math.round(Number(remaining.replace(',', '.')) * 2),
         comment: comment.trim() || null,
         billable: billable ?? undefined,
+        kind: kindToSend(q.data?.off_days, day, held?.kind, !!held?.half_days, kind) as ExceptionalKind | undefined,
       }),
     onSuccess: (out, half) => {
       qc.setQueryData(['time', taskId], out)
@@ -76,11 +83,17 @@ export function TimePanel({ taskId, projectId }: { taskId: string; projectId: st
                   )}
                 >
                   {frDay(d, false)}
-                  <span className="text-[length:var(--sl-text-min)] text-muted">{half ? halfLabel(half) : '—'}</span>
+                  <span className="text-[length:var(--sl-text-min)] text-muted">{half ? halfLabel(half) : t.off_days?.includes(d) ? tr('non travaillé') : '—'}</span>
                 </button>
               )
             })}
           </div>
+          {t.off_days?.includes(day) &&
+            (entry?.half_days ? (
+              <p className="m-0 text-[length:var(--sl-text-small)] text-muted">{tr('Jour non travaillé : saisi comme {kind}', { kind: kindLabel(entry.kind ?? 'normal').toLowerCase() })}</p>
+            ) : (
+              <TimeKindPicker kinds={kinds} value={kind} onChange={setChosen} />
+            ))}
           <div className="flex flex-wrap items-end gap-2">
             <label className="flex flex-col gap-1 text-[length:var(--sl-text-small)] text-muted">{tr('Reste à faire (jours, facultatif)')}<Input inputMode="decimal" placeholder={tr('ex. 3,5')} value={remaining} onChange={(e) => setRemaining(e.target.value)} className="w-32" />
             </label>

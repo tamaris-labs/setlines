@@ -16,6 +16,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -74,6 +75,9 @@ class Task(Coded, Base):
     )
     due_date: Mapped[date | None] = mapped_column(Date)
     vendor: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: Intervention exceptionnelle (1.1.8) : ses dates sont des jours calendaires, même un
+    #: week-end ou un jour de fermeture ; sa charge est comptée hors capacité
+    exceptional: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # Personne responsable (texte libre ou courriel, venu d'un import) et équipe chargée de la tâche
     owner: Mapped[str | None] = mapped_column(String(120))
     # Effort en jours/homme ; vide : un jour/homme par jour ouvré de la tâche

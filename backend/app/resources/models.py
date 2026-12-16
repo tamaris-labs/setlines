@@ -96,6 +96,10 @@ class TimeEntry(Base):
     comment: Mapped[str | None] = mapped_column(String(300))
     #: Temps facturable au client (lot PB, rc.20) ; proposé par défaut sur un projet client
     billable: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    #: Type du temps (1.1.8, docs/etudes/interventions-exceptionnelles.md) : `normal`, ou bien
+    #: `on_call` (astreinte), `overtime` (heures supplémentaires), `intervention` (prestataire),
+    #: exigé un jour non travaillé de l'organisation ; coûté au taux normal, sans majoration
+    kind: Mapped[str] = mapped_column(String(20), default="normal", server_default="normal")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_now, onupdate=_now

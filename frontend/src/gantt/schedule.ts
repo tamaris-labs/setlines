@@ -42,6 +42,8 @@ export interface Task {
   /** Date due d'un jalon protégé ; le dépasser déclenche une alerte. */
   due?: number
   vendor?: boolean
+  /** Intervention exceptionnelle (1.1.8) : jours calendaires, même un week-end */
+  exceptional?: boolean
   progress?: number
   /** Référence figée au lancement (N17) : premier jour et lendemain du dernier (jalon : égaux) */
   refStart?: number
@@ -69,7 +71,7 @@ function earliestStart(
   calendar: WorkCalendar | null,
   length = 1,
 ): number {
-  const worked = task.milestone ? null : calendar
+  const worked = task.milestone || task.exceptional ? null : calendar
   let best: number | undefined
   for (const [pred, link] of preds) {
     const anchor = link.type[0] === 'S' ? pred.start : end(pred)
@@ -157,7 +159,8 @@ export function propagate(
     })
     if (!preds.length) continue
     // Calendrier ouvré (P15) : une tâche poussée démarre un jour ouvré et garde sa durée en jours ouvrés
-    const worked = current.milestone ? null : calendar
+    // Une intervention exceptionnelle (1.1.8) se décale en jours calendaires
+    const worked = current.milestone || current.exceptional ? null : calendar
     const length = worked ? workingLength(worked, current.start, current.start + current.duration - 1) : 1
     const earliest = earliestStart(current, preds, calendar, length)
     if (current.start < earliest) {

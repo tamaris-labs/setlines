@@ -152,7 +152,8 @@ def task_profile(
 ) -> dict[str, list[float]]:
     profile: dict[str, list[float]] = {}
     for task in project.tasks:
-        if task.kind != TaskKind.task or task.team_id is None or task.vendor:
+        # Intervention exceptionnelle (1.1.8) : hors capacité, elle ne pèse pas sur l'équipe
+        if task.kind != TaskKind.task or task.team_id is None or task.vendor or task.exceptional:
             continue
         if (task.progress or 0) >= 100:
             continue

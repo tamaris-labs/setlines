@@ -295,6 +295,6 @@ FROZEN = {
     "resources/charge.py": 4,
     "resources/demand.py": 1,
     "resources/teams.py": 10,
-    "resources/timesheet.py": 11,
+    "resources/timesheet.py": 10,
     "risks/cross_risks.py": 4,
 }

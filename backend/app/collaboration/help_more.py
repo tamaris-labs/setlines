@@ -168,12 +168,21 @@ MORE: list[dict[str, Any]] = [
     },
     {
         "id": "temps-week-end",
-        "title": "Temps saisi un samedi ou un dimanche",
-        "tags": "temps week-end samedi dimanche jour non ouvré calendrier semaine",
-        "body": "« Ma semaine » montre le samedi et le dimanche quand l'organisation les "
-        "travaille (calendrier) ou quand du temps y est déjà saisi. Sinon, une saisie ce "
-        "jour-là est refusée : reportez-la sur un jour ouvré. Ces jours ne comptent jamais "
-        "comme incomplets.",
+        "title": "Intervention un week-end ou un jour de fermeture",
+        "tags": "temps week-end samedi dimanche férié fermeture jour non travaillé astreinte "
+        "heures supplémentaires intervention exceptionnelle prestataire type calendrier",
+        "body": "Un samedi, un dimanche, un férié ou un jour de fermeture de l'organisation se "
+        "saisit avec un **type** : astreinte, heures supplémentaires, ou intervention "
+        "pour un prestataire, qui n'a que ce choix. Dans « Ma semaine », le samedi et "
+        "le dimanche sont repliés sous **Week-end** ; dépliés, la liste **Type pour un "
+        "jour non travaillé** dit le type des cases que vous remplissez. Ce temps est "
+        "coûté au taux normal de l'équipe, sans majoration ; Setlines ne fait pas la "
+        "paie, l'export CSV des temps du projet porte le type de chaque ligne. Au "
+        "planning, qui modifie le projet coche **Intervention exceptionnelle (jour non "
+        "travaillé)** dans la fiche d'une tâche ou d'un jalon : ses dates restent "
+        "telles quelles, même un week-end, la barre est rayée et sa charge est comptée "
+        "hors capacité, sur la ligne « dont exceptionnel ». Ces jours ne comptent "
+        "jamais comme incomplets.",
         "link": "#/tableau-de-bord",
         "members_only": True,
         "module": "time",

@@ -50,6 +50,8 @@ class TaskOut(BaseModel):
     milestone_kind: MilestoneKind | None
     due_date: date | None
     vendor: bool
+    #: Intervention exceptionnelle (1.1.8) : dates en jours calendaires, charge hors capacité
+    exceptional: bool = False
     company_id: uuid.UUID | None
     owner: str | None = None
     team_id: uuid.UUID | None = None
@@ -139,6 +141,8 @@ class TaskUpdate(BaseModel):
     progress: int | None = Field(default=None, ge=0, le=100)
     done: bool | None = None
     vendor: bool | None = None
+    #: Intervention exceptionnelle (1.1.8) : qui modifie le planning du projet
+    exceptional: bool | None = None
     #: Colonne du Kanban ; l'avancement suit l'étape de la colonne
     board_column: str | None = Field(default=None, min_length=1, max_length=40)
     #: Personne affectée (cycle en V : le chef de projet affecte) ; `unassign` la retire
@@ -185,6 +189,7 @@ class TaskIn(BaseModel):
     end_date: date | None = None
     milestone_kind: MilestoneKind | None = None
     vendor: bool = False
+    exceptional: bool = False
     #: Colonne du Kanban où la carte est créée (l'avancement suit son étape)
     board_column: str | None = Field(default=None, max_length=40)
     reason: str | None = Field(default=None, max_length=300)

@@ -553,7 +553,7 @@ CODES: dict[str, str] = {
     "Indiquez le motif : le projet est lancé, sa référence est figée": "baseline.reason_missing",
     "Projet terminé ou arrêté : lecture seule. Rouvrez-le pour le modifier": "project.closed_read_only",
     "Complétez d'abord la demande : la pastille « à compléter » nomme ce qui manque (Direction, échéance souhaitée ou bénéfice attendu)": "request.incomplete",
-    "Le samedi et le dimanche ne sont pas travaillés dans votre organisation : saisissez ce temps sur un jour ouvré": "timesheet.weekend",
+    "Ce jour n'est pas travaillé dans votre organisation : indiquez le type d'intervention": "timesheet.weekend",
     "L'assistant de la démonstration est réservé aux testeurs invités": "assistant.demo_reserved_testers",
     "Réservé à l’équipe du projet : un prestataire n’y a pas accès": "project.vendor_no_access",
     "Connectez-vous à cette organisation : la connexion unique ne vaut que pour la sienne": "sso.other_organisation",
@@ -589,4 +589,6 @@ CODES: dict[str, str] = {
     "Fichier attendu": "network_folder.file_expected",
     "Le serveur n'est pas réglé pour le dossier réseau : voir le guide d'installation": "network_folder.server_not_ready",
     "Ce nom Windows est déjà celui d'un autre membre": "network_folder.name_taken",
+    "Le type d'intervention ne se saisit qu'un jour non travaillé": "timesheet.kind_working_day",
+    "Un prestataire saisit une intervention, pas une astreinte ni des heures supplémentaires": "timesheet.vendor_kind",
 }

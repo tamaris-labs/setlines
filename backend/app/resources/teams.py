@@ -535,6 +535,7 @@ def _person_works(ctx: Context, user: User, readable: _Readable) -> list[workloa
                 share,
                 t.project_id,
                 rate,
+                bool(t.exceptional),
             )
         )
     # Tâches de sprint (Scrum) : sur les jours du sprint, en cours ou prévu, à 7 h par jour ;
@@ -647,7 +648,8 @@ def _pool(ctx: Context, team: Team, members, is_lead: bool, readable: _Readable)
         if project is None or ctx.access(t.project_id).vendor_view:
             continue
         label = f"{t.name} · {project.name}"
-        works.append(workload.Work(t.start_date, t.end_date, t.progress or 0, t.effort, label))
+        span = (t.start_date, t.end_date, t.progress or 0, t.effort, label)
+        works.append(workload.Work(*span, exceptional=bool(t.exceptional)))
     return _spread(ctx, works)
 
 
