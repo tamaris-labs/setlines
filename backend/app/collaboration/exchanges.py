@@ -498,6 +498,7 @@ def _ask_point(
                 urgent=urgent,
                 project_id=t.id,
                 thread=(t.kind, t.id),
+                code=t.code,
             )
             is not None
         )

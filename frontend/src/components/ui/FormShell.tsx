@@ -19,6 +19,7 @@ import { DIALOG_CLOSE } from './dialogClasses'
 import { ErrorNotice } from './ErrorNotice'
 import { onToaster, useFocusOrigin } from './focusOrigin'
 import { FormIssuesContext, useFormIssue } from './formContext'
+import { CodedName } from './CodeMark'
 
 export { useFormIssue }
 
@@ -38,6 +39,8 @@ export interface FormShellProps {
   onClose: () => void
   /** Le seul titre. Il nomme la fenêtre pour les lecteurs d'écran, même avec titleSlot */
   title: string
+  /** Code court de l'objet de la fiche (1.2.0) : devant le titre, sur deux lignes au plus */
+  code?: string | null
   /** Fiche dont le titre se modifie : le champ remplace le titre affiché */
   titleSlot?: ReactNode
   description?: ReactNode
@@ -301,7 +304,8 @@ const PANEL: Record<'side' | 'center', string> = {
 }
 
 export function FormShell(props: FormShellProps) {
-  const { variant, open = true, title, titleSlot, description, children } = props
+  const { variant, open = true, title, titleSlot, description, children, code } = props
+  const named = code ? <CodedName code={code} name={title} lines={2} /> : title
   const shell = useShell(props)
   const mobile = useMediaQuery(FULL_SCREEN_FORM_QUERY)
   const restoreFocus = useFocusOrigin(variant === 'page' ? true : open)
@@ -379,7 +383,7 @@ export function FormShell(props: FormShellProps) {
           <div className={cn('flex shrink-0 items-start gap-2 border-b border-line px-[var(--sl-dialog-pad)] pt-[var(--sl-dialog-pad)] pb-3', variant === 'side' ? 'max-sm:pt-[calc(var(--sl-dialog-pad)+var(--sl-safe-top))]' : 'max-md:pt-[calc(var(--sl-dialog-pad)+var(--sl-safe-top))]')}>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <RadixDialog.Title ref={heading} tabIndex={-1} className={cn(TITLE, titleSlot && 'sr-only', 'outline-none')}>
-                {title}
+                {named}
               </RadixDialog.Title>
               {titleSlot}
               {description ? (

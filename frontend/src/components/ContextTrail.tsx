@@ -8,6 +8,7 @@ import { tr } from '../lib/i18n'
 import { shownLink, useHidden } from '../lib/modules'
 import { useMe } from '../lib/session'
 import { cardBox } from './ui/Card'
+import { CodeMark } from './ui/CodeMark'
 
 const KIND: Record<ContextStep['kind'], string> = {
   request: tr('Demande'),
@@ -59,10 +60,12 @@ export function ContextTrail({
             {s.weather && <WeatherIcon weather={s.weather} size={16} />}
             {s.link ? (
               <a href={s.link} className="inline-block max-w-[18rem] truncate py-0.5 text-ink no-underline hover:text-accent hover:underline" title={s.detail ?? undefined}>
+                <CodeMark code={s.code} />
                 {s.label}
               </a>
             ) : (
               <span className="max-w-[18rem] truncate font-semibold" title={s.detail ?? undefined}>
+                <CodeMark code={s.code} />
                 {s.label}
               </span>
             )}
@@ -78,6 +81,7 @@ export function ContextTrail({
                 {m.kind === 'decision' ? tr('Décision') : tr('Arbitrage {v}', { v: ARBITRATION[m.status ?? ''] ?? '' })}
               </span>
               <a href={to(m.link) ?? undefined} className="min-w-0 flex-1 truncate py-1 text-ink no-underline hover:text-accent" title={m.text}>
+                <CodeMark code={m.code} />
                 {m.text}
               </a>
               {m.on && <span className="shrink-0 text-muted">{day(m.on, false)}</span>}

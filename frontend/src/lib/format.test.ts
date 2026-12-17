@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest'
 
-import { addDays, day, daysBetween, dotted, euros, localDay, localToday, nextMonday, otherYear } from './format'
+import { addDays, day, daysBetween, decimal, dotted, euros, localDay, localToday, nextMonday, otherYear } from './format'
 import { setLangForTests } from './i18n'
 
 describe('format', () => {
   it('colle le point médian au morceau qui le suit, jamais seul en fin de ligne', () => {
     expect(dotted(['A', null, 'B', false, 'C'])).toBe('A · B · C')
     expect(dotted([null])).toBe('')
+  })
+
+  it('écrit un nombre décimal à la langue de l’écran (« 32,2 jours », 1.2.0)', () => {
+    expect(decimal(32.2)).toBe('32,2')
+    expect(decimal(32)).toBe('32')
+    setLangForTests('en')
+    expect(decimal(32.25, 1)).toBe('32.3')
+    setLangForTests('fr')
   })
 
   it('formate les montants', () => {

@@ -103,6 +103,8 @@ export interface ThreadNode {
   kind: 'request' | 'project' | 'phase' | 'task' | 'milestone' | 'story' | 'action' | 'decision'
   relation: 'declared' | 'computed' | 'here'
   id: string
+  /** Code court (1.2.0) ; la demande l'a déjà dans son titre */
+  code?: string | null
   title: string
   detail: string | null
   late: boolean
@@ -330,13 +332,14 @@ export interface PublicShareFiles {
 
 export interface SearchResults {
   /** Tâches, jalons, cartes et stories des projets lisibles (absent d'une ancienne API) */
-  tasks?: { id: string; project_id: string; project: string; name: string; kind: 'task' | 'milestone' | 'story' }[]
+  tasks?: { id: string; project_id: string; project: string; name: string; kind: 'task' | 'milestone' | 'story'; code?: string | null }[]
   messages: { id: string; project_id: string; project: string; author: string; excerpt: string; created_at: string; target_type: string; target_id: string }[]
   files: { id: string; project_id: string; project: string; filename: string; url: string; created_at: string }[]
 }
 
 export interface ContextStep {
   kind: 'request' | 'program' | 'project' | 'lot' | 'task' | 'milestone'
+  code?: string | null
   label: string
   detail: string | null
   link: string | null
@@ -345,6 +348,7 @@ export interface ContextStep {
 
 export interface ContextMark {
   kind: 'decision' | 'arbitration'
+  code?: string | null
   text: string
   on: string | null
   status: string | null

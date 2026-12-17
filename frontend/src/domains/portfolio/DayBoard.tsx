@@ -218,7 +218,7 @@ export function SeaGrid({ mine }: { /** Qui ne pilote pas le portefeuille : ses 
         {leaves.map((p, i) => (
           <li key={p.id} style={{ '--i': i } as CSSProperties}>
             {p.masked ? (
-              <span className="sl-sea-cell" data-weather="masked" title={tr('Projet confidentiel')} />
+              <span role="img" className="sl-sea-cell" data-weather="masked" title={tr('Projet confidentiel, réservé à son équipe')} aria-label={tr('Projet confidentiel, réservé à son équipe')} />
             ) : (
               <a href={projectPath(p.id)} className="sl-sea-cell" data-weather={p.weather ?? 'calm'} title={`${p.name} · ${weatherLabel[p.weather ?? 'calm']}`} aria-label={`${p.name}, ${weatherLabel[p.weather ?? 'calm']}`} />
             )}

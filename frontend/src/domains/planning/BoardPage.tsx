@@ -156,7 +156,7 @@ export function BoardPage({ id }: { id: string }) {
 
   const access = plan.access
   const sheetTask = sheetId ? plan.tasks.find((t) => t.id === sheetId) : undefined
-  const sheet: SheetTask | null = sheetTask ? { id: sheetTask.id, name: sheetTask.name, projectId: id, project: plan.project_name, progress: sheetTask.progress, start: sheetTask.start_date, end: sheetTask.end_date, kind: sheetTask.kind } : null
+  const sheet: SheetTask | null = sheetTask ? { id: sheetTask.id, name: sheetTask.name, projectId: id, project: plan.project_name, progress: sheetTask.progress, start: sheetTask.start_date, end: sheetTask.end_date, kind: sheetTask.kind, code: sheetTask.code, has_start: sheetTask.has_start } : null
   const canMove = (t: PlanTask) =>
     access.can_edit ||
     (access.can_update_progress && (!access.vendor_view || (Boolean(me?.company) && t.company_id === me?.company?.id)))
@@ -491,7 +491,7 @@ function CardView({
       onKeyDown={movable ? onKeyDown : undefined}
       aria-label={tr('{name}, échéance {day}, {progress} %{v}{v2}', { name: t.name, day: day(t.end_date), progress: t.progress, v: card.late ? tr(', en retard') : '', v2: movable ? tr('. Flèches gauche et droite pour changer de colonne, haut et bas pour parcourir') : '' })}
       className={cn(
-        `flex flex-col gap-2 ${itemBox} p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[transform,box-shadow,opacity] duration-200`,
+        `flex flex-col gap-2 ${itemBox} p-3 shadow-[var(--sl-shadow-rest)] transition-[transform,box-shadow,opacity] duration-200`,
         movable && 'cursor-grab hover:-translate-y-px hover:shadow-pop active:cursor-grabbing',
         dragging && 'opacity-40',
         landed && 'sl-landed',

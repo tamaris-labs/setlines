@@ -31,6 +31,7 @@ import { dayMonthShort, monthsShort, tr } from '../lib/i18n'
 import { scrollBehavior } from '../lib/motion'
 import { itemBox } from '../components/ui/Card' // le cadre du Gantt n'est pas une section : jamais aplati en Registre
 import { CodeMark } from '../components/ui/CodeMark'
+import { coded } from '../lib/codes'
 export type Scale = 'day' | 'week' | 'month'
 const PX: Record<Scale, number> = { day: 28, week: 10, month: 3.6 }
 /** Colonne des libellés au téléphone : réduite pour laisser voir les barres (sur ordinateur, voir labelColumn). */
@@ -592,7 +593,7 @@ export function GanttChart(props: GanttProps) {
                       {collapsed.has(task.id) || directionView ? '▸' : '▾'}
                     </button>
                   )}
-                  {task.milestone && <span aria-hidden="true" className="h-2 w-2 shrink-0 rotate-45" style={{ background: task.protected ? 'var(--sl-ink)' : 'var(--sl-accent)' }} />}{!compact && <CodeMark code={task.code} className="text-[length:var(--sl-text-min)] pointer-coarse:hidden" />}
+                  {task.milestone && <span aria-hidden="true" className="h-2 w-2 shrink-0 rotate-45" style={{ background: task.protected ? 'var(--sl-ink)' : 'var(--sl-accent)' }} />}<CodeMark fixed={!compact} code={task.code} className="text-[length:var(--sl-text-min)] pointer-coarse:hidden" />
                   {compact ? (
                     task.isPhase ? (
                       <span className="min-w-0 flex-1 truncate" title={task.name}>{task.name}</span>
@@ -713,7 +714,7 @@ export function GanttChart(props: GanttProps) {
                     <button
                       type="button"
                       data-task-id={task.id}
-                      aria-label={tr('Jalon {name}, {fmt}{v}', { name: task.name, fmt: fmt(task.start), v: task.protected ? tr(', date protégée au {fmt}', { fmt: fmt(task.due ?? task.start) }) : '' })}
+                      aria-label={tr('Jalon {name}, {fmt}{v}', { name: coded(task), fmt: fmt(task.start), v: task.protected ? tr(', date protégée au {fmt}', { fmt: fmt(task.due ?? task.start) }) : '' })}
                       onPointerDown={(e) => begin(e, task, 'move')}
                       onPointerMove={track}
                       onPointerUp={finish}
@@ -729,7 +730,7 @@ export function GanttChart(props: GanttProps) {
                     <button
                       type="button"
                       data-task-id={task.id}
-                      aria-label={tr('Phase {name}, du {fmt} au {fmt2}', { name: task.name, fmt: fmt(task.start), fmt2: fmt(end(task) - 1) })}
+                      aria-label={tr('Phase {name}, du {fmt} au {fmt2}', { name: coded(task), fmt: fmt(task.start), fmt2: fmt(end(task) - 1) })}
                       onPointerDown={(e) => begin(e, task, 'phase')}
                       onPointerMove={track}
                       onPointerUp={finish}
@@ -744,7 +745,7 @@ export function GanttChart(props: GanttProps) {
                       <button
                         type="button"
                         data-task-id={task.id}
-                        aria-label={((a) => (readOnly ? tr('{name}, du {fmt} au {fmt2}, {duration} jours.', a) : tr('{name}, du {fmt} au {fmt2}, {duration} jours. Entrée pour ouvrir, flèches pour déplacer, Maj et flèches pour la durée, Espace pour choisir.', a)))({ name: task.name, fmt: fmt(task.start), fmt2: fmt(end(task) - 1), duration: task.duration }) + (isCritical ? ` ${tr('Sur le chemin critique.')}` : '') + (task.exceptional ? ` ${tr('Intervention exceptionnelle.')}` : '')}
+                        aria-label={((a) => (readOnly ? tr('{name}, du {fmt} au {fmt2}, {duration} jours.', a) : tr('{name}, du {fmt} au {fmt2}, {duration} jours. Entrée pour ouvrir, flèches pour déplacer, Maj et flèches pour la durée, Espace pour choisir.', a)))({ name: coded(task), fmt: fmt(task.start), fmt2: fmt(end(task) - 1), duration: task.duration }) + (isCritical ? ` ${tr('Sur le chemin critique.')}` : '') + (task.exceptional ? ` ${tr('Intervention exceptionnelle.')}` : '')}
                         aria-pressed={selected.size ? selected.has(task.id) : undefined} data-critical={isCritical || undefined}
                         onPointerDown={(e) => begin(e, task, 'move')}
                         onPointerMove={track}
@@ -780,7 +781,7 @@ export function GanttChart(props: GanttProps) {
                   {/* Téléphone : le nom suit la barre, la colonne de gauche étant étroite */}
                   {compact && !task.isPhase && (
                     <span aria-hidden="true" className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-[length:var(--sl-text-min)] whitespace-nowrap text-muted" style={{ left: (task.milestone ? task.start : end(task)) * px + (task.milestone ? 12 : 6) }}>
-                      {task.name}
+                      {coded(task)}
                     </span>
                   )}
                   {dragging && (

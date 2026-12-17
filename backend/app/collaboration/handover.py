@@ -29,7 +29,7 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 
-from app.arbitrage.escalation import can_receive
+from app.arbitrage.escalation import can_arbitrate
 from app.arbitrage.reassign import reassign
 from app.collaboration.notify import access_of, notify
 from app.collaboration.timesheet_reminders import unsent_weeks
@@ -291,7 +291,7 @@ def _give(ctx, settings, item: ItemRef, giver: Membership, to: Membership, allow
         title = f"action « {action.text[:80]} »"
     elif item.kind == "arbitration":
         r = session.get(ArbitrationRequest, item.id)
-        if to.user_id == r.requester_id or not can_receive(ctx, to.user_id, project.id):
+        if to.user_id == r.requester_id or not can_arbitrate(ctx, to.user_id, project.id):
             raise _refuse(f"{to.user.name} ne peut pas recevoir cet arbitrage")
         reassign(ctx, settings, r, project, to)
         title = f"arbitrage « {r.question[:80]} »"

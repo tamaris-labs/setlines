@@ -18,7 +18,8 @@ from sqlalchemy import select
 
 from app.core.auth import Ctx
 from app.core.cells import workbook_bytes
-from app.core.i18n import plural
+from app.core.i18n import lang_of, plural
+from app.core.i18n import t as say
 from app.core.refusals import too_large
 from app.models import Membership, Method, TaskKind, Team, TrackingMode
 from app.planning.assignments import assign_imported, parse_owner
@@ -78,7 +79,10 @@ def preview(ctx: Ctx, file: UploadFile = File(...)) -> ImportPreview:  # noqa: B
         rows=[[_show(v) for v in row] for row in table.rows[:10]],
         row_count=len(table.rows),
         mapping=suggest_mapping(table.headers),
-        fields=[{"key": k, "label": v, "required": k in REQUIRED} for k, v in FIELDS.items()],
+        fields=[
+            {"key": k, "label": say(lang_of(ctx.user), v), "required": k in REQUIRED}
+            for k, v in FIELDS.items()
+        ],
         source=table.source,
     )
 

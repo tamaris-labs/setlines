@@ -838,6 +838,7 @@ def search(q: str, ctx: Ctx) -> dict:
         "tasks": [
             {
                 "id": str(t.id),
+                "code": t.code,
                 "project_id": str(t.project_id),
                 "project": readable[t.project_id],
                 "name": t.name,
@@ -848,6 +849,7 @@ def search(q: str, ctx: Ctx) -> dict:
         + [
             {
                 "id": str(st.id),
+                "code": st.code,
                 "project_id": str(st.project_id),
                 "project": readable[st.project_id],
                 "name": st.title,

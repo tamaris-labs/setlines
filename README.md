@@ -30,7 +30,8 @@ libre sous la Licence publique de l'Union européenne (EUPL 1.2).
 
 Une **version Pro** ajoute des fonctions pour les
 grandes organisations (stockage Microsoft 365 et Google Drive, lien avec le dépôt de code et
-Jira, provisionnement SCIM, webhooks, rapports programmés, export PowerPoint…). Elle n'est pas dans ce dépôt.
+Jira, provisionnement SCIM, webhooks, rapports programmés, export PowerPoint…). Elle n'est pas dans ce dépôt : son kit et sa licence sont remis par l'éditeur. Pour l'obtenir ou
+l'essayer : [setlines.fr, page Contact](https://setlines.fr/contact.html?objet=commercial).
 
 ## Essayer en local
 

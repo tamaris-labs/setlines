@@ -461,7 +461,7 @@ export function DashboardPage() {
   // Un élu a sa délégation : la phrase la compte, avec la semaine qu'il lit (week.ts), pas toute la collectivité
   const delegation = mineWeek.data?.kind === 'delegation' && wholePortfolio && mineWeek.data.projects.length > 0 ? mineWeek.data : null
   const lead = dashboardLead({
-    portfolio: dayBoard && has('counts') ? delegation ? { total: delegation.projects.length, rough: delegation.weather.rough, protectedRisk: delegation.projects.filter((w) => w.protected_milestone_at_risk).length, scope: true, delegation: true } : { total: wholePortfolio ? (d.counts.portfolio as number) : d.counts.scope, rough: d.counts.rough, protectedRisk: d.counts.protected_risk, scope: !wholePortfolio } : null,
+    portfolio: dayBoard && has('counts') ? delegation ? { total: delegation.projects.length, rough: delegation.weather.rough, protectedRisk: delegation.projects.filter((w) => w.protected_milestone_at_risk).length, scope: true, delegation: true, whole: d.counts.portfolio as number } : { total: wholePortfolio ? (d.counts.portfolio as number) : d.counts.scope, rough: d.counts.rough, protectedRisk: d.counts.protected_risk, scope: !wholePortfolio } : null,
     arbitrations: { count: myArbitrations.length, late: lateArbitrations.length, lateSince: lateArbitrations.map((r) => r.due_date).sort()[0] },
     work: { late: split.todo.filter((w) => w.late).length, chase: split.chase.length },
     nextMilestoneDays: nextMilestone ? daysBetween(today, nextMilestone.date) : null,

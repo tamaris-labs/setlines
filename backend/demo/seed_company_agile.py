@@ -381,7 +381,7 @@ def _code_link(
                 task_id=task.id,
                 kind=kind,
                 external_id=ident,
-                title=title.replace("{ref}", task_ref(task.id)),
+                title=title.replace("{ref}", task_ref(task)),
                 url=f"{web}/{path}/{ident.lstrip('#')}",
                 state=state,
                 occurred_at=_at(today - timedelta(days=ago), 15),

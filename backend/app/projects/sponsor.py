@@ -175,6 +175,7 @@ def after_gap(ctx: Context, project: Project, reason: str) -> ArbitrationRequest
         link=_link(project.id, r.id),
         urgent=True,
         project_id=project.id,
+        code=project.code,
     )
     return r
 
@@ -190,6 +191,7 @@ def alert_sponsor(
     title: str,
     body: str,
     author_id: uuid.UUID | None = None,
+    code: str | None = None,
 ) -> bool:
     """Prévient le commanditaire d'un de ses projets (météo en grosse mer, date protégée qui
     glisse) : cloche et courriel urgent. Jamais s'il est l'auteur du changement, ni s'il ne peut
@@ -214,6 +216,8 @@ def alert_sponsor(
         link=f"#/projets/{project.id}",
         urgent=True,
         project_id=project.id,
+        # Objet du courriel : le code de l'objet en cause (jalon), sinon celui du projet (1.2.0)
+        code=code or project.code,
     )
     return made is not None
 

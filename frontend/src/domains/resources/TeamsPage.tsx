@@ -34,7 +34,7 @@ import { notifyWithUndo, toast } from '../../components/ui/toast'
 import { useHashTick } from '../../components/SideNav'
 import { cn } from '../../lib/cn'
 import { download } from '../../lib/download'
-import { day, localToday, pct as asPercent } from '../../lib/format'
+import { day, decimal, localToday, pct as asPercent } from '../../lib/format'
 import { lang, locale, tr } from '../../lib/i18n'
 import { loadTone } from '../../lib/peak'
 import { loadPercent, teamsLead } from '../../lib/teamsLead'
@@ -254,7 +254,7 @@ function TeamView({ team }: { team: TeamDetail }) {
       {/* Le retour vers la liste est dans la barre (fil d'Ariane, 0.7.2) ; la phrase garde le service et la capacité */}
       <ScreenHeader
         title={team.name}
-        note={[team.org_unit, month ? tr('capacité nette du mois : {n} jours', { n: month.capacity }) : null].filter(Boolean).join(' · ') || undefined}
+        note={[team.org_unit, month ? tr('capacité nette du mois : {n} jours', { n: decimal(month.capacity) }) : null].filter(Boolean).join(' · ') || undefined}
         secondary={[
           ...choices.map((g) => ({ label: tr('Regrouper par {x}', { x: groupLabel[g].toLowerCase() }), onSelect: () => setParam('groupe', g === 'echeance' ? null : g), disabled: by === g })),
           { label: tr('Exporter (Excel)'), onSelect: exportXlsx, group: 'export' as const },

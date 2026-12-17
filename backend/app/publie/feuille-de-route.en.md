@@ -2,7 +2,8 @@
 
 | Status | Item | Horizon | Detail |
 | --- | --- | --- | --- |
-| Planned | Short codes and prioritisation | 1.2.0 | Each item's code (P-22, T-45) in front of its name everywhere, exports and committees included; prioritisation refuses on entry a dependency loop that goes through a programme. |
+| Planned | Clearer installation | 1.2.1 | The installer recognises when it is run from the source code and points to the right file to download. |
+| Released | Short codes and prioritisation | 1.2.0 | Each item's code (P-22, T-45) in front of its name everywhere, exports, committees and emails included; prioritisation refuses on entry a dependency loop that goes through a programme; a task can have a due date only. |
 | Released | Many people arriving at once | 1.1.9 | The application handles many people arriving at the same time better; the Help roadmap runs from newest to oldest; the installation guide is completed after a real trial of the kit. |
 | Released | Exceptional interventions | 1.1.8 | A Saturday, Sunday, public holiday or closure day is recorded with a type (on-call, overtime, contractor intervention), costed at the normal rate; a task or milestone can be marked as an exceptional intervention in the plan, with a striped bar; its workload counts outside capacity, without creating overload; the project time export adds a "Type" column at the end of each row. |
 | Released | Calendar and absences | 1.1.7 | Team capacity and workload follow the organisation's calendar (public holidays, bridge days, closures); a project waits for the end of the projects it depends on; an absence cancelled in the HR calendar is removed on import; in Pro, an incomplete Jira count is marked "partial" and a monthly report that did not arrive is sent again on the following nights. |

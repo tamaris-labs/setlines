@@ -66,6 +66,12 @@ def format_code(kind: str, number: int | None) -> str | None:
     return f"{PREFIXES[kind]}-{number}"
 
 
+def with_code(code: str | None, name: str) -> str:
+    """« T-45 Recette » : le code devant le nom, partout où un objet est cité en texte (1.2.0,
+    exports, comités, courriels) ; le nom seul tant que l'objet n'a pas de code."""
+    return f"{code} {name}" if code else name
+
+
 def parse_code(text: str) -> tuple[str, int] | None:
     """(type, numéro) si `text` a la forme d'un code, sinon rien."""
     m = _CODE.match(text or "")

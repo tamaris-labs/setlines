@@ -42,6 +42,7 @@ def taken(ctx: Context, row: Committee) -> list[Taken]:
         out.append(
             Taken(
                 id=d.id,
+                code=d.code,
                 project_id=d.project_id,
                 project=project.name,
                 text=d.text,

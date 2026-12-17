@@ -1,7 +1,6 @@
 """Fiche projet en écriture (lot L2) : modification en place, météo, rang, jalons, risques.
 
-Chaque modification va au journal (« qui a changé quoi ») ; « Annuler » renvoie l'état précédent.
-"""
+Chaque modification va au journal (« qui a changé quoi ») ; « Annuler » renvoie l'état précédent."""
 
 import uuid
 from dataclasses import replace
@@ -19,7 +18,7 @@ from app.core.auth import Context, Ctx, SettingsDep, now
 from app.core.concurrency import Seen, expect, lock_ranking
 from app.core.holidays import work_calendar
 from app.core.i18n import lang_of, translate
-from app.core.refusals import invalid
+from app.core.refusals import invalid, refuse_masked
 from app.governance.programme import activity_summary, hidden_names, weather_history
 from app.models import (
     Action,
@@ -64,6 +63,7 @@ from app.schemas import (
     ActivityOut,
     AttentionAction,
     AttentionArbitration,
+    BreadcrumbRef,
     ChildAttention,
     MilestoneIn,
     MilestoneOut,
@@ -385,13 +385,12 @@ def detail(ctx: Context, project: Project) -> ProjectDetail:
     session = ctx.session
     index = PortfolioIndex(session, project.tenant_id)
     a = ctx.access(project.id)
-    breadcrumb: list[NamedRef] = []
+    breadcrumb: list[BreadcrumbRef] = []
     parent_id = project.parent_id
-    while parent_id:
-        parent = session.get(Project, parent_id)
+    while parent_id and (parent := session.get(Project, parent_id)) is not None:
         # Un niveau que la personne ne voit pas n'apparaît pas dans son fil d'Ariane
         if ctx.access(parent.id).can_read:
-            breadcrumb.insert(0, NamedRef(id=parent.id, name=parent.name))
+            breadcrumb.insert(0, BreadcrumbRef(id=parent.id, name=parent.name, code=parent.code))
         parent_id = parent.parent_id
     history = session.scalars(
         select(WeatherReport)
@@ -459,6 +458,7 @@ def _check_visibility(ctx: Context, project: Project, visibility: Visibility) ->
 
 @router.get("/projects/{project_id}", response_model=ProjectDetail)
 def read_project(project_id: uuid.UUID, ctx: Ctx):
+    refuse_masked(ctx, project_id)
     project, _ = project_for(ctx, project_id, "read", FICHE)
     return detail(ctx, project)
 

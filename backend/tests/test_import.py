@@ -249,3 +249,18 @@ def test_import_says_when_an_owner_has_no_role_on_the_project(client):
     notes = [c["note"] for c in done.json()["corrected"]]
     assert any(n.startswith("Nadia Haddad n'a pas de rôle sur le projet") for n in notes), notes
     assert not any("extérieur" in n for n in notes)
+
+
+def test_target_fields_follow_the_screen_language(client):
+    """Tri du 16/12 (1.2.0) : les champs cibles de l'import suivent la langue de l'écran."""
+    content = CSV.encode("utf-8")
+    fr = client.post("/api/import/preview", files={"file": ("p.csv", io.BytesIO(content))}).json()
+    en = client.post(
+        "/api/import/preview",
+        files={"file": ("p.csv", io.BytesIO(content))},
+        headers={"X-Setline-Lang": "en"},
+    ).json()
+    labels = {f["key"]: f["label"] for f in en["fields"]}
+    assert labels["predecessors"] == "Predecessors" and labels["name"] == "Name"
+    assert labels["actual_end"] == "Actual end" and labels["id"] == "ID"
+    assert {f["key"]: f["label"] for f in fr["fields"]}["predecessors"] == "Prédécesseurs"

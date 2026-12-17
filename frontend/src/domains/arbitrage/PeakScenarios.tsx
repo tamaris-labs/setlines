@@ -67,7 +67,8 @@ const KPIS: { label: string; get: (v: PeakView) => number; fmt: (n: number) => s
  */
 export function PeakScenarios({ base, onOpen }: { base: PeakView; onOpen: (s: SavedScenario) => void }) {
   const qc = useQueryClient()
-  const list = useQuery(scenariosQuery)
+  // Réservés à qui simule : un responsable en lecture ne les demande pas (sinon un 403, tri du 16/12)
+  const list = useQuery({ ...scenariosQuery, enabled: base.can_simulate })
   const [picked, setPicked] = useState<string[]>([])
   const remove = useMutation({
     mutationFn: (id: string) => api.peak.scenarios.remove(id),

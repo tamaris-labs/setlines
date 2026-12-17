@@ -191,8 +191,8 @@ function Actions({ projectId, edit }: { projectId: string; edit: boolean }) {
           <span className="flex min-w-0 flex-1 flex-col">
             <span className={cn(a.done && 'line-through')}>
               {/* Risque survenu (rc.10) : l'action suit le problème */}
-              {a.risk_id && <Badge tone="rough" className="mr-1.5">{tr('Problème')}</Badge>}
-              <CodeMark code={a.code} className="mr-1.5" />
+              {a.risk_id && <Badge tone="rough" className="mr-1.5" title={a.risk_label ?? undefined}>{a.risk_code ? tr('Problème {code}', { code: a.risk_code }) : tr('Problème')}</Badge>}
+              <CodeMark code={a.code} fixed className="mr-1.5" />
               {a.text}
             </span>
             <span className="text-[length:var(--sl-text-small)] text-muted">
@@ -263,7 +263,7 @@ function Register({ project, edit }: { project: ProjectDetail; edit: boolean }) 
         {rows.map((d) => (
           <li key={d.id} className={cn('flex flex-col gap-0.5 border-t border-line px-5 py-2.5', d.replaced && 'text-muted')} {...target('decision', d.id)}>
             <span className={cn(d.replaced && 'line-through')}>
-              <CodeMark code={d.code} className="mr-1.5" />
+              <CodeMark code={d.code} fixed className="mr-1.5" />
               {d.text}
             </span>
             <span className="flex flex-wrap items-center gap-2 text-[length:var(--sl-text-small)] text-muted">

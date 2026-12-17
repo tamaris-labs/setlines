@@ -34,6 +34,8 @@ class RiskTask(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
+    #: Code de la tâche ou du jalon menacé (1.2.0) : « T-45 »
+    code: str | None = None
     name: str
     kind: TaskKind
 

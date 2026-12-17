@@ -7,6 +7,7 @@ français ; `tests/test_company_demo.py` vérifie qu'il n'en reste pas.
 
 from __future__ import annotations
 
+import re
 import uuid
 from typing import TYPE_CHECKING
 
@@ -460,6 +461,31 @@ EN.update(
     }
 )
 
+# 1.2.0 (vérification de la 0.8.3, tri du 16/12) : critères de priorisation des demandes, nom et
+# description, repris aussi dans chaque notation (`criterion_name`)
+EN.update(
+    {
+        "Valeur pour les clients": "Value for customers",
+        "Bénéfice pour les clients, les équipes ou la direction": (
+            "Benefit for customers, teams or management"
+        ),
+        "Obligation ou urgence": "Obligation or urgency",
+        "Échéance légale, sécurité, continuité de service": (
+            "Legal deadline, safety, continuity of service"
+        ),
+        "Alignement stratégique": "Strategic alignment",
+        "Cohérence avec le plan stratégique et les schémas directeurs": (
+            "Consistency with the strategic plan and master plans"
+        ),
+        "Risque à ne rien faire": "Risk of doing nothing",
+        "Conséquences si le besoin n'est pas traité": "Consequences if the need is not addressed",
+        "Facilité de mise en œuvre": "Ease of implementation",
+        "5 : simple et peu coûteux ; 0 : lourd et incertain": (
+            "5: simple and cheap; 0: heavy and uncertain"
+        ),
+    }
+)
+
 # 0.3.1 (E28, E26, N29) : rétrospective du Sprint 3 et dépôt de code du portail. Les titres du
 # dépôt portent la référence de la tâche entre parenthèses : seule la tête est traduite
 EN.update(
@@ -572,12 +598,13 @@ def translate_tenant(session: Session, tenant_id: uuid.UUID) -> None:
         )
     ):
         item.text = _translate(item.text)
-    # Dépôt de code (0.3.1) : « titre (SL-XXXXXXXX) », la référence reste telle quelle
+    # Dépôt de code (0.3.1) : « titre (T-45) », la référence reste telle quelle
     from app.models import CodeRef
 
     for ref in session.scalars(select(CodeRef).where(CodeRef.tenant_id == tenant_id)):
-        head, found, tail = ref.title.rpartition(" (SL-")
-        ref.title = f"{_translate(head)}{found}{tail}" if found else _translate(ref.title)
+        cited = re.search(r" \((T-\d+|SL-[0-9A-F]{8})\)$", ref.title)
+        head = ref.title[: cited.start()] if cited else ref.title
+        ref.title = _translate(head) + (cited.group(0) if cited else "")
     # Fil des demandes : sans tenant_id, le motif de décision y est repris (0.2.1, L3)
     for event in session.scalars(
         select(RequestEvent).where(

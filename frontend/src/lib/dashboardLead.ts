@@ -9,7 +9,7 @@ import type { LeadPart } from './projectLead'
  */
 export interface DashboardLeadInput {
   /** Portefeuille ou périmètre : absent pour qui ne voit que son travail */
-  portfolio?: { total: number; rough: number; protectedRisk: number; scope?: boolean; /** Le périmètre est une délégation (élu) : « de votre délégation » */ delegation?: boolean } | null
+  portfolio?: { total: number; rough: number; protectedRisk: number; scope?: boolean; /** Le périmètre est une délégation (élu) : « de votre délégation » */ delegation?: boolean; /** Projets en cours de toute l'organisation, dits à côté d'une délégation (1.2.0) */ whole?: number } | null
   /** Arbitrages qu'on attend de la personne */
   arbitrations: { count: number; late: number; lateSince?: string | null }
   /** Son travail : en retard, et à relancer chez d'autres */
@@ -43,12 +43,17 @@ export function dashboardLead(i: DashboardLeadInput): LeadPart[] {
             ? tr('sur les {total} de votre délégation', { total: p.total })
             : tr('sur les {total} de votre périmètre', { total: p.total })
           : tr('sur les {total} de la collectivité', { total: p.total })
+    // L'élue lisait 8 ici et 11 dans Projets (vérification de la 1.0.8, tri du 16/12) : l'écart
+    // se dit à part, sans le ton du morceau qui précède (relecture ergonomique de la 1.2.0)
+    const whole = p.delegation && p.whole && p.whole > p.total ? tr('({whole} en cours dans toute la collectivité)', { whole: p.whole }) : ''
+    const end = p.protectedRisk ? '' : '.'
     if (p.rough > 0) {
       parts.push({ text: n(p.rough, '1 projet en grosse mer', '{n} projets en grosse mer'), tone: 'rough' })
-      parts.push({ text: of + (p.protectedRisk ? '' : '.') })
+      parts.push({ text: of + (whole ? '' : end) })
     } else {
-      parts.push({ text: tr('Aucun projet en grosse mer') + ' ' + of + (p.protectedRisk ? '' : '.'), tone: 'calm' })
+      parts.push({ text: tr('Aucun projet en grosse mer') + ' ' + of + (whole ? '' : end), tone: 'calm' })
     }
+    if (whole) parts.push({ text: whole + end })
     if (p.protectedRisk) parts.push({ text: n(p.protectedRisk, 'et 1 date protégée menacée.', 'et {n} dates protégées menacées.') })
   }
 

@@ -725,8 +725,9 @@ export function PeakPage() {
                     </span>
                     <span className="flex min-w-0 flex-col gap-0.5">
                       {p.masked ? (
-                        <span className="flex items-center gap-1.5 text-muted">
+                        <span className="flex items-center gap-1.5 text-muted" title={tr('Projet confidentiel, réservé à son équipe')}>
                           <LockIcon size={12} /> {run.count > 1 ? tr(p.name === 'Projet confidentiel' ? '{n} projets confidentiels' : '{n} projets non visibles', { n: run.count }) : tr(p.name)}
+                          {p.name === 'Projet confidentiel' && <span className="sr-only">{' '}{tr('(réservé à son équipe)')}</span>}
                         </span>
                       ) : (
                         <a href={projectPath(p.id)} className="truncate font-semibold text-ink no-underline hover:text-accent" title={p.name}>

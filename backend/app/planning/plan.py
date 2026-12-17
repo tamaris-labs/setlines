@@ -298,11 +298,22 @@ def apply_changes(project_id: uuid.UUID, body: PlanChanges, ctx: Ctx, partial: b
         if update.description is not None:
             task.description = update.description.strip() or None
         if update.start_date is not None:
+            # Une tâche à échéance seule déplacée (glisser, décalage groupé, assistant) reçoit un
+            # début égal à sa fin : elle reste à échéance seule ; un vrai début la remet à deux
+            # dates (relecture de la 1.2.0)
+            end = update.end_date or task.end_date
+            moved_alone = not task.has_start and update.start_date == end
             task.start_date = update.start_date
+            task.has_start = task.has_start or not moved_alone
             if task.kind == TaskKind.milestone:
                 task.end_date = update.start_date
         if update.end_date is not None and task.kind == TaskKind.task:
             task.end_date = update.end_date
+        if update.has_start is not None and task.kind == TaskKind.task:
+            task.has_start = update.has_start or update.start_date is not None
+        if task.kind == TaskKind.task and not task.has_start:
+            # Échéance seule (1.2.0) : le début suit la fin
+            task.start_date = task.end_date
         if task.end_date < task.start_date:
             raise Refusal(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -439,6 +450,7 @@ def tell_assignees(ctx: Context, project: Project, tasks: list[Task]) -> None:
             link=task_link(project.id, task.id),
             project_id=project.id,
             thread=("task", task.id),
+            code=task.code,
         )
 
 
@@ -459,11 +471,15 @@ def create_task(project_id: uuid.UUID, body: TaskIn, ctx: Ctx):
         )
     if body.kind == TaskKind.phase and body.parent_id is not None:
         raise invalid("Une phase n'a pas de parent", field="parent_id")
-    end = body.end_date or body.start_date
+    # Échéance seule (1.2.0) : le début suit la fin, la tâche tient sur son échéance
+    has_start = body.start_date is not None
+    start = body.start_date if body.start_date is not None else body.end_date
+    assert start is not None  # garanti par TaskIn
+    end = body.end_date or start
     if body.kind == TaskKind.task and body.end_date is None:
-        end = work_calendar(tenant).last_day(body.start_date, 5)
+        end = work_calendar(tenant).last_day(start, 5)
     if body.kind == TaskKind.milestone:
-        end = body.start_date
+        end = start
     kind = body.milestone_kind if body.kind == TaskKind.milestone else None
     if body.kind == TaskKind.milestone and kind is None:
         kind = MilestoneKind.internal
@@ -473,10 +489,11 @@ def create_task(project_id: uuid.UUID, body: TaskIn, ctx: Ctx):
         parent_id=body.parent_id,
         kind=body.kind,
         name=body.name,
-        start_date=body.start_date,
+        start_date=start,
         end_date=end,
+        has_start=has_start,
         milestone_kind=kind,
-        due_date=body.start_date if kind and kind != MilestoneKind.internal else None,
+        due_date=start if kind and kind != MilestoneKind.internal else None,
         vendor=body.vendor,
         exceptional=body.exceptional and body.kind != TaskKind.phase,
         progress=0,

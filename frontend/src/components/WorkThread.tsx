@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api, type ThreadNode } from '../api'
 import { cn } from '../lib/cn'
 import { tr } from '../lib/i18n'
+import { CodeMark } from './ui/CodeMark'
 
 const kindLabel: Record<ThreadNode['kind'], string> = {
   request: tr('Demande'),
@@ -53,6 +54,7 @@ export function WorkThread({ taskId }: { taskId: string }) {
                 {n.relation === 'computed' && <span className="sr-only">{tr('(déduit du planning)')}</span>}
               </span>
               <span className={cn('min-w-0 break-words', n.relation === 'here' && 'font-semibold')}>
+                <CodeMark code={n.code} />
                 {n.title}
                 {n.detail && <span className={cn('text-muted', n.late && 'text-rough')}> · {n.detail}</span>}
               </span>

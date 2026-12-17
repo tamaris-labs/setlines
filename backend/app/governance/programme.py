@@ -61,32 +61,28 @@ def shared_figures(ctx) -> dict:
     if _SHARED in ctx._cache:
         return ctx._cache[_SHARED]
     from sqlalchemy import select
-    from sqlalchemy.orm import lazyload
 
     from app.governance.committee import consolidated
-    from app.portfolio.indicators import _efforts, _profiles
-    from app.portfolio.load import load_facts
+    from app.portfolio.indicators import _efforts, request_load
     from app.projects.models import Project
 
     session, tenant_id = ctx.session, ctx.tenant.id
-    projects = list(
-        session.scalars(
-            select(Project)
-            .where(Project.tenant_id == tenant_id)
-            .options(
-                lazyload(Project.tasks),
-                lazyload(Project.dependencies),
-                lazyload(Project.children),
-                lazyload(Project.themes),
-                lazyload(Project.risks),
-            )
-        )
-    )
+    # Colonnes seules (1.2.0, profilage) : aucun objet complet pour un calcul d'ensemble
+    projects = session.execute(
+        select(
+            Project.id,
+            Project.parent_id,
+            Project.kind,
+            Project.status,
+            Project.progress,
+            Project.weather,
+            Project.budget_planned,
+        ).where(Project.tenant_id == tenant_id)
+    ).all()
     parents = {p.parent_id for p in projects if p.parent_id is not None}
     out: dict = {}
     if parents:
-        profiles = _profiles(session, tenant_id)
-        facts = load_facts(session, tenant_id)
+        profiles, facts = request_load(session, tenant_id)
         rows = [
             {
                 "id": p.id,

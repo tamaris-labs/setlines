@@ -10,7 +10,7 @@ import { QueryState } from '../../components/ui/QueryState'
 import { ProjectSubHead } from '../../components/ProjectTabs'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
-import { CodeMark } from '../../components/ui/CodeMark'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 import { mustSucceed } from '../../components/ui/FormShell'
 import { Card, CardHeader, cardBox, itemBox } from '../../components/ui/Card'
 import { EditableText } from '../../components/ui/Editable'
@@ -266,7 +266,7 @@ function StoryCard({ data, s, onOpen, onMove }: { data: AgileData; s: StoryItem;
       <span className="flex items-start justify-between gap-2">
         <span className="flex flex-col items-start gap-1">
           <button type="button" onClick={onOpen} className="text-left font-semibold leading-snug hover:text-accent">
-            <CodeMark code={s.code} className="mr-1.5 font-normal" />
+            <CodeMark code={s.code} fixed className="mr-1.5 font-normal" />
             {s.title}
           </button>
           <LabelChips ids={s.labels} />
@@ -402,7 +402,7 @@ function Backlog({ data, run, onOpen }: { data: AgileData; run: Run; onOpen: (id
         <span className="w-6 font-data text-muted">{i + 1}</span>
         {/* Au téléphone (rc.8), le titre prend toute la ligne ; points, état et actions passent dessous */}
         <button type="button" className="min-w-0 flex-1 text-left hover:text-accent max-lg:basis-[calc(100%-2rem)]" onClick={() => onOpen(s.id)}>
-          <CodeMark code={s.code} className="mr-1.5" />
+          <CodeMark code={s.code} fixed className="mr-1.5" />
           {s.title}
         </button>
         <span aria-hidden="true" className="w-6 lg:hidden" />
@@ -507,7 +507,7 @@ function Backlog({ data, run, onOpen }: { data: AgileData; run: Run; onOpen: (id
               className={cn('m-0 flex items-baseline gap-2 border-b border-line bg-sunken px-5 py-1.5 text-[length:var(--sl-text-small)] font-semibold', overId === `epic:${g.epic?.id ?? 'none'}` && 'bg-accent-soft')}
             >
               <span className={cn('h-2 w-2 shrink-0 rounded-full', g.epic ? 'bg-accent' : 'bg-line-strong')} aria-hidden="true" />
-              {g.epic ? g.epic.name : tr('Sans épic')}
+              {g.epic ? <CodedName code={g.epic.code} name={g.epic.name} /> : tr('Sans épic')}
               <span className="font-data font-normal text-muted">{tr('{length} · {pointsOf} pts', { length: g.stories.length, pointsOf: pointsOf(g.stories) })}</span>
             </h3>
             {/* Objectif de l'épic (0.1.14) : une ou deux phrases sous son nom */}

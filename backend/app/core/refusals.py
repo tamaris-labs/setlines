@@ -159,6 +159,18 @@ def conflict(message: str, code: str | None = None) -> HTTPException:
     return _coded(HTTPException(status.HTTP_409_CONFLICT, message), code)
 
 
+def refuse_masked(ctx, project_id) -> None:
+    """Projet masqué (ligne d'un projet confidentiel, tri du 16/12) : la personne voit déjà qu'il
+    existe et son budget ; on dit pourquoi il ne s'ouvre pas, sans rien en dire de plus. Même
+    statut qu'« introuvable »."""
+    if ctx.access(project_id).masked:
+        raise Refusal(
+            status.HTTP_404_NOT_FOUND,
+            "project.confidential",
+            "Projet confidentiel, réservé à son équipe",
+        )
+
+
 def invalid(message: str, field: str | None = None, code: str | None = None) -> HTTPException:
     """422 : saisie refusée ; `field`, nom du champ dans le corps, part en en-tête et au corps."""
     headers = {FIELD_HEADER: field} if field else None

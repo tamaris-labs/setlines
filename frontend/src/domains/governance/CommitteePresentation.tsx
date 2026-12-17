@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 import { api, type CommitteeLine, type CommitteeOut } from '../../api'
 import { Button } from '../../components/ui/Button'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { cn } from '../../lib/cn'
 import { opening, presentable } from '../../lib/committeeOpening'
 import { AnswerInSession } from './AnswerInSession'
@@ -272,6 +273,7 @@ export function CommitteePresentation({ committee: c, open, onClose }: { committ
                     <h2 className="m-0 border-b border-line pb-2 text-[1.1em] font-display-style">{tr('Décisions de la séance')}</h2>
                     {decided.map((d) => (
                       <p key={d.id} className="m-0 border-l-[3px] border-accent bg-accent-soft px-3 py-1.5">
+                        <CodeMark code={d.code} />
                         {d.text} <span className="text-muted">{d.author ? tr('Au registre · {who}', { who: d.author }) : tr('Au registre')}</span>
                       </p>
                     ))}

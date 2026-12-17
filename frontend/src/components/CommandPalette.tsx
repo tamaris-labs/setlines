@@ -14,12 +14,15 @@ import { matchProjects } from '../lib/projectSearch'
 import { parseCode } from '../lib/codes'
 import { useCanQuickCreate } from '../lib/quickCreate'
 import { FOLDED_SETTINGS, SETTING_TABS, settingHref, tabHref } from '../lib/setupSettings'
-import { CodeMark } from './ui/CodeMark'
+import { CodedName } from './ui/CodeMark'
 import { openDocument } from '../lib/openDocument'
 
 const group = 'px-2 pt-3 pb-1 text-[length:var(--sl-text-min)] text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1'
 const item =
   'flex cursor-pointer items-center justify-between rounded-ui-sm px-3 py-2 data-[selected=true]:bg-sunken text-ink'
+// Résultat d'un objet (1.2.0, codes courts) : au téléphone, son projet passe sur une seconde ligne
+const objectItem = `${item} max-sm:flex-col max-sm:items-start max-sm:gap-0.5`
+const objectProject = 'shrink-0 truncate pl-3 text-[length:var(--sl-text-min)] text-muted max-sm:max-w-full max-sm:pl-0'
 
 /** Palette de commandes (Ctrl+K) : aller partout et agir sans souris. */
 export function CommandPalette({
@@ -118,19 +121,16 @@ export function CommandPalette({
       <Command.List className="max-h-[50vh] overflow-y-auto p-1.5">
         <Command.Empty className="px-4 py-6 text-center text-muted">{tr('Aucun résultat')}</Command.Empty>
         {codeHit && codePick && (
-          <Command.Item value={codePick} onSelect={run(() => (window.location.hash = codeHit.url))} className={item}>
-            <span className="flex min-w-0 items-center gap-2">
-              <CodeMark code={codeHit.code} />
-              <span className="truncate">{codeHit.title}</span>
-            </span>
-            {codeHit.project && <span className="shrink-0 truncate text-[length:var(--sl-text-small)] text-muted">{codeHit.project}</span>}
+          <Command.Item value={codePick} onSelect={run(() => (window.location.hash = codeHit.url))} className={objectItem}>
+            <CodedName code={codeHit.code} name={codeHit.title} fixed />
+            {codeHit.project && <span className={objectProject}>{codeHit.project}</span>}
           </Command.Item>
         )}
         {projectHits.length > 0 && (
           <Command.Group heading={tr('Projets')} className={group}>
             {projectHits.map((p) => (
               <Command.Item key={p.id} value={`${text} projet ${p.name} ${p.id}`} onSelect={run(() => (window.location.hash = projectPath(p.id)))} className={item}>
-                <span className="min-w-0 truncate">{p.name}</span>
+                <CodedName code={p.code} name={p.name} fixed />
                 {p.manager && <span className="shrink-0 pl-3 text-[length:var(--sl-text-min)] text-muted">{p.manager}</span>}
               </Command.Item>
             ))}
@@ -168,13 +168,10 @@ export function CommandPalette({
                   // Une tâche (ou carte) s'ouvre dans sa fiche ; une story dans le backlog
                   window.location.hash = t.kind === 'story' ? `${projectPath(t.project_id)}/agile?vue=backlog&story=${t.id}` : `${planPath(t.project_id)}?tache=${t.id}`
                 })}
-                className={item}
+                className={objectItem}
               >
-                <span className="min-w-0 truncate">
-                  {t.kind === 'story' ? tr('Story · ') : t.kind === 'milestone' ? tr('Jalon · ') : ''}
-                  {t.name}
-                </span>
-                <span className="shrink-0 pl-3 text-[length:var(--sl-text-min)] text-muted">{t.project}</span>
+                <CodedName code={t.code} name={`${t.kind === 'story' ? tr('Story · ') : t.kind === 'milestone' ? tr('Jalon · ') : ''}${t.name}`} fixed />
+                <span className={objectProject}>{t.project}</span>
               </Command.Item>
             ))}
           </Command.Group>

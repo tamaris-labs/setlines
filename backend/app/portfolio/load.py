@@ -18,7 +18,7 @@ from datetime import date
 from sqlalchemy import func, select
 
 from app.core.holidays import count_working_days
-from app.models import MilestoneKind, Task, TaskKind
+from app.models import LoadProfile, MilestoneKind, Task, TaskKind
 
 
 @dataclass
@@ -103,3 +103,33 @@ def load_facts(session, tenant_id: uuid.UUID) -> LoadFacts:
     ):
         facts.due.setdefault(pid, []).append((planned, due))
     return facts
+
+
+#: Charge de l'organisation déjà lue dans cette requête (1.2.0, profilage) : la liste des projets
+#: et le cumul des programmes la lisaient chacun. Propre à la session de la requête, oubliée à
+#: toute écriture, validation ou annulation, comme l'arbre (`api._forget_tree`)
+LOAD = "setline.load"
+
+
+def request_load(session, tenant_id) -> tuple[dict, LoadFacts]:
+    """Profils de charge et charge des tâches, lus une fois par requête."""
+    cached = session.info.get(LOAD)
+    if cached and cached[0] == tenant_id:
+        return cached[1], cached[2]
+    profiles = _profiles(session, tenant_id) or {}
+    facts = load_facts(session, tenant_id)
+    session.info[LOAD] = (tenant_id, profiles, facts)
+    return profiles, facts
+
+
+def _profiles(session, tenant_id) -> dict | None:
+    """Profils de charge de toute l'organisation en une requête (B-24, rc.26) : par projet,
+    (mois, jours, équipe)."""
+    out: dict = {}
+    for pid, month, days, team in session.execute(
+        select(LoadProfile.project_id, LoadProfile.month, LoadProfile.days, LoadProfile.team_id)
+        .where(LoadProfile.tenant_id == tenant_id)
+        .order_by(LoadProfile.project_id, LoadProfile.month)
+    ):
+        out.setdefault(pid, []).append((month, days, team))
+    return out

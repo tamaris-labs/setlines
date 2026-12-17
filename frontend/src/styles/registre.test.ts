@@ -57,6 +57,19 @@ describe('contraste du style Registre', () => {
       expect(contrast(t.swell, mix(t.swell, t.surface, 0.14)), 'houle sur sa teinte douce').toBeGreaterThanOrEqual(4.5)
     })
 
+    it(`thème ${name} : toutes les pastilles de gravité à 4,5:1, où qu'elles soient posées`, () => {
+      // Badge (ui/Badge.tsx) : calme, houle, grosse mer en couleur sur leur teinte à 12 %, posées sur
+      // une carte, le fond de page ou une ligne survolée (tri du suivi du 16/12)
+      for (const tone of ['calm', 'swell', 'rough']) {
+        for (const back of ['surface', 'bg', 'sunken']) {
+          expect(contrast(t[tone], mix(t[tone], t[back], 0.12)), `${tone} sur ${back}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+      expect(contrast(t.accent, t['accent-soft']), 'pastille d’accent').toBeGreaterThanOrEqual(4.5)
+      expect(contrast(t.ink, t.sunken), 'pastille neutre').toBeGreaterThanOrEqual(4.5)
+      expect(contrast(t['accent-ink'], t.rough), 'compteur d’alerte').toBeGreaterThanOrEqual(4.5)
+    })
+
     it(`thème ${name} : menu bleu nuit et barre du bas`, () => {
       const bg = t['nav-bg']
       expect(contrast(t['nav-ink'], bg)).toBeGreaterThanOrEqual(4.5)
@@ -81,4 +94,27 @@ describe('filtres du style Registre', () => {
     // Les vues du budget passent par la brique (0.7.2) : elles en ont la classe
     expect(readFileSync(resolve(__dirname, '../domains/projects/BudgetPanel.tsx'), 'utf8')).toContain('<Segmented')
   })
+})
+
+// Les autres styles (relecture de la 1.2.0) : les mêmes pastilles à 4,5:1, en clair et en sombre
+describe('pastilles de gravité dans chaque style', () => {
+  const lt = block("[data-theme='light']")
+  const dk = { ...lt, ...block("[data-theme='dark']") }
+  const styles = {
+    'éditorial clair': { ...lt, ...block("[data-style='editorial']") },
+    'éditorial sombre': { ...dk, ...block("[data-style='editorial']"), ...block("[data-style='editorial'][data-theme='dark']") },
+    'pilotage clair': { ...lt, ...block("[data-style='pilotage']") },
+    'pilotage sombre': { ...dk, ...block("[data-style='pilotage']"), ...block("[data-style='pilotage'][data-theme='dark']") },
+    'tech sombre': { ...dk, ...block("[data-style='tech']") },
+    'tech clair': { ...lt, ...block("[data-style='tech']"), ...block("[data-style='tech'][data-theme='light']") },
+  }
+  for (const [name, t] of Object.entries(styles)) {
+    it(name, () => {
+      for (const tone of ['calm', 'swell', 'rough']) {
+        for (const back of ['surface', 'bg', 'sunken']) {
+          expect(contrast(t[tone], mix(t[tone], t[back], 0.12)), `${tone} sur ${back}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    })
+  }
 })

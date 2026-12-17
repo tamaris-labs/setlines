@@ -45,7 +45,12 @@ def test_risk_threatens_a_milestone_of_its_project(client):
     )
     assert made.status_code == 201, made.text
     risk = made.json()
-    assert risk["task"] == {"id": milestone["id"], "name": milestone["name"], "kind": "milestone"}
+    assert risk["task"] == {
+        "id": milestone["id"],
+        "code": milestone["code"],
+        "name": milestone["name"],
+        "kind": "milestone",
+    }
     # Le jalon dit combien de risques ouverts le menacent, la fiche et le planning en liste aussi
     again = next(
         m

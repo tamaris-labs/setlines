@@ -19,6 +19,7 @@ from sqlalchemy import or_, select
 from app.core.auth import Context, Ctx
 from app.core.refusals import Refusal
 from app.models import Project, ProjectDependency, Visibility
+from app.portfolio.link_loops import would_loop
 from app.projects.projects import forbidden, log, project_for
 
 router = APIRouter(prefix="/api", tags=["dépendances"])
@@ -150,6 +151,15 @@ def add_dependency(project_id: uuid.UUID, body: DependencyIn, ctx: Ctx) -> Depen
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "project_link.loop",
             "« {name} » attend déjà la fin de ce projet : ce serait une boucle",
+            {"name": predecessor.name},
+        )
+    if would_loop(ctx.session, ctx.tenant.id, link=(project.id, predecessor.id)):
+        # Boucle par un programme (1.2.0, option C) : X attend P, un projet de P attend X
+        raise Refusal(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "project_link.programme_loop",
+            "« {name} » attend déjà la fin de ce projet par un programme ou un sous-projet : "
+            "ce serait une boucle",
             {"name": predecessor.name},
         )
     exists = ctx.session.scalar(

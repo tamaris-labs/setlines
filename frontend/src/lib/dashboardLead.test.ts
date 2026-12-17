@@ -30,6 +30,12 @@ describe('phrase d’état du tableau de bord', () => {
     expect(leadText(dashboardLead({ ...quiet, portfolio: { total: 10, rough: 2, protectedRisk: 0, scope: true } }))).toBe('2 projets en grosse mer sur les 10 de votre périmètre.')
     // Un élu a sa délégation : jamais « les 11 de la collectivité »
     expect(leadText(dashboardLead({ ...quiet, portfolio: { total: 11, rough: 0, protectedRisk: 0, scope: true, delegation: true } }))).toBe('Aucun projet en grosse mer sur les 11 de votre délégation.')
+    // L'écart avec la page Projets se dit à côté du chiffre (1.2.0)
+    expect(leadText(dashboardLead({ ...quiet, portfolio: { total: 8, rough: 2, protectedRisk: 0, scope: true, delegation: true, whole: 11 } }))).toBe('2 projets en grosse mer sur les 8 de votre délégation (11 en cours dans toute la collectivité).')
+    // Sans grosse mer, la parenthèse ne prend pas le ton calme : elle ne parle pas des 11 (ergonome, 1.2.0)
+    const calm = dashboardLead({ ...quiet, portfolio: { total: 8, rough: 0, protectedRisk: 0, scope: true, delegation: true, whole: 11 } })
+    expect(leadText(calm)).toBe('Aucun projet en grosse mer sur les 8 de votre délégation (11 en cours dans toute la collectivité).')
+    expect(calm.find((p) => p.text.startsWith('(11'))?.tone).toBeUndefined()
     expect(leadText(dashboardLead({ ...quiet, portfolio: { total: 2, rough: 0, protectedRisk: 0, scope: true } }))).toBe('Aucun projet en grosse mer sur les 2 de votre périmètre.')
     // Jamais « sur les 1 » (passe de design 0.3.0, § 3.3)
     expect(leadText(dashboardLead({ ...quiet, portfolio: { total: 1, rough: 0, protectedRisk: 0, scope: true } }))).toBe('Aucun projet en grosse mer sur le seul projet de votre périmètre.')

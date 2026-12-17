@@ -22,7 +22,10 @@ sinon (seul le reste à faire compte).
 
 from __future__ import annotations
 
+import heapq
 from dataclasses import dataclass, field
+
+from app.core.graphs import components
 
 HORIZON = 36
 EPSILON = 1e-6
@@ -239,24 +242,57 @@ def run(items: list[Item], capacity: dict[str, list[float]], horizon: int = HORI
 def _by_dependencies(items: list[Item], broken: list[tuple[str, str, str]]) -> list[Item]:
     """L'ordre du rang, chaque projet repoussé juste après ceux dont il dépend (tri stable).
 
-    Une boucle (A après B, B après A) est rompue au premier projet du rang et signalée."""
-    known = {i.id for i in items}
-    waiting = list(items)
-    done: set[str] = set()
+    Tri de Kahn : les projets prêts attendent dans une file triée par rang, on sort toujours le
+    premier. Sans boucle, l'ordre est celui de l'ancienne recherche linéaire, en temps quasi
+    linéaire. Une boucle (A après B, B après A) est rompue au premier projet du rang de la boucle
+    « de tête », celle qu'aucun projet restant hors d'elle n'alimente ; seuls ses liens internes à
+    la boucle sont signalés (étude moteur-arbitrage-dependances, B02 et B21)."""
+    rank: dict = {}
+    for i, item in enumerate(items):
+        rank.setdefault(item.id, i)
+    preds: dict[int, set[int]] = {}
+    succs: dict[int, list[int]] = {i: [] for i in range(len(items))}
+    for i, item in enumerate(items):
+        known = {rank[p] for p in item.after if p in rank}
+        preds[i] = known
+        for p in known:
+            succs[p].append(i)
+    missing = {i: len(preds[i]) for i in preds}
+    ready = [i for i, n in missing.items() if n == 0]
+    heapq.heapify(ready)
+    placed: set[int] = set()
     out: list[Item] = []
-    while waiting:
-        ready = next(
-            (i for i in waiting if all(p in done or p not in known for p in i.after)), None
-        )
-        if ready is None:  # boucle
-            ready = waiting[0]
-            for p in ready.after:
-                if p not in done and p in known:
-                    broken.append((ready.id, p, "cycle"))
-        waiting.remove(ready)
-        done.add(ready.id)
-        out.append(ready)
+
+    def place(i: int) -> None:
+        placed.add(i)
+        out.append(items[i])
+        for s in succs[i]:
+            missing[s] -= 1
+            if missing[s] == 0 and s not in placed:
+                heapq.heappush(ready, s)
+
+    while len(placed) < len(items):
+        if ready:
+            i = heapq.heappop(ready)
+            if i not in placed:
+                place(i)
+            continue
+        loop = _head_loop([i for i in range(len(items)) if i not in placed], preds)
+        first = min(loop)
+        for p in sorted(preds[first]):
+            if p in loop and p not in placed:
+                broken.append((items[first].id, items[p].id, "cycle"))
+        place(first)
     return out
+
+
+def _head_loop(remaining: list[int], preds: dict[int, set[int]]) -> set[int]:
+    """La boucle de tête des projets restants : aucune de ses dépendances restantes ne vient
+    d'ailleurs. Parmi plusieurs, celle dont le premier projet est le plus tôt dans le rang."""
+    alive = set(remaining)
+    comps = components(remaining, {n: {p for p in preds[n] if p in alive} for n in remaining})
+    heads = [c for c in comps if all(p in c for n in c for p in preds[n] if p in alive)]
+    return min(heads, key=min)
 
 
 def _earliest(item: Item, placements: dict[str, Placement], broken) -> int | None:

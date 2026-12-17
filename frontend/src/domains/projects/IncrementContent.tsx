@@ -78,7 +78,7 @@ export function IncrementContent({ project: p, incrementId, mobile }: { project:
               <li key={f.id} className="border-b border-line">
                 <button type="button" onClick={() => setPanel(f)} className="flex min-h-[var(--sl-target-min)] w-full flex-col gap-0.5 py-2 text-left">
                   <span className="sl-link font-semibold">
-                    <CodeMark code={f.code} className="mr-1.5 font-normal" />
+                    <CodeMark code={f.code} fixed className="mr-1.5 font-normal" />
                     {f.name}
                   </span>
                   <span className="text-[length:var(--sl-text-small)] text-muted">{featureMeta(f)}</span>
@@ -190,7 +190,7 @@ function FeatureTable({ content: c, onPick }: { content: ContentOut; onPick: (f:
             <tr key={f.id} className="border-b border-line">
               <td className="py-2 pr-2">
                 <button type="button" onClick={() => onPick(f)} className="sl-link inline-flex min-h-[var(--sl-target-min)] items-center text-left font-semibold">
-                  <CodeMark code={f.code} className="mr-1.5 font-normal" />
+                  <CodeMark code={f.code} fixed className="mr-1.5 font-normal" />
                   {f.name}
                 </button>
                 {f.enabler && <span className="block text-[length:var(--sl-text-min)] text-muted">{f.reason ? tr('catalyseur · {why}', { why: f.reason }) : tr('catalyseur')}</span>}

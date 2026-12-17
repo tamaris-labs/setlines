@@ -28,6 +28,7 @@ from app.collaboration.notify import access_of, notify
 from app.core import links
 from app.core.access import VENDOR_REFUSAL, Access
 from app.core.auth import Context, Ctx, SettingsDep
+from app.core.codes import with_code
 from app.core.described import one_of
 from app.core.i18n import day_text, lang_of
 from app.core.i18n import t as t_
@@ -45,6 +46,7 @@ from app.models import (
     Project,
     ProjectStatus,
     Recording,
+    Risk,
     User,
     Visibility,
     Weather,
@@ -232,9 +234,9 @@ def default_agenda(ctx: Context, project: Project, kind: MeetingKind) -> list[di
             {"title": f"Point sur les {len(project.children)} sous-projets", "kind": "point"}
         )
     if upcoming:
-        items.append(
-            {"title": "Jalons à venir : " + ", ".join(m.name for m in upcoming), "kind": "point"}
-        )
+        # Code devant le nom (1.2.0) : « Jalons à venir : T-45 Recette, T-52 Mise en service »
+        named = ", ".join(with_code(m.code, m.name) for m in upcoming)
+        items.append({"title": f"Jalons à venir : {named}", "kind": "point"})
     if risks:
         items.append({"title": f"Risques ouverts ({len(risks)})", "kind": "point"})
     if kind == MeetingKind.copil:
@@ -484,6 +486,8 @@ def action_out(ctx: Context, a: Action) -> ActionOut:
     meeting = ctx.session.get(Meeting, a.meeting_id) if a.meeting_id else None
     project = ctx.session.get(Project, a.project_id)
     access = ctx.access(a.project_id)
+    # Risque traité : cité par son code, seulement pour qui voit les risques du projet
+    risk = ctx.session.get(Risk, a.risk_id) if a.risk_id and access.can_see_risks else None
     return ActionOut(
         id=a.id,
         code=a.code,
@@ -500,6 +504,8 @@ def action_out(ctx: Context, a: Action) -> ActionOut:
         can_check=access.can_edit or (a.owner_id is not None and a.owner_id == ctx.user.id),
         task_id=a.task_id,
         risk_id=a.risk_id,
+        risk_code=risk.code if risk else None,
+        risk_label=risk.label if risk else None,
     )
 
 
@@ -639,6 +645,7 @@ def _assign(ctx: Context, settings, action: Action, project: Project) -> None:
             project_id=project.id,
             # Une action née en séance se discute dans le fil de la séance
             thread=("meeting", action.meeting_id) if action.meeting_id else None,
+            code=action.code,
         )
 
 
@@ -810,11 +817,11 @@ def close(meeting_id: uuid.UUID, body: CloseIn, ctx: Ctx, settings: SettingsDep)
     decided = ctx.session.scalars(
         select(Decision).where(Decision.meeting_id == meeting.id, Decision.replaced.is_(False))
     ).all()
-    title = f"{project.name} · compte rendu validé"
+    title = f"{with_code(project.code, project.name)} · compte rendu validé"
     text = f"{meeting.title}, séance du {local_time(meeting.scheduled_at):%d/%m/%Y}."
     if decided:
         text += f" {len(decided)} décision(s)."
-    lines = "\n".join(f"• {d.text[:200]}" for d in decided[:10])
+    lines = "\n".join(f"• {with_code(d.code, d.text[:200])}" for d in decided[:10])
     safely(
         dispatch,
         ctx.session,

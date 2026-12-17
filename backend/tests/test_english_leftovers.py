@@ -88,3 +88,13 @@ def test_quality_findings_and_dates_follow_the_language():
     assert not [m for m in en if any(ch in m for ch in "éèàç«")]
     fr = [f.message for f in check(facts, date(2026, 11, 17))]
     assert "Date de fin dépassée (02/10/2026) à 40 % : replanifier ou clore" in fr
+
+
+def test_request_criteria_of_the_english_demo_are_translated():
+    """Vérification de la 0.8.3 (1.2.0) : critères de priorisation d'Orvane restés en français."""
+    from app.requests.scoring import PRIVATE_CRITERIA
+
+    # Orvane est une entreprise : ses critères sont ceux du privé (seed_company_extra)
+    for name, description, _ in PRIVATE_CRITERIA:
+        assert name in DEMO_EN, name
+        assert description in DEMO_EN, description

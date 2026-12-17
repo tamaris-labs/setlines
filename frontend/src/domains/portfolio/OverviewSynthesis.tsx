@@ -217,7 +217,7 @@ function ProjectTile({ project: p, wide, hideOnPhone }: { project: MapProject; w
   const body = (
     <>
       <span className={cn('line-clamp-2 font-semibold leading-tight hyphens-auto [overflow-wrap:anywhere]', long && 'text-[length:var(--sl-text-min)]')}>
-        {p.masked && <LockIcon size={12} />} {p.masked ? tr('Projet confidentiel') : p.name}
+        {p.masked && <LockIcon size={12} />} {p.masked ? tr('Projet confidentiel') : p.name}{p.masked && <span className="sr-only">{' '}{tr('(réservé à son équipe)')}</span>}
       </span>
       <span className="flex items-center justify-between gap-1.5 text-[length:var(--sl-text-min)] leading-tight">
         <span className="flex min-w-0 items-center gap-1 truncate font-semibold" style={p.weather ? { color: `var(--sl-${p.weather})` } : undefined}>
@@ -232,7 +232,7 @@ function ProjectTile({ project: p, wide, hideOnPhone }: { project: MapProject; w
   const box = cn('@container flex h-full min-h-16 min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-ui-sm border border-l-4 px-2 py-1.5 text-ink no-underline', TILE[look])
   return (
     <li className={cn('min-w-0', wide && 'col-span-2', hideOnPhone && 'max-lg:hidden')}>
-      {p.masked ? <div className={box}>{body}</div> : <a href={projectPath(p.id)} className={box} title={p.name}>{body}</a>}
+      {p.masked ? <div className={box} title={tr('Projet confidentiel, réservé à son équipe')}>{body}</div> : <a href={projectPath(p.id)} className={box} title={p.name}>{body}</a>}
     </li>
   )
 }

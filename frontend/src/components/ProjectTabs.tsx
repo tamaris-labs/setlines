@@ -12,7 +12,7 @@ import { EntityIcon } from './Marks'
 import { FavoriteStar } from './ui/FavoriteStar'
 import { tr } from '../lib/i18n'
 import { methodName } from '../lib/method'
-import { CodeMark, CopyCode } from './ui/CodeMark'
+import { CodedName, CodeMark, CopyCode } from './ui/CodeMark'
 
 export type ProjectTab = 'synthese' | 'increments' | 'planning' | 'travail' | 'budget' | 'gouvernance' | 'echanges' | 'parametres'
 
@@ -100,7 +100,7 @@ export function ProjectSubHead({
   project?: (TabProject & Pick<ProjectDetail, 'weather' | 'icon' | 'code'>) | null
   active: ProjectTab
   subtitle?: ReactNode
-  parents?: { id: string; name: string }[]
+  parents?: { id: string; name: string; code?: string | null }[]
   actions?: ReactNode
   /** Sans fil d'Ariane : l'écran porte déjà son titre (entrée Planning, en-tête commun, 0.4.0) */
   bare?: boolean
@@ -127,8 +127,8 @@ export function ProjectSubHead({
           {parents.map((b) => (
             <span key={b.id} className="hidden min-w-[4ch] shrink-[50] items-center gap-1.5 sm:flex">
               <span aria-hidden="true">›</span>
-              <a href={projectPath(b.id)} className="truncate text-muted no-underline hover:text-ink">
-                {b.name}
+              <a href={projectPath(b.id)} className="flex min-w-0 items-baseline text-muted no-underline hover:text-ink">
+                <CodedName code={b.code} name={b.name} />
               </a>
             </span>
           ))}

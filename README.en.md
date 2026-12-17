@@ -35,7 +35,8 @@ also exist in English.
 A **Pro version** adds features for large
 organisations (Microsoft 365 and Google Drive storage, link with the code repository and Jira,
 SCIM provisioning, webhooks, scheduled reports, PowerPoint export...). It is not in this
-repository.
+repository: its kit and licence are provided by the publisher. To get it or try it:
+[setlines.fr, Contact page](https://setlines.fr/en/contact.html?objet=commercial).
 
 ## Try it locally
 

@@ -78,6 +78,9 @@ export function localDay(instant: Date | string): string {
 }
 
 /** Pourcentage écrit selon la langue (P28, 0.1.20) : « 55 % » en français, « 55% » en anglais. */
+/** Nombre décimal à la langue de l'écran : « 32,2 » en français, « 32.2 » en anglais (1.2.0) */
+export const decimal = (value: number, digits = 1) => value.toLocaleString(locale(), { maximumFractionDigits: digits })
+
 export const pct = (value: number | string) => (lang() === 'en' ? `${value}%` : `${value} %`)
 
 /** Langue du sélecteur de date natif : celle de l'application, pas du navigateur (0.3.1) ; « 03/12 » se lit alors comme à l'écran */

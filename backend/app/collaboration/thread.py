@@ -67,6 +67,8 @@ class ThreadNode(BaseModel):
     kind: Literal["request", "project", "phase", "task", "milestone", "story", "action", "decision"]
     relation: Literal["declared", "computed", "here"]
     id: uuid.UUID
+    #: Code court (1.2.0) : P-, T-, S-, A-, DC- ; la demande le porte déjà dans son titre
+    code: str | None = None
     title: str
     detail: str | None = None
     late: bool = False
@@ -139,6 +141,7 @@ def task_thread(task_id: uuid.UUID, ctx: Ctx) -> ThreadOut:
             kind="project",
             relation="declared",
             id=project.id,
+            code=project.code,
             title=project.name,
             detail=f"{project.progress or 0} %",
             link=f"#/projets/{project.id}",
@@ -148,13 +151,20 @@ def task_thread(task_id: uuid.UUID, ctx: Ctx) -> ThreadOut:
         phase = ctx.session.get(Task, task.parent_id)
         if phase is not None:
             nodes.append(
-                ThreadNode(kind="phase", relation="declared", id=phase.id, title=phase.name)
+                ThreadNode(
+                    kind="phase",
+                    relation="declared",
+                    id=phase.id,
+                    code=phase.code,
+                    title=phase.name,
+                )
             )
     nodes.append(
         ThreadNode(
             kind="task",
             relation="here",
             id=task.id,
+            code=task.code,
             title=task.name,
             detail=f"{task.progress or 0} %",
             late=task.end_date < ctx.today and (task.progress or 0) < 100,
@@ -169,6 +179,7 @@ def task_thread(task_id: uuid.UUID, ctx: Ctx) -> ThreadOut:
                 kind="milestone",
                 relation="computed",
                 id=milestone.id,
+                code=milestone.code,
                 title=milestone.name,
                 detail=(t_(lang_of(ctx.user), "protégé · ") if milestone.protected else "")
                 + (
@@ -193,6 +204,7 @@ def task_thread(task_id: uuid.UUID, ctx: Ctx) -> ThreadOut:
                     kind="story",
                     relation="declared",
                     id=s.id,
+                    code=s.code,
                     title=s.title,
                     detail=STORY_STATUS.get(s.status, s.status.value)
                     + (f" · {s.points} pts" if s.points else ""),
@@ -208,6 +220,7 @@ def task_thread(task_id: uuid.UUID, ctx: Ctx) -> ThreadOut:
                     kind="action",
                     relation="declared",
                     id=a.id,
+                    code=a.code,
                     title=a.text[:200],
                     detail=("faite" if a.done else a.owner_name or "sans porteur"),
                     late=bool(not a.done and a.due_date and a.due_date < ctx.today),
@@ -226,6 +239,7 @@ def task_thread(task_id: uuid.UUID, ctx: Ctx) -> ThreadOut:
                     kind="decision",
                     relation="declared",
                     id=d.id,
+                    code=d.code,
                     title=d.text[:200],
                     detail=f"{d.decided_on:%d/%m/%Y}",
                     link=links.decision(project.id, d.id),

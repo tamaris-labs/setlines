@@ -47,6 +47,20 @@ def access_of(ctx: Context, user_id: uuid.UUID, project_id: uuid.UUID) -> Access
     return access(actor, ctx.directory.place(project_id), ctx.today)
 
 
+def can_receive(ctx: Context, user_id: uuid.UUID, project_id: uuid.UUID) -> bool:
+    """Peut recevoir une demande : lit le projet et n'est pas prestataire."""
+    a = access_of(ctx, user_id, project_id)
+    return a is not None and a.can_read and not a.vendor_view
+
+
+def can_arbitrate(ctx: Context, user_id: uuid.UUID, project_id: uuid.UUID) -> bool:
+    """Peut recevoir un arbitrage : le reçoit et lit les arbitrages du projet. L'invité client ne
+    les lit pas (décision Q3 du 17/11) : il n'est plus proposé, plutôt que de recevoir une demande
+    qu'il ne retrouve pas (vérification de la 1.0.8, 1.2.0)."""
+    a = access_of(ctx, user_id, project_id)
+    return can_receive(ctx, user_id, project_id) and a is not None and a.can_see_risks
+
+
 def accesses_of(ctx: Context, user_ids, project_id: uuid.UUID) -> dict[uuid.UUID, Access | None]:
     """`access_of` pour plusieurs personnes, leurs droits lus en une fois (1.1.1, profilage :
     le planning relisait ceux de chaque collègue, trois requêtes par personne). Lus à chaque
@@ -74,12 +88,15 @@ def notify(
     project_id: uuid.UUID | None = None,
     thread: tuple[str, uuid.UUID] | None = None,
     subject_ref: str | None = None,
+    code: str | None = None,
 ) -> Notification | None:
     """Crée la notification (une seule fois par clé) ; envoie tout de suite si urgente et voulue.
 
     `project_id` range la notification sous son projet ; `thread` (type, id : project, task,
     meeting, request) désigne le fil d'échanges où l'on peut répondre depuis « À traiter ». Ce
     ne sont que des références : nom du projet et droit de répondre se relisent à chaque lecture.
+    `code` (1.2.0) : code court de l'objet concerné, mis devant le titre dans l'objet du courriel
+    (« [Setlines] [T-45] … ») ; le titre de la notification, traduit par gabarit, n'en a pas.
     """
     # Texte enrichi (0.1.14) : la mise en page ne passe pas dans la notification ni le courriel
     title = plain(title)
@@ -119,7 +136,10 @@ def notify(
             text = f"{translate(body or title, lang)}\n\n{url}"
             if reply_to:
                 text += "\n\n" + t(lang, "Répondez à ce courriel : votre réponse s'ajoute au fil.")
-            subject = t(lang, "[Setlines] {title}", title=translate(title, lang)) + (
+            shown = translate(title, lang)
+            if code:
+                shown = f"[{code}] {shown}"
+            subject = t(lang, "[Setlines] {title}", title=shown) + (
                 f" {subject_ref}" if subject_ref else ""
             )
             # En arrière-plan, après validation (1.0.4) : l'action qui notifie n'attend pas le

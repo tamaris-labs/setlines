@@ -60,3 +60,26 @@ def test_guards(client):
     assert sent.status_code == 422
     dep = client.get(url).json()["waits_for"][0]["id"]
     assert client.delete(f"{url}/{dep}").json()["waits_for"] == []
+
+
+def test_loop_through_a_programme_is_refused(client):
+    """1.2.0, option C (propriétaire, 16/12 : « Oui, refus à la saisie ») : X attend le programme
+    P ; un projet de P qui attendrait X ferait une boucle entre feuilles, refusée à la saisie."""
+    projects = client.get("/api/projects").json()
+    program = next(p for p in projects if p.get("children"))
+    child = program["children"][0]["id"]
+    others = [p for p in projects if p["id"] != program["id"] and not p.get("children")]
+    x, z = others[0]["id"], others[1]["id"]
+    sent = client.post(f"/api/projects/{x}/dependencies", json={"predecessor_id": program["id"]})
+    assert sent.status_code == 201, sent.text
+    loop = client.post(f"/api/projects/{child}/dependencies", json={"predecessor_id": x})
+    assert loop.status_code == 422
+    assert loop.json()["code"] == "project_link.programme_loop"
+    # Rattachement : Z attend X, puis Z rattaché à P attendrait sa propre fin
+    assert (
+        client.post(f"/api/projects/{z}/dependencies", json={"predecessor_id": x}).status_code
+        == 201
+    )
+    attached = client.post(f"/api/projects/{z}/attach", json={"program_id": program["id"]})
+    assert attached.status_code == 422
+    assert attached.json()["code"] == "project_attach.loop"

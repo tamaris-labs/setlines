@@ -147,5 +147,6 @@ def fire(ctx: Context, settings, project: Project, previous: Weather, weather: W
             link=f"#/projets/{project.id}",
             urgent=True,
             project_id=project.id,
+            code=project.code,
         )
     return len(told)

@@ -52,6 +52,8 @@ class TaskOut(BaseModel):
     vendor: bool
     #: Intervention exceptionnelle (1.1.8) : dates en jours calendaires, charge hors capacité
     exceptional: bool = False
+    #: Faux : tâche à échéance seule (1.2.0) ; `start_date` vaut alors `end_date`
+    has_start: bool = True
     company_id: uuid.UUID | None
     owner: str | None = None
     team_id: uuid.UUID | None = None
@@ -138,6 +140,9 @@ class TaskUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=10_000)
     start_date: date | None = None
     end_date: date | None = None
+    #: Faux : la tâche passe à échéance seule (son début suit sa fin) ; une date de début donnée
+    #: la remet à deux dates (1.2.0)
+    has_start: bool | None = None
     progress: int | None = Field(default=None, ge=0, le=100)
     done: bool | None = None
     vendor: bool | None = None
@@ -185,7 +190,8 @@ class TaskIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     kind: TaskKind = TaskKind.task
     parent_id: uuid.UUID | None = None
-    start_date: date
+    #: Vide pour une tâche à échéance seule (1.2.0) : `end_date` est alors son échéance
+    start_date: date | None = None
     end_date: date | None = None
     milestone_kind: MilestoneKind | None = None
     vendor: bool = False
@@ -196,7 +202,12 @@ class TaskIn(BaseModel):
 
     @model_validator(mode="after")
     def end_after_start(self):
-        if self.end_date and self.end_date < self.start_date:
+        if self.start_date is None:
+            if self.end_date is None:
+                raise ValueError("Une date de début ou une échéance est demandée")
+            if self.kind != TaskKind.task:
+                raise ValueError("Seule une tâche peut n'avoir qu'une échéance")
+        elif self.end_date and self.end_date < self.start_date:
             raise ValueError("La fin ne peut pas précéder le début")
         return self
 

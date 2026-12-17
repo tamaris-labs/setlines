@@ -442,6 +442,7 @@ def decide(week_id: uuid.UUID, body: DecisionIn, ctx: Ctx, settings: SettingsDep
             body=reason,
             link="#/",
             project_id=project.id,
+            code=project.code,
         )
     ctx.session.flush()
     return read_approvals(ctx)

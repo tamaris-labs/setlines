@@ -47,7 +47,7 @@ const monthLabel = (iso: string) => `${SHORT[Number(iso.slice(5, 7)) - 1]} ${iso
 export function WorkshopPage() {
   const qc = useQueryClient()
   const base = useQuery({ queryKey: ['peak'], queryFn: api.peak.get, retry: false })
-  const saved = useQuery(scenariosQuery)
+  const saved = useQuery({ ...scenariosQuery, enabled: base.data?.can_simulate === true })
   const [picked, setPicked] = useState<[string, string]>(['', ''])
   const [reason, setReason] = useState('')
   const [edited, setEdited] = useState(false)

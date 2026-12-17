@@ -51,6 +51,8 @@ export interface PlanTask {
   vendor: boolean
   /** Intervention exceptionnelle (1.1.8) : jours calendaires, charge hors capacité */
   exceptional?: boolean
+  /** Faux : tâche à échéance seule (1.2.0) ; `start_date` vaut alors `end_date` */
+  has_start?: boolean
   company_id: string | null
   sort_order: number
   protected: boolean
@@ -132,7 +134,7 @@ export interface Plan {
 }
 
 export interface PlanChanges {
-  updates: { id: string; version?: number; name?: string; description?: string; start_date?: string; end_date?: string; progress?: number; board_column?: string; assignee_id?: string; unassign?: boolean; labels?: string[]; effort?: number; actual_start?: string | null; actual_end?: string | null; assignments?: AssignmentOut[]; skill_id?: string | null; exceptional?: boolean }[]
+  updates: { id: string; version?: number; name?: string; description?: string; start_date?: string; end_date?: string; progress?: number; board_column?: string; assignee_id?: string; unassign?: boolean; labels?: string[]; effort?: number; actual_start?: string | null; actual_end?: string | null; assignments?: AssignmentOut[]; skill_id?: string | null; exceptional?: boolean; has_start?: boolean }[]
   add_dependencies: { predecessor_id: string; successor_id: string; link_type?: LinkType; lag_days?: number }[]
   remove_dependencies: string[]
   label?: string
@@ -144,7 +146,8 @@ export interface NewPlanItem {
   name: string
   kind: TaskKind
   parent_id?: string | null
-  start_date: string
+  /** Absente pour une tâche à échéance seule (1.2.0) : `end_date` est alors son échéance */
+  start_date?: string
   end_date?: string
   milestone_kind?: MilestoneKind
   /** Colonne du Kanban où créer la carte */

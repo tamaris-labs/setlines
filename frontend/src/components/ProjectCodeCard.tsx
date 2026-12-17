@@ -101,7 +101,7 @@ export function ProjectCodeCard({ projectId }: { projectId: string }) {
             {d.repo.last_error && <Badge tone="rough" className="ml-2">{d.repo.last_error}</Badge>}
           </p>
           {d.refs.length === 0 ? (
-            <p className="m-0 px-5 py-4 text-muted">{tr('Rien ne cite encore une tâche de ce projet. Citez sa référence (SL-…) dans un message de commit ou le titre d’une demande de fusion.')}</p>
+            <p className="m-0 px-5 py-4 text-muted">{tr('Rien ne cite encore une tâche de ce projet. Citez son code (T-45, par exemple) dans un message de commit ou le titre d’une demande de fusion.')}</p>
           ) : (
             <ul className="m-0 list-none p-0">
               {d.refs.map((r) => (

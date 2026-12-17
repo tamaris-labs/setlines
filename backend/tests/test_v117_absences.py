@@ -210,3 +210,24 @@ def test_preview_and_apply_agree_on_duplicate_identifiers(as_user):
     assert statuses == ["new", "same", "new", "update"]
     assert statuses == [r["status"] for r in done["rows"]]
     assert (preview["added"], preview["updated"]) == (done["added"], done["updated"]) == (2, 1)
+
+
+def test_an_identifier_taken_by_someone_else_is_skipped(as_user, db):
+    """Tri du 16/12 (1.2.0) : un identifiant déjà porté par l'absence d'une autre personne écarte
+    la ligne, à l'aperçu comme à l'import ; ni doublon, ni absence d'autrui écrasée."""
+    sophie = as_user("Sophie Garnier")
+    other = "nadia.haddad@demo.setline.fr"
+    first = f"courriel;début;fin;identifiant\n{THOMAS};2026-12-14;2026-12-15;x-9\n"
+    done = sophie.post("/api/absences/import", json={"format": "csv", "content": first}).json()
+    assert done["added"] == 1
+    clash = f"courriel;début;fin;identifiant\n{other};2026-12-21;2026-12-22;x-9\n"
+    body = {"format": "csv", "content": clash}
+    preview = sophie.post("/api/absences/import/preview", json=body).json()
+    done = sophie.post("/api/absences/import", json=body).json()
+    for out in (preview, done):
+        assert [r["status"] for r in out["rows"]] == ["taken"]
+        assert (out["added"], out["updated"], out["skipped"]) == (0, 0, 1)
+    with db() as s:
+        rows = s.scalars(select(Absence).where(Absence.external_id == "csv:x-9")).all()
+        assert len(rows) == 1 and rows[0].start_date == date(2026, 12, 14)
+        assert s.get(User, rows[0].user_id).email == THOMAS

@@ -275,8 +275,8 @@ export function RisksPanel({ project: p, actions, edit }: { project: ProjectDeta
       onMouseEnter={() => setFocus(r.id)}
       onMouseLeave={() => setFocus(null)}
       onClick={() => setFilter({ ...filter, cell: { probability: r.probability, impact: r.impact }, zone: null })}
-      aria-label={`${r.label}, ${placeSentence(r.probability, r.impact)}${edit ? tr('. Flèches : déplacer dans la matrice') : ''}`}
-      title={r.label}
+      aria-label={`${r.code ? `${r.code} ` : ''}${r.label}, ${placeSentence(r.probability, r.impact)}${edit ? tr('. Flèches : déplacer dans la matrice') : ''}`}
+      title={r.code ? `${r.code} ${r.label}` : r.label}
       className={cn(
         'relative z-10 inline-flex min-h-[var(--sl-target-min)] min-w-[var(--sl-target-min)] items-center justify-center rounded-full border border-line-strong bg-surface px-1 font-data text-[length:var(--sl-text-min)] text-ink',
         edit && 'cursor-grab active:cursor-grabbing',
@@ -463,7 +463,7 @@ function RiskRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <ZoneBadge zone={r.zone} value={r.criticality} />
-          <CodeMark code={r.code} />
+          <CodeMark code={r.code} fixed />
           <span className={cn('min-w-0 font-medium', r.closed && 'line-through')}>{r.label}</span>
           {r.closed && <span className="text-muted">{tr('(clos)')}</span>}
           <ToComplete missing={riskGaps(r)} />
@@ -496,6 +496,7 @@ function RiskRow({
           <span className="text-[length:var(--sl-text-small)] text-muted">
             {r.task.kind === 'milestone' ? tr('Jalon menacé') : tr('Tâche menacée')} :{' '}
             <a href={shownLink(`${planPath(projectId)}?tache=${r.task.id}`, hidden) ?? undefined} className="sl-link">
+              <CodeMark code={r.task.code} />
               {r.task.name}
             </a>
           </span>
@@ -597,6 +598,7 @@ function RiskForm({ project, risk, actions, onClose }: { project: ProjectDetail;
       variant="side"
       onClose={onClose}
       title={risk ? risk.label : tr('Nouveau risque')}
+      code={risk?.code}
       description={tr('Risques : probabilité × impact, de 1 à 4.')}
       validate={validate}
       onSubmit={submit}

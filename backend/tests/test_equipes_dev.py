@@ -140,6 +140,12 @@ def test_references_and_repository_addresses():
         "1a2b3c4d",
         "ffffffff",
     }
+    # 1.2.0 : le code de la tâche, le même qu'à l'écran
+    assert codelink.codes_in("Corrige T-45 et t-7 (T-12) ; pas ST-3, T-45-2, T-4.5 ni T-0") == {
+        45,
+        7,
+        12,
+    }
     assert codelink.parse_repo("github", "https://github.com/acme/portail.git") == (
         "https://api.github.com",
         "acme/portail",
@@ -324,7 +330,7 @@ def repository(monkeypatch, settings):
             body = [
                 {
                     "iid": 4,
-                    "title": "Refonte SL-%s",
+                    "title": "Refonte %t",
                     "state": "merged",
                     "web_url": "https://gitlab.exemple.fr/g/p/-/merge_requests/4",
                 }
@@ -370,19 +376,24 @@ def test_a_project_reads_commits_and_merge_requests_that_cite_its_tasks(
     assert out["repo"]["id"] == repo["id"] and out["refs"] == []
     task_id = first_task(db, pid)
     short = str(task_id).replace("-", "")[:8].upper()
+    with db() as s:
+        code = s.get(Task, task_id).code
+    assert code and code.startswith("T-")
     # Les réponses du fournisseur citent la tâche par sa référence
     original = repository["fetch"]
 
     def with_ref(settings, url, **kw):
         got = original(settings, url, **kw)
-        return outbound.Fetched(got.status, got.body.replace(b"%s", short.encode()), {})
+        body = got.body.replace(b"%s", short.encode()).replace(b"%t", code.encode())
+        return outbound.Fetched(got.status, body, {})
 
     repository["fetch"] = with_ref
     synced = julie.post(f"/api/projects/{pid}/code/sync")
     assert synced.status_code == 200, synced.text
     refs = synced.json()["refs"]
     assert {r["kind"] for r in refs} == {"commit", "merge_request"}
-    assert all(r["task_ref"] == f"SL-{short}" and r["task_id"] == str(task_id) for r in refs)
+    # Le commit cite l'ancienne référence SL-, la demande de fusion le code : les deux comptent
+    assert all(r["task_ref"] == code and r["task_id"] == str(task_id) for r in refs)
     assert next(r for r in refs if r["kind"] == "merge_request")["state"] == "merged"
     # Le jeton part dans l’en-tête de la requête, nulle part ailleurs
     assert repository["calls"][0][1] == {"PRIVATE-TOKEN": TOKEN}
@@ -390,7 +401,7 @@ def test_a_project_reads_commits_and_merge_requests_that_cite_its_tasks(
     # Rien ne se duplique à l'actualisation suivante, et la tâche montre ses références
     assert len(julie.post(f"/api/projects/{pid}/code/sync").json()["refs"]) == 2
     on_task = julie.get(f"/api/tasks/{task_id}/code").json()
-    assert on_task["task_ref"] == f"SL-{short}" and len(on_task["refs"]) == 2
+    assert on_task["task_ref"] == code and len(on_task["refs"]) == 2
     # Aucune réponse ne laisse passer le jeton
     for path in ("/api/admin/code-link", f"/api/projects/{pid}/code", f"/api/tasks/{task_id}/code"):
         assert TOKEN not in client.get(path).text

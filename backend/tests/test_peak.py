@@ -140,3 +140,96 @@ def test_a_started_project_is_not_moved_but_the_overlap_is_reported():
     b = item("b", 0, [2, 2], started=True, after=["a"])
     r = run([a, b], CAP, horizon=12)
     assert r.placements["b"].start == 0 and ("b", "a", "overlap") in r.broken
+
+
+# --- Ordre des dépendances (1.2.0, étude moteur-arbitrage-dependances, B02 et B21) ---
+
+
+def _old_order(items):
+    """L'ancien tri (jusqu'à la 1.1.9), gardé comme référence de l'ordre métier sans boucle."""
+    known = {i.id for i in items}
+    waiting, done, out = list(items), set(), []
+    while waiting:
+        ready = next(i for i in waiting if all(p in done or p not in known for p in i.after))
+        waiting.remove(ready)
+        done.add(ready.id)
+        out.append(ready.id)
+    return out
+
+
+def test_dependency_order_unchanged_without_loops():
+    """Sans boucle, la file par rang rend exactement l'ordre de l'ancien tri."""
+    import random
+
+    from app.arbitrage.peak import _by_dependencies
+
+    rng = random.Random(12)
+    for _ in range(500):
+        n = rng.randint(2, 40)
+        topo = list(range(n))
+        rng.shuffle(topo)  # ordre caché qui garantit l'absence de boucle
+        pos = {v: k for k, v in enumerate(topo)}
+        after = {v: [] for v in range(n)}
+        for _ in range(rng.randint(0, 2 * n)):
+            a, b = rng.sample(range(n), 2)
+            if pos[a] > pos[b]:
+                after[a].append(f"p{b}")
+            elif pos[b] > pos[a]:
+                after[b].append(f"p{a}")
+        ranked = list(range(n))
+        rng.shuffle(ranked)
+        items = [item(f"p{v}", 0, [1], after=after[v] + ["inconnu"]) for v in ranked]
+        broken = []
+        assert [i.id for i in _by_dependencies(items, broken)] == _old_order(items)
+        assert broken == []
+
+
+def test_loop_broken_inside_the_loop_only():
+    """B02 : rang C, A, B ; A attend B, B attend A, C attend A. C n'est pas dans la boucle : il
+    attend la fin de A, et son lien vers A n'est pas signalé en boucle."""
+    from app.arbitrage.peak import _by_dependencies
+
+    c = item("c", 0, [1], after=["a"])
+    a = item("a", 0, [1], after=["b"])
+    b = item("b", 0, [1], after=["a"])
+    broken = []
+    assert [i.id for i in _by_dependencies([c, a, b], broken)] == ["a", "c", "b"]
+    assert broken == [("a", "b", "cycle")]
+
+
+def test_self_loop_and_two_head_loops():
+    from app.arbitrage.peak import _by_dependencies
+
+    s = item("s", 0, [1], after=["s"])
+    broken = []
+    assert [i.id for i in _by_dependencies([s], broken)] == ["s"]
+    assert broken == [("s", "s", "cycle")]
+    # Deux boucles de tête : la première du rang est rompue d'abord
+    items = [
+        item("d", 0, [1], after=["c"]),
+        item("a", 0, [1], after=["b"]),
+        item("b", 0, [1], after=["a"]),
+        item("c", 0, [1], after=["d"]),
+    ]
+    broken = []
+    assert [i.id for i in _by_dependencies(items, broken)] == ["d", "c", "a", "b"]
+    assert broken == [("d", "c", "cycle"), ("a", "b", "cycle")]
+
+
+def test_dependency_order_is_fast_on_reversed_rank():
+    """B21 : 2 000 feuilles en chaîne, rang inversé, sous 50 ms (777 ms avec l'ancien tri)."""
+    import time
+
+    from app.arbitrage.peak import _by_dependencies
+
+    items = [item(f"p{k}", 0, [1], after=[f"p{k - 1}"] if k else []) for k in range(2000)]
+    items.reverse()
+    best = min(_timed(_by_dependencies, items, time) for _ in range(3))
+    assert best < 0.05
+
+
+def _timed(fn, items, time):
+    t = time.perf_counter()
+    order = fn(items, [])
+    assert [i.id for i in order][:2] == ["p0", "p1"]
+    return time.perf_counter() - t

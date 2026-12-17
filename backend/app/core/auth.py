@@ -283,9 +283,16 @@ def current_context(
     # Démonstration sur invitation : une session ne vaut pas sans invitation en vigueur
     if demo_closed(settings, setline_invite):
         raise unauthenticated()
-    row = session.scalar(
-        select(UserSession).where(UserSession.token_hash == digest(setline_session))
-    )
+    # Session, adhésions de la personne et leurs organisations en une requête jointe (1.2.0,
+    # profilage : deux requêtes à chaque appel). Rien n'est gardé d'une requête à l'autre.
+    joined = session.execute(
+        select(UserSession, Membership, Tenant)
+        .join(Membership, Membership.user_id == UserSession.user_id)
+        .join(Tenant, Tenant.id == Membership.tenant_id)
+        .where(UserSession.token_hash == digest(setline_session))
+        .order_by(Tenant.name)
+    ).all()
+    row = joined[0][0] if joined else None
     if row is None or aware(row.expires_at) < now():
         raise unauthenticated()
     idle = settings.session_idle_hours
@@ -294,13 +301,7 @@ def current_context(
     if row.factor == "pending":
         # Code attendu : la session n'ouvre rien d'autre que sa vérification (account.py)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, SECOND_FACTOR_PENDING)
-    # Adhésion, organisation et autres organisations de la personne en une requête (1.1.1)
-    places = session.execute(
-        select(Membership, Tenant)
-        .join(Tenant, Tenant.id == Membership.tenant_id)
-        .where(Membership.user_id == row.user_id)
-        .order_by(Tenant.name)
-    ).all()
+    places = [(m, t) for _, m, t in joined]
     membership, tenant = next(((m, t) for m, t in places if t.id == row.tenant_id), (None, None))
     if membership is None or tenant is None:
         raise unauthenticated()
@@ -538,7 +539,9 @@ def send_mail(
 
 
 def organisations_of(
-    session: Session, user_id, places: Sequence[Row[Membership, Tenant]] | None = None
+    session: Session,
+    user_id,
+    places: Sequence[Row[Membership, Tenant]] | Sequence[tuple[Membership, Tenant]] | None = None,
 ) -> list[tuple]:
     """Organisations où la personne peut se connecter : accès en cours, organisation active.
     `places` : ses adhésions et organisations, déjà lues par la requête (1.1.1). Un accès en cours

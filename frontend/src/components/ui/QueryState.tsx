@@ -19,6 +19,8 @@ export interface QueryLike<T> {
 
 /** Texte d'un échec de chargement : l'introuvable, la panne, le réseau (le refus a son gabarit) */
 function loadFailureText(error: unknown, fallback: string): string {
+  // Projet confidentiel vu en ligne masquée (tri du 16/12) : la personne sait qu'il existe
+  if (error instanceof ApiError && error.code === 'project.confidential') return tr('Projet confidentiel, réservé à son équipe')
   if (error instanceof ApiError && error.status === 404)
     return tr('Introuvable. L’élément a peut-être été supprimé, ou vous n’y avez pas accès.')
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return tr('Hors connexion : vérifiez le réseau, puis réessayez.')

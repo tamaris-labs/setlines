@@ -196,7 +196,7 @@ export function ProjectPlanPage({ id, embedded = false }: { id: string; embedded
   const wanted = useHashParam('tache')
   const sheet = useMemo<SheetTask | null>(() => {
     const t = wanted ? query.data?.tasks.find((x) => x.id === wanted) : undefined
-    return t ? { id: t.id, name: t.name, projectId: id, project: query.data?.project_name, progress: t.progress, start: t.start_date, end: t.end_date, kind: t.kind } : null
+    return t ? { id: t.id, name: t.name, projectId: id, project: query.data?.project_name, progress: t.progress, start: t.start_date, end: t.end_date, kind: t.kind, code: t.code, has_start: t.has_start } : null
   }, [wanted, query.data, id])
 
   // Annuler et Rétablir : pour qui modifie le planning (rc.25) ; jamais en lecture seule

@@ -37,3 +37,8 @@ export function parseCode(text: string): { kind: CodeKind; number: number } | nu
   const number = Number(m[2])
   return number > 0 ? { kind: KINDS[m[1].toUpperCase()], number } : null
 }
+
+/** Nom précédé de son code (1.2.0) : « T-45 Recette », le nom seul sans code ; comme `with_code` du serveur */
+export function coded(item: { code?: string | null; name: string }): string {
+  return item.code ? `${item.code} ${item.name}` : item.name
+}

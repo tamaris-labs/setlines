@@ -100,9 +100,9 @@ def committee_pdf(out: CommitteeOut, organisation: str, today, lang: str | None)
     if out.decisions:
         pdf.heading(s("Décisions prises"), 1)
         pdf.table(
-            [s("Projet"), s("Décision")],
-            [[d.project, plain(d.text)] for d in out.decisions],
-            [1, 3],
+            [s("Code"), s("Projet"), s("Décision")],
+            [[d.code or "", d.project, plain(d.text)] for d in out.decisions],
+            [0.4, 1, 3],
         )
     if out.notes:
         pdf.heading(s("Compte rendu"), 1)

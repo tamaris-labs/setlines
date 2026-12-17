@@ -165,7 +165,17 @@ fi
 
 env_get() {
   [ -f .env ] || return 0
-  sed -n "s/^$1=//p" .env | tail -1 | sed -e "s/^'\(.*\)'\$/\1/" -e 's/^"\(.*\)"$/\1/'
+  sed -n "s/^$1=//p" .env | tail -1 | tr -d '\r' | sed -e "s/^'\(.*\)'\$/\1/" -e 's/^"\(.*\)"$/\1/'
+}
+# Retour chariot d'une valeur collée ou déposée depuis Windows (essai réel du kit, 16/12 : un mot
+# de passe SMTP terminé par \r, recopié dans .env, et l'envoi refusé) : retiré, en le disant
+sans_cr() {
+  case "$1" in
+    *"$(printf '\r')"*)
+      warn "retour chariot (fin de ligne Windows) retiré de la valeur de $2"
+      printf '%s' "$1" | tr -d '\r' ;;
+    *) printf '%s' "$1" ;;
+  esac
 }
 # Valeur entre apostrophes si elle contient ce que Docker Compose interpréterait (G3) ; entre
 # guillemets si elle contient une apostrophe (« Commune d'Essai »), sans $ ni \ ni " alors
@@ -177,7 +187,7 @@ env_quote() {
   esac
 }
 env_set() {
-  K="$1" V="$(env_quote "$2")" awk '
+  K="$1" V="$(env_quote "$(sans_cr "$2" "$1")")" awk '
     BEGIN { k = ENVIRON["K"]; v = ENVIRON["V"] }
     index($0, k "=") == 1 { if (!d) { print k "=" v; d = 1 }; next }
     { print }
@@ -261,6 +271,7 @@ ask() {
   eval "_pre=\${$_var:-}"
   [ -n "$_pre" ] && _def=$_pre
   if [ -n "$NI" ]; then
+    _def=$(sans_cr "$_def" "$_var")
     eval "$_var=\$_def"
     return 0
   fi
@@ -269,11 +280,13 @@ ask() {
   if [ -n "$_def" ]; then printf '  [%s] > ' "$_def"; else printf '  > '; fi
   read -r _rep || die "Saisie interrompue"
   [ -n "$_rep" ] || _rep=$_def
+  _rep=$(sans_cr "$_rep" "$_var")
   eval "$_var=\$_rep"
 }
 ask_secret() {
   _var=$1; _q=$2
   eval "_pre=\${$_var:-}"
+  _pre=$(sans_cr "$_pre" "$_var")
   if [ -n "$NI" ]; then eval "$_var=\$_pre"; return 0; fi
   printf '\n%s\n' "$_q"
   [ -n "$_pre" ] && printf '  (Entrée : garder l'"'"'actuel)\n'
@@ -283,6 +296,7 @@ ask_secret() {
   stty echo 2>/dev/null || true
   printf '\n'
   [ -n "$_rep" ] || _rep=$_pre
+  _rep=$(sans_cr "$_rep" "$_var")
   eval "$_var=\$_rep"
 }
 # ask_yn "question" défaut(o|n) [réponse sans terminal]

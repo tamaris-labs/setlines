@@ -113,6 +113,8 @@ class Target:
     can_write: bool
     can_moderate: bool
     link: str
+    #: Code court de l'objet (1.2.0) : objet des courriels « [T-45] … » ; aucun pour une séance
+    code: str | None = None
 
 
 def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
@@ -123,7 +125,7 @@ def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Fil introuvable")
         return Target(
             kind, project.id, project.name, project, access.can_comment, access.can_edit,
-            f"#/projets/{project.id}",
+            f"#/projets/{project.id}", project.code,
         )  # fmt: skip
     if kind == "task":
         task = ctx.session.get(Task, target_id)
@@ -137,7 +139,7 @@ def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
         write = access.can_update_progress and (not access.vendor_view or own)
         return Target(
             kind, task.id, f"{task.name} ({project.name})", project, write, access.can_edit,
-            links.task(project.id, task.id, kanban=project.method == Method.kanban),
+            links.task(project.id, task.id, kanban=project.method == Method.kanban), task.code,
         )  # fmt: skip
     if kind == "story":
         # Fil d'une story Scrum (lot SL, rc.19) : mêmes droits que son projet ; jamais pour un
@@ -151,6 +153,7 @@ def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
         return Target(
             kind, story.id, f"{story.title} ({project.name})", project,
             access.can_update_progress, access.can_edit, links.story(project.id, story.id),
+            story.code,
         )  # fmt: skip
     if kind == "meeting":
         # Fil d'une séance (lot CL) : lisible par qui voit la séance, écrit par qui y contribue
@@ -173,7 +176,7 @@ def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Épic introuvable")
         return Target(
             kind, epic.id, f"{epic.name} ({project.name})", project, access.can_edit,
-            access.can_edit, f"#/projets/{project.id}",
+            access.can_edit, f"#/projets/{project.id}", epic.code,
         )  # fmt: skip
     if kind == "risk":
         # Images du plan d'action d'un risque (0.1.14) : invisibles de qui ne voit pas les risques
@@ -185,7 +188,7 @@ def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Risque introuvable")
         return Target(
             kind, risk.id, f"{risk.label} ({project.name})", project, access.can_edit,
-            access.can_edit, f"#/projets/{project.id}",
+            access.can_edit, f"#/projets/{project.id}", risk.code,
         )  # fmt: skip
     if kind == "committee":
         # Images du compte rendu d'un comité (0.1.14) : mêmes droits que le comité
@@ -207,7 +210,7 @@ def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
     instructs = can_instruct(ctx, r)
     return Target(
         kind, r.id, r.title, None, instructs or r.requester_id == ctx.user.id, instructs,
-        f"#/demandes/{r.id}",
+        f"#/demandes/{r.id}", r.code,
     )  # fmt: skip
 
 
@@ -546,6 +549,7 @@ def add_comment(
             urgent=reply is not None,
             reply_to=reply,
             subject_ref=hint.subject_ref,
+            code=t.code,
         )
     if t.kind == "request":
         tell_other_side(ctx, settings, t, c, set(people))
@@ -594,6 +598,7 @@ def _tell_owner(ctx: Context, settings, t: Target, c: Comment, done: set) -> Non
             link=links.message(t.kind, t.link, c.id),
             project_id=t.project.id,
             thread=(t.kind, t.id),
+            code=t.code,
         )
 
 

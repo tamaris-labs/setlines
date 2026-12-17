@@ -31,6 +31,8 @@ router = APIRouter(prefix="/api/context", tags=["contexte"])
 class Step(BaseModel):
     #: request, program, project, lot, task, milestone
     kind: str
+    #: Code court (1.2.0) : programme et projet (P-), jalon (T-) ; la demande l'a dans `label`
+    code: str | None = None
     label: str
     detail: str | None = None
     link: str | None = None
@@ -41,6 +43,8 @@ class Mark(BaseModel):
     """Ce qui a façonné l'objet : décision au registre ou arbitrage."""
 
     kind: str  # decision, arbitration
+    #: Code court de la décision (1.2.0) : « DC-12 »
+    code: str | None = None
     text: str
     on: date | None
     status: str | None = None
@@ -90,11 +94,18 @@ def project_trail(ctx: Context, project: Project) -> list[Step]:
         current = ctx.session.get(Project, current.parent_id) if current.parent_id else None
     for p in parents:
         trail.append(
-            Step(kind="program", label=p.name, detail="programme", link=f"#/projets/{p.id}")
+            Step(
+                kind="program",
+                code=p.code,
+                label=p.name,
+                detail="programme",
+                link=f"#/projets/{p.id}",
+            )
         )
     trail.append(
         Step(
             kind="project",
+            code=project.code,
             label=project.name,
             detail=project.method.value if project.method else None,
             link=f"#/projets/{project.id}",
@@ -114,6 +125,7 @@ def next_milestone(project: Project, after: date) -> Step | None:
     m = upcoming[0]
     return Step(
         kind="milestone",
+        code=m.code,
         label=m.name,
         detail=("date protégée · " if m.protected else "") + m.start_date.isoformat(),
         link=f"#/projets/{project.id}/planning?tache={m.id}",
@@ -134,6 +146,7 @@ def marks_of(ctx: Context, project: Project, limit: int = 4) -> list[Mark]:
         out.append(
             Mark(
                 kind="decision",
+                code=d.code,
                 text=d.text,
                 on=d.decided_on,
                 status=d.meeting,

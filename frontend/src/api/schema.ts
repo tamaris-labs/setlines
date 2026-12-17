@@ -11363,8 +11363,12 @@ export interface components {
              * Format: uuid
              */
             project_id: string;
+            /** Risk Code */
+            risk_code: string | null;
             /** Risk Id */
             risk_id: string | null;
+            /** Risk Label */
+            risk_label: string | null;
             /** Task Id */
             task_id: string | null;
             /** Text */
@@ -12934,6 +12938,21 @@ export interface components {
         Body_verify_api_auth_verify_post: {
             /** Token */
             token: string;
+        };
+        /**
+         * BreadcrumbRef
+         * @description Niveau du fil d'Ariane, avec son code (1.2.0, codes courts partout).
+         */
+        BreadcrumbRef: {
+            /** Code */
+            code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** BudgetOut */
         BudgetOut: {
@@ -15651,7 +15670,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "new" | "update" | "same" | "unknown" | "manual" | "invalid" | "removed" | "cancelled";
+            status: "new" | "update" | "same" | "unknown" | "manual" | "invalid" | "removed" | "cancelled" | "taken";
         };
         /** InactiveSettings */
         "InactiveSettings-Input": {
@@ -16766,6 +16785,8 @@ export interface components {
          * @description Ce qui a façonné l'objet : décision au registre ou arbitrage.
          */
         Mark: {
+            /** Code */
+            code: string | null;
             /** Kind */
             kind: string;
             /** Link */
@@ -19535,7 +19556,7 @@ export interface components {
             archived_at: string | null;
             attention: components["schemas"]["ProjectAttention"] | null;
             /** Breadcrumb */
-            breadcrumb: components["schemas"]["NamedRef"][];
+            breadcrumb: components["schemas"]["BreadcrumbRef"][];
             /** Budget Committed */
             budget_committed: number | null;
             /** Budget Planned */
@@ -21726,6 +21747,8 @@ export interface components {
         RiskStrategy: "reduce" | "avoid" | "transfer" | "accept";
         /** RiskTask */
         RiskTask: {
+            /** Code */
+            code: string | null;
             /**
              * Id
              * Format: uuid
@@ -22913,6 +22936,8 @@ export interface components {
         };
         /** Step */
         Step: {
+            /** Code */
+            code: string | null;
             /** Detail */
             detail: string | null;
             /** Kind */
@@ -23285,6 +23310,8 @@ export interface components {
         Taken: {
             /** Author */
             author: string | null;
+            /** Code */
+            code: string | null;
             /** Decided On */
             decided_on: string | null;
             /**
@@ -23370,11 +23397,8 @@ export interface components {
             parent_id?: string | null;
             /** Reason */
             reason?: string | null;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
+            /** Start Date */
+            start_date?: string | null;
             /**
              * Vendor
              * @default false
@@ -23438,6 +23462,11 @@ export interface components {
              * @default false
              */
             exceptional: boolean;
+            /**
+             * Has Start
+             * @default true
+             */
+            has_start: boolean;
             /**
              * Id
              * Format: uuid
@@ -23557,6 +23586,8 @@ export interface components {
             end_date?: string | null;
             /** Exceptional */
             exceptional?: boolean | null;
+            /** Has Start */
+            has_start?: boolean | null;
             /**
              * Id
              * Format: uuid
@@ -24094,6 +24125,8 @@ export interface components {
         };
         /** ThreadNode */
         ThreadNode: {
+            /** Code */
+            code: string | null;
             /** Detail */
             detail: string | null;
             /**

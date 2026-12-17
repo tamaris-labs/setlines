@@ -7,6 +7,12 @@ import { copyLink } from '../lib/useFavorite'
 import { Button } from './ui/Button'
 import { Input } from './ui/Field'
 import { toast } from './ui/toast'
+import { CodeMark } from './ui/CodeMark'
+
+/** Code devant le titre (1.2.0), sauf s'il y est déjà (une demande se titre « D-4 … ») */
+function ownCode(x: { code?: string | null; title: string }): string | null {
+  return x.code && !x.title.startsWith(x.code) ? x.code : null
+}
 
 const relatedKindLabel: Record<RelatedKind, string> = {
   task: tr('Tâche'),
@@ -75,6 +81,7 @@ export function Related({ kind, id, className }: { kind: RelatedKind; id: string
             <li key={l.link_id ?? `${l.kind}-${l.id}`} className="flex items-start justify-between gap-2 py-1">
               <a href={l.url} className="min-w-0 break-words text-ink no-underline hover:underline">
                 <span className="text-[length:var(--sl-text-min)] text-muted">{relatedKindLabel[l.kind]} · </span>
+                <CodeMark code={ownCode(l)} className="mr-1" />
                 {l.title}
                 {l.project && <span className="text-muted"> · {l.project}</span>}
               </a>
@@ -106,6 +113,7 @@ export function Related({ kind, id, className }: { kind: RelatedKind; id: string
                   <li key={`${r.kind}-${r.id}`}>
                     <button type="button" className="sl-hit w-full rounded-ui-sm bg-transparent px-2 py-1.5 text-left font-[inherit] text-ink hover:bg-sunken" onClick={() => add.mutate(r)} disabled={add.isPending}>
                       <span className="text-[length:var(--sl-text-min)] text-muted">{relatedKindLabel[r.kind]} · </span>
+                      <CodeMark code={ownCode(r)} className="mr-1" />
                       {r.title}
                       {r.project && <span className="text-muted"> · {r.project}</span>}
                     </button>

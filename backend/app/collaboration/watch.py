@@ -89,6 +89,7 @@ def _late_actions(session, settings: Settings, today: date) -> int:
             urgent=True,
             project_id=a.project_id,
             thread=("meeting", a.meeting_id) if a.meeting_id else None,
+            code=a.code,
         )
         count += made is not None
     return count
@@ -130,6 +131,7 @@ def _threatened_milestones(session, settings: Settings, today: date | None = Non
                     link=f"#/projets/{project.id}",
                     urgent=True,
                     project_id=project.id,
+                    code=m.code,
                 )
                 count += made is not None
                 fresh = fresh or made is not None
@@ -150,6 +152,7 @@ def _threatened_milestones(session, settings: Settings, today: date | None = Non
                 title=f"Date protégée menacée : {m.name}",
                 body=f"{project.name} · prévue le {m.start_date:%d/%m/%Y}, due le "
                 f"{(m.due_date or m.start_date):%d/%m/%Y}",
+                code=m.code,
             )
             count += sponsored
             if fresh:

@@ -79,6 +79,7 @@ from app.projects.schemas import (  # noqa: F401
     ActivityOut,
     AttentionAction,
     AttentionArbitration,
+    BreadcrumbRef,
     ChildAttention,
     CreateOptions,
     MilestoneIn,

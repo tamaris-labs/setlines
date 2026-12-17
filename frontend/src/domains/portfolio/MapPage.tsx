@@ -661,7 +661,7 @@ function TileView({
             {ordered.map((p) => (
               <i
                 key={p.id}
-                title={p.masked ? tr('Projet confidentiel') : p.name}
+                title={p.masked ? tr('Projet confidentiel, réservé à son équipe') : p.name}
                 className={cn('relative block rounded-ui-xs', p.masked ? 'border border-dashed border-line-strong' : square(p.weather ?? 'none'))}
                 data-weather={p.masked ? undefined : (p.weather ?? undefined)}
                 data-small={side < 24 || undefined}
@@ -950,7 +950,7 @@ function ProjectFocus({ project }: { project: MapProject }) {
   if (project.masked)
     return (
       <Card className="p-6">
-        <p className="m-0 text-muted">{tr('Projet confidentiel : vous en voyez le poids dans les consolidations, pas le contenu.')}</p>
+        <p className="m-0 font-semibold">{tr('Projet confidentiel, réservé à son équipe')}<span className="mt-1 block font-normal text-muted">{tr('Vous en voyez le poids dans les consolidations, pas le contenu.')}</span></p>
         {project.budget_planned !== null && (
           <p className="m-0 mt-2 font-data">{tr('Budget prévu : {euros}', { euros: euros(project.budget_planned) })}</p>
         )}

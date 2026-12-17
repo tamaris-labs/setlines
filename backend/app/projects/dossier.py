@@ -18,6 +18,7 @@ from datetime import date, datetime
 from fastapi import APIRouter, HTTPException, Response
 
 from app.core.auth import Context, Ctx
+from app.core.codes import with_code as coded
 from app.core.i18n import lang_of
 from app.core.pdf import PDF_TYPE, Cell, Pdf, response_headers, say
 from app.core.richtext import plain
@@ -83,9 +84,9 @@ class Writer:
         if not top:
             pdf.new_page()
         d = detail(ctx, project)
-        pdf.heading(d.name, 0 if top else 1)
+        pdf.heading(coded(d.code, d.name), 0 if top else 1)
         if d.breadcrumb:
-            pdf.note(" › ".join(b.name for b in d.breadcrumb))
+            pdf.note(" › ".join(coded(b.code, b.name) for b in d.breadcrumb))
         last = d.weather_history[0] if d.weather_history else None
         pdf.facts(
             [
@@ -220,6 +221,7 @@ class Writer:
                 continue
             rows.append(
                 [
+                    c.code or "",
                     c.name,
                     self.weather(c.weather),
                     self.status(c.status),
@@ -229,9 +231,11 @@ class Writer:
                     amount(c.budget_committed),
                 ]
             )
-        headers = [s("Projet"), s("Météo"), s("État"), s("Avancement"), s("Fin prévue")]
+        headers = [s("Code"), s("Projet"), s("Météo"), s("État"), s("Avancement"), s("Fin prévue")]
         self.pdf.table(
-            [*headers, s("Budget prévu"), s("Engagé")], rows, [4, 1.6, 1.6, 1.3, 1.4, 1.6, 1.6]
+            [*headers, s("Budget prévu"), s("Engagé")],
+            rows,
+            [0.9, 3.4, 1.5, 1.5, 1.3, 1.4, 1.6, 1.6],
         )
         if hidden:
             self.pdf.note(s("{n} sous-projet(s) confidentiel(s) : comptés, sans détail.", n=hidden))
@@ -248,8 +252,12 @@ class Writer:
             if not m.done and m.overdue:
                 state = s("En retard")
             name = f"{m.name} ({s('date protégée')})" if m.protected else m.name
-            rows.append([name, day(m.due_date), day(m.planned_date), state])
-        self.pdf.table([s("Jalon"), s("Date due"), s("Prévu"), s("État")], rows, [5, 1.5, 1.5, 1.5])
+            rows.append([m.code or "", name, day(m.due_date), day(m.planned_date), state])
+        self.pdf.table(
+            [s("Code"), s("Jalon"), s("Date due"), s("Prévu"), s("État")],
+            rows,
+            [0.9, 4.5, 1.5, 1.5, 1.5],
+        )
 
     def weathers(self, d) -> None:
         if not d.weather_history:
@@ -280,6 +288,7 @@ class Writer:
                 name += f" ({s('jalon')})"
             rows.append(
                 [
+                    t.code or "",
                     Cell(name, bold=t.kind == "phase"),
                     day(t.start_date),
                     day(t.end_date),
@@ -287,8 +296,8 @@ class Writer:
                     t.owner or "",
                 ]
             )
-        headers = [s("Tâche"), s("Début"), s("Fin"), s("Avancement"), s("Responsable")]
-        self.pdf.table(headers, rows, [6, 1.4, 1.4, 1.3, 2.5])
+        headers = [s("Code"), s("Tâche"), s("Début"), s("Fin"), s("Avancement"), s("Responsable")]
+        self.pdf.table(headers, rows, [0.9, 5.4, 1.4, 1.4, 1.3, 2.3])
 
     def budget(self, project: Project, access) -> None:
         from app.budget.budget import budget_out
@@ -340,6 +349,7 @@ class Writer:
         self.pdf.heading(s("Risques"), 1)
         rows = [
             [
+                r.code or "",
                 r.label,
                 r.criticality,
                 plain(r.action or "")[:400],
@@ -348,8 +358,8 @@ class Writer:
             ]
             for r in sorted(d.risks, key=lambda r: (r.closed, -r.criticality))
         ]
-        headers = [s("Risque"), s("Criticité"), s("Action"), s("Échéance"), s("État")]
-        self.pdf.table(headers, rows, [4, 1.1, 4.5, 1.4, 1.1])
+        headers = [s("Code"), s("Risque"), s("Criticité"), s("Action"), s("Échéance"), s("État")]
+        self.pdf.table(headers, rows, [0.9, 3.6, 1.1, 4.1, 1.4, 1.1])
 
     def decisions(self, project: Project) -> None:
         from app.governance.instances import register
@@ -364,6 +374,7 @@ class Writer:
         self.pdf.heading(s("Décisions"), 1)
         lines = [
             [
+                r.code or "",
                 day(r.decided_on),
                 plain(r.text)[:800] + (f" ({s('remplacée')})" if r.replaced else ""),
                 r.meeting or "",
@@ -371,7 +382,11 @@ class Writer:
             ]
             for r in rows
         ]
-        self.pdf.table([s("Date"), s("Décision"), s("Instance"), s("Par")], lines, [1.3, 7, 2.2, 2])
+        self.pdf.table(
+            [s("Code"), s("Date"), s("Décision"), s("Instance"), s("Par")],
+            lines,
+            [1, 1.3, 6.3, 2.0, 1.9],
+        )
 
     def files(self, project: Project, access) -> None:
         from app.collaboration.files import files_out

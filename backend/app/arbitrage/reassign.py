@@ -2,9 +2,9 @@
 
 Le fil, l'échéance et l'historique restent ; le journal du projet dit l'ancien et le nouveau
 destinataire, et les deux sont prévenus. Le demandeur ou le responsable du projet (comme pour
-retirer) ; le nouveau destinataire est revérifié (`can_receive` : il lit le projet, n'est ni
-prestataire ni le demandeur). Une fonction commune, `reassign`, sert aussi la reprise « Confier à… »
-de `collaboration/handover.py`.
+retirer) ; le nouveau destinataire est revérifié (`can_arbitrate` : il lit le projet et ses
+arbitrages, n'est ni prestataire ni le demandeur). Une fonction commune, `reassign`, sert aussi
+la reprise « Confier à… » de `collaboration/handover.py`.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from app.arbitrage.escalation import (
     _link,
     _reader,
     arbitration_out,
-    can_receive,
+    can_arbitrate,
     request_for,
 )
 from app.collaboration.notify import notify
@@ -62,7 +62,7 @@ def change_recipient(
     if (
         recipient is None
         or body.recipient_id == r.requester_id
-        or not can_receive(ctx, recipient.user_id, project.id)
+        or not can_arbitrate(ctx, recipient.user_id, project.id)
     ):
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Le destinataire n'a pas accès au projet"

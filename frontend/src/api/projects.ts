@@ -156,7 +156,8 @@ export interface ProjectDetail extends Project {
   /** Une fiche n'est jamais masquée : météo et avancement sont toujours là */
   weather: Weather
   progress: number
-  breadcrumb: NamedRef[]
+  /** Parents, avec leur code (1.2.0) */
+  breadcrumb: (NamedRef & { code?: string | null })[]
   milestones: Milestone[]
   risks: Risk[]
   weather_history: WeatherReport[]

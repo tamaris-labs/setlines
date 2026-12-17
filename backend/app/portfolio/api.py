@@ -5,7 +5,7 @@ from datetime import date
 from typing import Any
 
 from fastapi import APIRouter
-from sqlalchemy import event, select, text
+from sqlalchemy import event, inspect, select, text
 from sqlalchemy.orm import Session, lazyload, noload, selectinload
 from sqlalchemy.orm.attributes import set_committed_value
 
@@ -13,12 +13,14 @@ from app.core.access import Access
 from app.core.auth import Context, Ctx, DbSession
 from app.core.version import BUILD, VERSION
 from app.models import (
+    MilestoneKind,
     OrgUnit,
     Portfolio,
     Project,
     ProjectType,
     Role,
     Task,
+    TaskKind,
     Theme,
     Weather,
     WeatherReport,
@@ -100,14 +102,57 @@ class PortfolioIndex:
 
     def effort(self, ctx: Context, project: Project) -> float:
         """Charge totale (j/h) du projet, lue une fois par liste (règle d'un programme, 0.5.0)."""
-        from app.portfolio.indicators import _efforts, _profiles
-        from app.portfolio.load import load_facts
+        from app.portfolio.indicators import _efforts, request_load
 
         if not hasattr(self, "facts"):
-            self.facts = load_facts(ctx.session, ctx.tenant.id)
-            self.profiles = _profiles(ctx.session, ctx.tenant.id)
+            self.profiles, self.facts = request_load(ctx.session, ctx.tenant.id)
         total, _ = _efforts(ctx.session, project, ctx.today, self.profiles, self.facts)
         return round(total, 1)
+
+    def _task_facts(self, ctx: Context) -> None:
+        """Planning détaillé et jalons protégés en retard, lus par colonnes (1.2.0, profilage) :
+        la liste des projets ne charge plus toutes les tâches de l'organisation en objets."""
+        plans = set(
+            ctx.session.scalars(
+                select(Task.project_id)
+                .where(Task.tenant_id == ctx.tenant.id, Task.kind == TaskKind.task)
+                .distinct()
+            )
+        )
+        milestones: dict = {}
+        for pid, start, due in ctx.session.execute(
+            select(Task.project_id, Task.start_date, Task.due_date).where(
+                Task.tenant_id == ctx.tenant.id,
+                Task.kind == TaskKind.milestone,
+                # `Task.protected` : un jalon contractuel ou réglementaire (pas « interne »)
+                Task.milestone_kind.is_not(None),
+                Task.milestone_kind != MilestoneKind.internal,
+                Task.done.is_not(True),
+                Task.due_date.is_not(None),
+            )
+        ):
+            milestones.setdefault(pid, []).append((start, due))
+        self.plans, self.milestones = plans, milestones
+
+    def has_plan(self, ctx: Context, project: Project) -> bool:
+        if "tasks" not in inspect(project).unloaded:
+            return project.has_plan
+        if not hasattr(self, "plans"):
+            self._task_facts(ctx)
+        return project.id in self.plans
+
+    def milestone_at_risk(self, ctx: Context, project: Project) -> bool:
+        """La règle de `milestone_late`, sur les colonnes quand les tâches ne sont pas lues."""
+        if "tasks" not in inspect(project).unloaded:
+            return milestone_at_risk(project)
+        if not hasattr(self, "plans"):
+            self._task_facts(ctx)
+        planned = project.id in self.plans
+        end = project.end_date
+        return any(
+            (start > due) if planned else (end is not None and end > due)
+            for start, due in self.milestones.get(project.id, ())
+        )
 
     def margin(self, ctx: Context, project: Project) -> dict:
         """Marge calculée et jours consommés (0.5.0, lot 6) ; vide pour un projet ordinaire."""
@@ -250,10 +295,10 @@ def to_out(project: Project, index: PortfolioIndex, ctx: Context) -> ProjectOut:
         budget_spent=own["budget_spent"],
         start_date=project.start_date,
         end_date=project.end_date,
-        protected_milestone_at_risk=milestone_at_risk(project),
+        protected_milestone_at_risk=index.milestone_at_risk(ctx, project),
         type_id=project.type_id,
         type_name=project.project_type.name if project.project_type else None,
-        has_plan=project.has_plan,
+        has_plan=index.has_plan(ctx, project),
         visibility=project.visibility,
         masked=False,
         access=access_out(a, _referent(project, a, index, ctx)),
@@ -324,9 +369,12 @@ _TREE = "setline.tree"
 @event.listens_for(Session, "after_rollback")
 def _forget_tree(session: Session, *_args) -> None:
     session.info.pop(_TREE, None)
+    session.info.pop("setline.load", None)  # indicators.LOAD
 
 
-def load_tree(session: Session, tenant_id, risks: bool = False) -> list[Project]:
+def load_tree(
+    session: Session, tenant_id, risks: bool = False, tasks: bool = True
+) -> list[Project]:
     """Tous les projets de l'organisation, enfants rattachés en mémoire (rc.18, lot RC).
 
     `Project.children` est auto-référent : SQLAlchemy ne le charge pas d'avance et chaque projet
@@ -338,11 +386,14 @@ def load_tree(session: Session, tenant_id, risks: bool = False) -> list[Project]
     Ne donne aucun droit : les routes filtrent ensuite par le contexte de droits. Réservé aux
     lectures : une liste d'enfants modifiée et non écrite serait remplacée. `risks` : charger
     aussi les risques d'un coup (tableau de bord) ; sinon ils restent lus à la demande.
+    `tasks` faux : sans les tâches (liste des projets, 1.2.0) ; un appel suivant qui les veut
+    relit l'arbre.
     """
     cached = session.info.get(_TREE)
-    if cached and cached[0] == tenant_id and (cached[1] or not risks):
+    if cached and cached[0] == tenant_id and (cached[1] or not risks) and (cached[3] or not tasks):
         return list(cached[2])
     later = [lazyload(Project.dependencies)] + ([] if risks else [lazyload(Project.risks)])
+    task_load = selectinload(Project.tasks).defer(Task.labels) if tasks else lazyload(Project.tasks)
     # Les étiquettes des tâches (JSON) ne servent à aucune vue de portefeuille : les décoder
     # coûtait près de la moitié du tableau de bord sur 1 700 tâches (0.1.16, #380)
     projects = list(
@@ -351,7 +402,7 @@ def load_tree(session: Session, tenant_id, risks: bool = False) -> list[Project]
             .where(Project.tenant_id == tenant_id)
             .options(
                 noload(Project.children),
-                selectinload(Project.tasks).defer(Task.labels),
+                task_load,
                 *later,
             )
         )
@@ -367,12 +418,12 @@ def load_tree(session: Session, tenant_id, risks: bool = False) -> list[Project]
             kids[parent].append(by_id[pid])
     for p in projects:
         set_committed_value(p, "children", kids[p.id])
-    session.info[_TREE] = (tenant_id, risks, projects)
+    session.info[_TREE] = (tenant_id, risks, projects, tasks)
     return list(projects)
 
 
-def roots(session: Session, tenant_id) -> list[Project]:
-    by_id = {p.id: p for p in load_tree(session, tenant_id)}
+def roots(session: Session, tenant_id, tasks: bool = True) -> list[Project]:
+    by_id = {p.id: p for p in load_tree(session, tenant_id, tasks=tasks)}
     # L'ordre reste celui de la base (rang, puis nom selon sa collation)
     order = session.scalars(
         select(Project.id)
@@ -382,10 +433,10 @@ def roots(session: Session, tenant_id) -> list[Project]:
     return [by_id[i] for i in order if i in by_id]
 
 
-def visible_roots(ctx: Context) -> list[Project]:
+def visible_roots(ctx: Context, tasks: bool = True) -> list[Project]:
     """Premier niveau visible : un projet dont le parent est caché remonte au premier niveau."""
     out: list[Project] = []
-    for project in roots(ctx.session, ctx.tenant.id):
+    for project in roots(ctx.session, ctx.tenant.id, tasks):
         out.extend([project] if visible(ctx, project) else visible_children(ctx, project))
     return out
 
@@ -466,7 +517,8 @@ def fiscal_year(spans, today: date | None = None) -> int:
 def list_projects(ctx: Ctx) -> list[ProjectOut]:
     """Projets visibles de premier niveau, triés par rang, avec leurs sous-projets visibles."""
     index = PortfolioIndex(ctx.session, ctx.tenant.id)
-    out = [to_out(p, index, ctx) for p in visible_roots(ctx)]
+    # Sans les tâches en objets (1.2.0, profilage) : planning et jalons lus par colonnes
+    out = [to_out(p, index, ctx) for p in visible_roots(ctx, tasks=False)]
     with_scores(ctx, out)
     return out
 

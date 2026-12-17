@@ -140,6 +140,12 @@ BODIES = {
     },
     # Notation d'un projet (0.5.2) : un dictionnaire critère → note, que le schéma ne décrit pas
     ("post", "/api/projects/{project_id}/scores"): lambda: {"scores": {str(uuid.uuid4()): 3}},
+    # Tâche (1.2.0) : début et échéance facultatifs chacun, l'un des deux demandé ; le schéma
+    # seul donnerait un corps sans date, refusé avant la lecture des droits
+    ("post", "/api/projects/{project_id}/tasks"): lambda: {
+        "name": "Balayage",
+        "start_date": "2027-01-04",
+    },
 }
 
 #: Dépôt de fichier (multipart) : un petit fichier texte

@@ -42,7 +42,7 @@ from app.models import (
     WeatherReport,
 )
 from app.portfolio.api import load_tree, milestone_at_risk, unread_leaves, visible_leaves
-from app.portfolio.load import LoadFacts, load_facts
+from app.portfolio.load import LoadFacts, _profiles, request_load  # noqa: F401 (réexporté)
 from app.portfolio.portfolio_count import counted, tally
 from app.projects.projection import OUTLOOK_HYPOTHESES
 from app.risks.risk_matrix import SCALE, Placed, cells, worst
@@ -137,19 +137,6 @@ def _children(projects: list[Project]) -> dict | None:
     return out
 
 
-def _profiles(session, tenant_id) -> dict | None:
-    """Profils de charge de toute l'organisation en une requête (B-24, rc.26) : par projet,
-    (mois, jours, équipe)."""
-    out: dict = {}
-    for pid, month, days, team in session.execute(
-        select(LoadProfile.project_id, LoadProfile.month, LoadProfile.days, LoadProfile.team_id)
-        .where(LoadProfile.tenant_id == tenant_id)
-        .order_by(LoadProfile.project_id, LoadProfile.month)
-    ):
-        out.setdefault(pid, []).append((month, days, team))
-    return out
-
-
 def _last_updates(session, tenant_id, models: tuple = (ActivityLog, WeatherReport)) -> dict:
     out: dict = {}
     for model in models:
@@ -161,6 +148,16 @@ def _last_updates(session, tenant_id, models: tuple = (ActivityLog, WeatherRepor
         for pid, moment in rows:
             if moment is not None and moment.tzinfo is None:
                 moment = moment.replace(tzinfo=UTC)
+            if pid not in out or (moment and moment > out[pid]):
+                out[pid] = moment
+    return out
+
+
+def _merged(*maps: dict) -> dict:
+    """La plus récente des dates de plusieurs `_last_updates`, comme un seul appel."""
+    out: dict = {}
+    for m in maps:
+        for pid, moment in m.items():
             if pid not in out or (moment and moment > out[pid]):
                 out[pid] = moment
     return out
@@ -195,8 +192,7 @@ def project_rows(ctx: Context) -> list[dict]:
     )
     by_id = {p.id: p for p in projects}
     children = _children(projects)
-    profiles = _profiles(session, ctx.tenant.id)
-    facts = load_facts(session, ctx.tenant.id)
+    profiles, facts = request_load(session, ctx.tenant.id)
     rows = []
     for p in projects:
         access = ctx.access(p.id)
@@ -463,11 +459,8 @@ def pending_arbitrations(ctx: Context, profile: str) -> dict | None:
         )
         .order_by(ArbitrationRequest.due_date, ArbitrationRequest.created_at)
     ).all()
-    names = dict(
-        ctx.session.execute(
-            select(Project.id, Project.name).where(Project.tenant_id == ctx.tenant.id)
-        ).all()
-    )
+    # Noms tirés de l'arbre déjà lu par le tableau de bord (1.2.0, profilage)
+    names = {p.id: p.name for p in load_tree(ctx.session, ctx.tenant.id)}
     items = []
     for r in rows:
         a = ctx.access(r.project_id)
@@ -539,7 +532,9 @@ def dashboard(ctx: Ctx) -> DashboardOut:
     rows = []
     # « Rien à signaler » (0.3.0, choix du 24/11) : jours depuis la dernière météo, ou le lancement,
     # et le droit de la redonner (le même que pour la déclarer : modifier le projet)
-    news = _last_updates(session, ctx.tenant.id, (WeatherReport,)) if my_projects else {}
+    # Météo lue une fois pour la requête (1.2.0, profilage) : « À surveiller » la reprend plus bas
+    weather_news = _last_updates(session, ctx.tenant.id, (WeatherReport,))
+    news = weather_news if my_projects else {}
     for p in sorted(my_projects or [], key=lambda x: (x.rank or 999, x.name)):
         nxt = next_milestone(p)
         last_news = news.get(p.id) or p.launched_at
@@ -602,7 +597,7 @@ def dashboard(ctx: Ctx) -> DashboardOut:
     # Ordre stable (PostgreSQL ne garantit pas celui des égalités) : date, projet, nom
     deadlines.sort(key=lambda d: (d["date"], d["project"], d["name"], str(d["project_id"])))
 
-    updates = _last_updates(session, ctx.tenant.id)
+    updates = _merged(weather_news, _last_updates(session, ctx.tenant.id, (ActivityLog,)))
     watch = []
     if profile not in ("vendor", "guest", "contributor"):
         for p in scope:

@@ -43,7 +43,7 @@ export function MyProjectsTable({ projects }: { projects: Dashboard['my_projects
       primary: true,
       cell: (p) => (
         <a href={projectPath(p.id)} className="font-medium text-ink no-underline hover:text-accent hover:underline">
-          <CodeMark code={p.code} className="mr-1.5 font-normal" />
+          <CodeMark code={p.code} fixed className="mr-1.5 font-normal" />
           {p.name}
         </a>
       ),

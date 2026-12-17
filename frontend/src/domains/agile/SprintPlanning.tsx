@@ -17,6 +17,7 @@ import { cn } from "../../lib/cn";
 import { frDate } from "../../lib/instances";
 import { TaskLines } from "../../components/TaskLines";
 import { Badge } from "../../components/ui/Badge";
+import { CodeMark } from "../../components/ui/CodeMark";
 import { Initials } from "../../components/ui/Initials";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
@@ -140,6 +141,7 @@ export function SprintPlanningView({
                 onClick={() => onOpen(s.id)}
                 className="min-w-0 flex-1 truncate text-left hover:text-accent"
               >
+                <CodeMark code={s.code} fixed className="mr-1.5" />
                 {s.title}
               </button>
               <Badge tone={s.points === null ? "swell" : "neutral"}>
@@ -255,6 +257,7 @@ export function SprintPlanningView({
                   onClick={() => onOpen(s.id)}
                   className="min-w-0 flex-1 truncate text-left font-medium hover:text-accent"
                 >
+                  <CodeMark code={s.code} fixed className="mr-1.5 font-normal" />
                   {s.title}
                 </button>
                 <Badge>{tr('{v} pts', { v: s.points ?? "?" })}</Badge>
@@ -526,7 +529,7 @@ export function SprintTaskBoard({
           return (
             <section key={s.id} aria-label={s.title} className="flex flex-col gap-1.5 rounded-ui bg-sunken p-2">
               <button type="button" onClick={() => onOpen(s.id)} className="flex flex-col items-start gap-0.5 rounded-ui-sm p-1.5 text-left">
-                <span className="font-semibold leading-snug">{s.title}</span>
+                <span className="font-semibold leading-snug"><CodeMark code={s.code} className="mr-1.5 font-normal" />{s.title}</span>
                 {s.kind && s.kind !== "story" && <Badge>{kindLabel[s.kind]}</Badge>}
                 <span className="text-[length:var(--sl-text-min)] text-muted">{tr('{v} pts · {toLowerCase}', { v: s.points ?? "?", toLowerCase: statusLabel[s.status].toLowerCase() })}</span>
               </button>
@@ -562,7 +565,7 @@ export function SprintTaskBoard({
               onClick={() => onOpen(s.id)}
               className="flex flex-col items-start gap-1 rounded-ui-sm p-1.5 text-left hover:bg-surface"
             >
-              <span className="font-semibold leading-snug">{s.title}</span>
+              <span className="font-semibold leading-snug"><CodeMark code={s.code} className="mr-1.5 font-normal" />{s.title}</span>
               {s.kind && s.kind !== "story" && <Badge>{kindLabel[s.kind]}</Badge>}
               <span className="text-[length:var(--sl-text-min)] text-muted">{tr('{v} pts · {done}/{length} tâches · {toLowerCase}', { v: s.points ?? "?", done, length: mine.length, toLowerCase: statusLabel[s.status].toLowerCase() })}</span>
             </button>

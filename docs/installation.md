@@ -81,9 +81,22 @@ Setlines n'appelle aucun service extérieur, sauf ceux que vous décidez d'activ
 
 ## 2. Récupérer Setlines
 
-**Avec le kit d'installation** (cas habituel) : l'éditeur vous remet
-`setline-kit-VERSION.zip`, qui contient les images prêtes à l'emploi. Le serveur n'a pas besoin
-d'accès à Internet.
+**Avec le kit d'installation** (cas habituel) : le kit est le fichier `setline-kit-VERSION.zip`
+(« setline » sans s), qui contient les images prêtes à l'emploi. Il se télécharge sur la page de
+la version du dépôt (bouton « Télécharger le kit » de setlines.fr), ou vous est remis par
+l'éditeur. **Ne prenez pas les archives « Source code »** de cette page : ce sont les sources,
+sans les images, et leur `deploy/kit/installer.sh` refuse de s'installer (« SHA256SUMS absent »).
+
+Depuis le serveur, s'il a accès à Internet (remplacez `VERSION`, par exemple `1.1.9`) :
+
+```bash
+wget https://github.com/tamaris-labs/setlines/releases/download/vVERSION/setline-kit-VERSION.zip \
+     https://github.com/tamaris-labs/setlines/releases/download/vVERSION/setline-kit-VERSION.zip.sha256
+sha256sum -c setline-kit-VERSION.zip.sha256    # doit répondre « OK »
+```
+
+Sinon, téléchargez ces deux fichiers sur un poste et copiez-les sur le serveur (`scp`, clé USB) :
+le serveur n'a pas besoin d'accès à Internet. Puis :
 
 ```bash
 unzip setline-kit-VERSION.zip && cd setline-kit-VERSION
@@ -451,7 +464,10 @@ arrière à la main, restaurez la sauvegarde faite avant la mise à jour, avec l
 
 **Socle ou version Pro** (0.6.0) : deux kits par version, signés de la même clé.
 `setline-kit-<version>.zip` est le socle, sous licence EUPL ; `setline-kit-pro-<version>.zip`
-ajoute les fonctions Pro, qui s'ouvrent par une licence déposée dans Réglages › Fonctions.
+ajoute les fonctions Pro, qui s'ouvrent par une licence déposée dans Réglages › Fonctions. Le kit
+Pro et sa licence ne sont pas sur la page publique : l'éditeur les remet
+([setlines.fr, page Contact](https://setlines.fr/contact.html?objet=commercial), « Demander une
+présentation ou la version Pro »).
 Passer du socle à la Pro : sauvegarde d'abord (obligatoire), puis la même commande
 `mettre-a-jour-kit` avec le zip Pro ; la base reçoit les tables de la version Pro, rien du socle
 ne change. Revenir au socle : uniquement en restaurant la sauvegarde faite avant le passage, avec

@@ -98,7 +98,8 @@ export function BudgetPanel({ projectId, projectName }: { projectId: string; pro
               ['synthese', tr('Synthèse')],
               ['lignes', tr('Prévu ({length})', { length: b.lines.length })],
               ['commandes', tr('Commandes ({length})', { length: b.orders.length })],
-              ['financements', tr('Recettes et subventions')],
+              // Entreprise (tri du 16/12) : pas de subvention, des recettes et des financements
+              ['financements', b.sector === 'public' ? tr('Recettes et subventions') : tr('Recettes et financements')],
               ...(apShown ? ([['apcp', apTab(b)]] as const) : []),
             ]}
             onChange={setTab}
@@ -221,7 +222,7 @@ function Summary({ b }: { b: Budget }) {
             <th className="px-2 py-2 text-right font-medium">{tr('Prévu')}</th>
             <th className="px-2 py-2 text-right font-medium">{tr('Engagé')}</th>
             <th className="px-2 py-2 text-right font-medium" title={SPENT_HINT}>{tr('Réalisé (facturé)')}</th>
-            <th className="px-2 py-2 text-right font-medium" title={tr('Factures payées, à leur date de paiement')}>{tr('Mandaté')}</th>
+            <th className="px-2 py-2 text-right font-medium" title={tr('Factures payées, à leur date de paiement')}>{b.sector === 'public' ? tr('Mandaté') : tr('Payé')}</th>
             <th className="px-5 py-2 text-right font-medium">{tr('Reste à engager')}</th>
           </tr>
         </thead>

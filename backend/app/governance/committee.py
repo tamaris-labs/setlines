@@ -8,8 +8,7 @@ les droits de qui le lit (`indicators.project_rows`) : un projet qu'elle ne lit 
 n'apparaissent que si elle les voit.
 
 Lire : membres de l'organisation avec un rôle sur toute l'organisation ou une direction (DSI, DGS,
-élus) et pilotes. Préparer, modifier, clore : les pilotes (comme Arbitrage).
-"""
+élus) et pilotes. Préparer, modifier, clore : les pilotes (comme Arbitrage)."""
 
 from __future__ import annotations
 
@@ -159,6 +158,7 @@ class Taken(BaseModel):
     """Décision prise par le comité, inscrite au registre d'un projet que la personne lit."""
 
     id: uuid.UUID
+    code: str | None = None  # code court de la décision, « DC-12 » (1.2.0)
     project_id: uuid.UUID
     project: str
     text: str

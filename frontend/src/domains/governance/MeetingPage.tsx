@@ -19,6 +19,7 @@ import { RichText } from '../../components/ui/RichText'
 import { RichTextEditor } from '../../components/ui/RichTextEditor'
 import { Segmented } from '../../components/ui/Tabs'
 import { toast } from '../../components/ui/toast'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { cn } from '../../lib/cn'
 import { download, pagesToPdf, printPalette } from '../../lib/download'
 import { fileName } from '../../lib/exports'
@@ -517,11 +518,12 @@ function Rida({ m, run }: { m: MeetingDetail; run: Run }) {
       {m.can_edit && m.status !== 'closed' && <RidaAssist m={m} run={run} />}
       {total === 0 && <p className="m-0 px-5 py-4 text-muted">{tr('Rien de relevé pour l\'instant.')}</p>}
       <RidaList title={tr('Informations')} items={m.notes.map((n) => ({ id: n.id, text: n.text }))} onRemove={m.can_edit ? async (nid) => (await askConfirm(tr('Retirer cette information ?'), m.notes.find((n) => n.id === nid)?.text ?? '', tr('Retirer'))) && run(() => api.meetings.removeNote(m.id, nid)) : undefined} />
-      <RidaList title={tr('Décisions')} items={m.decisions_list.map((d) => ({ id: d.id, text: d.text, aside: d.replaced ? tr('remplacée') : undefined }))} tone="accent" />
+      <RidaList title={tr('Décisions')} items={m.decisions_list.map((d) => ({ id: d.id, code: d.code, text: d.text, aside: d.replaced ? tr('remplacée') : undefined }))} tone="accent" />
       <RidaList
         title={tr('Actions')}
         items={m.actions_list.map((a) => ({
           id: a.id,
+          code: a.code,
           text: a.text,
           aside: `${a.owner ?? tr('sans porteur')}${a.due_date ? ` · ${frDate(a.due_date, false)}` : ''}${a.done ? tr(' · faite') : ''}`,
         }))}
@@ -537,7 +539,7 @@ function RidaList({
   tone,
 }: {
   title: string
-  items: { id: string; text: string; aside?: string }[]
+  items: { id: string; code?: string | null; text: string; aside?: string }[]
   onRemove?: (id: string) => void
   tone?: 'accent'
 }) {
@@ -549,7 +551,7 @@ function RidaList({
         {items.map((i) => (
           <li key={i.id} className="flex items-baseline gap-2">
             <span className={cn('mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full', tone === 'accent' ? 'bg-accent' : 'bg-ink')} />
-            <span className="flex-1">{i.text}</span>
+            <span className="flex-1"><CodeMark code={i.code} fixed className="mr-1.5" />{i.text}</span>
             {i.aside && <span className="shrink-0 text-[length:var(--sl-text-small)] text-muted">{i.aside}</span>}
             {onRemove && (
               <button type="button" aria-label={tr('Retirer')} className="text-muted hover:text-ink" onClick={() => onRemove(i.id)}>

@@ -79,9 +79,22 @@ Setlines calls no external service, except those you decide to enable:
 
 ## 2. Getting Setlines
 
-**With the installation kit** (the usual case): the vendor gives you
-`setline-kit-VERSION.zip`, which contains ready-to-use images. The server does not need
-Internet access.
+**With the installation kit** (usual case): the kit is the file `setline-kit-VERSION.zip`
+("setline", no s), which contains ready-to-use images. Download it from the release page of the
+repository ("Download the kit" button on setlines.fr), or get it from the publisher. **Do not take
+the "Source code" archives** of that page: they hold the sources without the images, and their
+`deploy/kit/installer.sh` refuses to install ("SHA256SUMS absent").
+
+From the server, if it has Internet access (replace `VERSION`, for example `1.1.9`):
+
+```bash
+wget https://github.com/tamaris-labs/setlines/releases/download/vVERSION/setline-kit-VERSION.zip \
+     https://github.com/tamaris-labs/setlines/releases/download/vVERSION/setline-kit-VERSION.zip.sha256
+sha256sum -c setline-kit-VERSION.zip.sha256    # must answer "OK"
+```
+
+Otherwise, download these two files on a workstation and copy them to the server (`scp`, USB key):
+the server does not need Internet access. Then:
 
 ```bash
 unzip setline-kit-VERSION.zip && cd setline-kit-VERSION
@@ -449,7 +462,10 @@ by hand, restore the backup made before the update, with the previous version.
 
 **Core or Pro version** (0.6.0): two kits per version, signed with the same key.
 `setline-kit-<version>.zip` is the core, under the EUPL licence; `setline-kit-pro-<version>.zip`
-adds the Pro features, which are opened by a licence dropped in Settings › Features.
+adds the Pro features, which are opened by a licence dropped in Settings › Features. The Pro
+kit and its licence are not on the public page: the publisher provides them
+([setlines.fr, Contact page](https://setlines.fr/en/contact.html?objet=commercial), "Request a
+presentation or the Pro version").
 Going from core to Pro: backup first (mandatory), then the same `mettre-a-jour-kit`
 command with the Pro zip; the database receives the tables of the Pro version, nothing in the core
 changes. Going back to the core: only by restoring the backup made before the switch, with

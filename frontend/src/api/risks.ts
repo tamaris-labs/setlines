@@ -38,7 +38,7 @@ export interface Risk {
   strategy: RiskStrategy | null
   state: RiskState
   /** Jalon ou tâche menacé, du même projet (rc.10) */
-  task?: { id: string; name: string; kind: TaskKind } | null
+  task?: { id: string; code?: string | null; name: string; kind: TaskKind } | null
   /** Action qui suit le problème d'un risque survenu (rc.10) */
   problem?: { id: string; done: boolean } | null
 }

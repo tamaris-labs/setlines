@@ -43,6 +43,10 @@ export interface SheetTask {
   via?: string
   /** Nature de l'élément : les temps ne se saisissent que sur une tâche (pas un jalon ni une story) */
   kind?: string
+  /** Code court (1.2.0), devant le titre de la fiche */
+  code?: string | null
+  /** Faux : tâche à échéance seule (1.2.0) */
+  has_start?: boolean
 }
 
 const STEPS = [0, 25, 50, 75, 100]
@@ -91,7 +95,7 @@ export function TaskSheet({ task, canUpdate, canEdit = false, onClose, inPlannin
   useEffect(() => setLast(null), [task?.id])
   const dirty = task !== null && value !== base
   const mobile = useMobile()
-  const description = task ? [task.project, task.start && task.end ? tr('du {day} au {day2}', { day: day(task.start, false), day2: day(task.end) }) : null, task.via ? tr('confiée à {via}', { via: task.via }) : null].filter(Boolean).join(' · ') : ''
+  const description = task ? [task.project, task.start && task.end ? (task.has_start === false ? tr('échéance le {day}', { day: day(task.end) }) : tr('du {day} au {day2}', { day: day(task.start, false), day2: day(task.end) })) : null, task.via ? tr('confiée à {via}', { via: task.via }) : null].filter(Boolean).join(' · ') : ''
   const progress = task && (
           <section aria-label={tr('Avancement')} className="flex flex-col gap-3 border-b border-line px-5 py-4 max-lg:px-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -168,6 +172,7 @@ export function TaskSheet({ task, canUpdate, canEdit = false, onClose, inPlannin
           <TaskLabels projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />
           {(task.kind ?? 'task') === 'task' && <TaskAssignee projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
           {(task.kind ?? 'task') === 'task' && <TaskEffort projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
+          {(task.kind ?? 'task') === 'task' && <TaskDeadlineOnly projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
           {(task.kind ?? 'task') !== 'phase' && <TaskExceptional projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
           {!hidden.has('skills') && (task.kind ?? 'task') === 'task' && <TaskSkill projectId={task.projectId} taskId={task.id} name={task.name} canEdit={canEdit} />}
           <div className="border-b border-line px-5 py-4">
@@ -199,6 +204,7 @@ export function TaskSheet({ task, canUpdate, canEdit = false, onClose, inPlannin
         // bas reste aux menus. Au téléphone et à la tablette, l'avancement vient d'abord (lot DC).
         <DialogContent
           title={task.name}
+          code={task.code}
           description={description}
           side
           flush
@@ -371,6 +377,52 @@ function TaskEffort({ projectId, taskId, name, canEdit }: { projectId: string; t
         </>
       ) : (
         <span className="font-data">{tr('{n} jours', { n: effort })}</span>
+      )}
+    </section>
+  )
+}
+
+/**
+ * Tâche à échéance seule (1.2.0, mode Petite équipe) : sans date de début, elle tient sur son
+ * échéance dans le planning et la charge. Qui modifie le planning coche la case ; décochée, la
+ * tâche reprend une date de début, le jour de son échéance, à ajuster ensuite.
+ */
+function TaskDeadlineOnly({ projectId, taskId, name, canEdit }: { projectId: string; taskId: string; name: string; canEdit: boolean }) {
+  const qc = useQueryClient()
+  const plan = useQuery({ queryKey: ['plan', projectId], queryFn: () => api.plan.get(projectId) })
+  const task = plan.data?.tasks.find((t) => t.id === taskId)
+  const on = task?.has_start === false
+  const save = useMutation({
+    mutationKey: ['fiche', taskId],
+    mutationFn: (deadlineOnly: boolean) =>
+      api.plan.apply(projectId, {
+        // Décochée : `has_start` vrai, le début reste sur l'échéance (un début égal à la fin seul
+        // serait lu comme un déplacement de la tâche, qui la garde à échéance seule)
+        updates: [{ id: taskId, has_start: !deadlineOnly }],
+        add_dependencies: [],
+        remove_dependencies: [],
+        label: tr('Échéance de « {name} »', { name }),
+      }),
+    onSuccess: (next) => {
+      storePlan(qc, projectId, next)
+      qc.invalidateQueries({ queryKey: ['teams'] })
+      qc.invalidateQueries({ queryKey: ['load'] })
+    },
+    onError: (e: Error) => notifyError(e),
+  })
+  if (!plan.data || !task || (!canEdit && !on)) return null
+  return (
+    <section aria-label={tr('Échéance seule')} className="flex flex-col gap-1 border-b border-line px-5 py-3">
+      {canEdit ? (
+        <Checkbox
+          label={tr('Échéance seule, sans date de début')}
+          checked={on}
+          disabled={save.isPending}
+          onChange={(checked) => save.mutate(checked)}
+          hint={on ? tr('La tâche tient sur son échéance, le {day}.', { day: day(task.end_date) }) : tr('Cochée, la tâche ne garde que son échéance ; décochée ensuite, elle commence le jour de son échéance, à ajuster dans le planning.')}
+        />
+      ) : (
+        <span className="text-[length:var(--sl-text-small)]">{tr('Échéance le {day}', { day: day(task.end_date) })}</span>
       )}
     </section>
   )

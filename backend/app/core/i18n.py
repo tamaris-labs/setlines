@@ -51,6 +51,15 @@ def lang_of(user=None, *, fallback_to_request: bool = True) -> str:
 #: Modèles français → anglais. Les valeurs entre accolades sont des noms (projet, personne,
 #: séance) ou des dates, gardés tels quels.
 EN: dict[str, str] = {
+    # Champs cibles de l'import de planning (1.2.0, tri du 16/12) ; Nom, Début, Fin, Avancement,
+    # Équipe et Responsable ont déjà leur anglais plus bas
+    "Identifiant": "ID",
+    "Niveau ou WBS": "Level or WBS",
+    "Durée": "Duration",
+    "Jalon": "Milestone",
+    "Prédécesseurs": "Predecessors",
+    "Début réel": "Actual start",
+    "Fin réelle": "Actual end",
     # Export des temps (1.0.6, constat 1.0.3)
     "Personne": "Person",
     "Tâche": "Task",

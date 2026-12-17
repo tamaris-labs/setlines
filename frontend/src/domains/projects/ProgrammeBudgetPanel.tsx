@@ -85,7 +85,7 @@ export function ProgrammeBudgetPanel({ projectId, projectName = '' }: { projectI
               <th className="px-2 py-2 text-right font-medium">{tr('Prévu')}</th>
               <th className="px-2 py-2 text-right font-medium">{tr('Engagé')}</th>
               <th className="px-2 py-2 text-right font-medium" title={SPENT_HINT}>{tr('Réalisé (facturé)')}</th>
-              <th className="px-5 py-2 text-right font-medium">{tr('Mandaté')}</th>
+              <th className="px-5 py-2 text-right font-medium">{own.data && own.data.sector !== 'public' ? tr('Payé') : tr('Mandaté')}</th>
             </tr>
           </thead>
           <tbody className="font-data">

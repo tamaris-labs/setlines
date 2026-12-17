@@ -158,7 +158,7 @@ export function StoryDialog({ data, story, onClose, run }: { data: AgileData; st
   // Fiche enregistrée champ par champ (0.7.1) : la coque, sans bouton plein ni garde, « Fermer »
   // au pied ; panneau latéral, tout l'écran au téléphone (décision 14)
   return (
-    <FormShell variant="side" onClose={onClose} title={heading} description={description} dirty={false} danger={edit ? { label: tr('Supprimer la story'), onClick: () => void remove() } : undefined}>
+    <FormShell variant="side" onClose={onClose} title={heading} code={story.code} description={description} dirty={false} danger={edit ? { label: tr('Supprimer la story'), onClick: () => void remove() } : undefined}>
       {/* Où en est l'enregistrement (0.7.2) ; l'erreur, la page la notifie déjà */}
       <SavedMark mutationKey={['agile', data.project_id]} errors={false} />
       {fields}

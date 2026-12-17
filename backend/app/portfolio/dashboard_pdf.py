@@ -91,6 +91,7 @@ def dashboard_pdf(ctx, org_unit_id: uuid.UUID | None = None) -> bytes:
     pdf.facts(figures)
     table = [
         [
+            r.get("code") or "",
             Cell(r["name"], bold=True),
             Cell(
                 s(
@@ -110,6 +111,7 @@ def dashboard_pdf(ctx, org_unit_id: uuid.UUID | None = None) -> bytes:
         for r in shown[:ROWS]
     ]
     headers = [
+        s("Code"),
         s("Projet"),
         s("Météo"),
         s("Avancement"),
@@ -119,7 +121,8 @@ def dashboard_pdf(ctx, org_unit_id: uuid.UUID | None = None) -> bytes:
         s("Budget prévu"),
         s("Engagé"),
     ]
-    drawn = pdf.table(headers, table, [5, 1.5, 1.2, 1.4, 1.1, 1.6, 1.6, 1.6], size=8, one_page=30)
+    widths = [0.9, 4.1, 1.5, 1.2, 1.4, 1.1, 1.6, 1.6, 1.6]
+    drawn = pdf.table(headers, table, widths, size=8, one_page=30)
     if len(shown) > drawn:
         pdf.note(
             s(

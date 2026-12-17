@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 
 from app.arbitrage.investment import Kind, asked, investment_terms
-from app.collaboration.notify import access_of, notify
+from app.collaboration.notify import can_arbitrate, can_receive, notify  # noqa: F401 (réexportés)
 from app.core import links
 from app.core.access import Access, Place
 from app.core.access import access as access_for
@@ -224,12 +224,6 @@ def request_for(ctx: Context, request_id: uuid.UUID) -> tuple[ArbitrationRequest
         # Délibéré interne, comme les risques : pas pour l'invité client (Q3 ; profils, 0.6.9)
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Arbitrage introuvable")
     return r, ctx.session.get(Project, r.project_id), a
-
-
-def can_receive(ctx: Context, user_id: uuid.UUID, project_id: uuid.UUID) -> bool:
-    """Peut recevoir une demande : lit le projet et n'est pas prestataire."""
-    a = access_of(ctx, user_id, project_id)
-    return a is not None and a.can_read and not a.vendor_view
 
 
 def next_copil(ctx: Context, project_id: uuid.UUID) -> Meeting | None:
@@ -559,7 +553,7 @@ def recipients(project_id: uuid.UUID, ctx: Ctx) -> list[RecipientOut]:
     out = [
         RecipientOut(id=m.user.id, name=m.user.name, title=m.user.title)
         for m in memberships
-        if can_receive(ctx, m.user_id, project.id)
+        if can_arbitrate(ctx, m.user_id, project.id)
     ]
     return sorted(out, key=lambda p: p.name)
 
@@ -590,7 +584,7 @@ def create_arbitration(
             Membership.tenant_id == ctx.tenant.id, Membership.user_id == body.recipient_id
         )
     )
-    if recipient is None or not can_receive(ctx, recipient.user_id, project.id):
+    if recipient is None or not can_arbitrate(ctx, recipient.user_id, project.id):
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Le destinataire n'a pas accès au projet"
         )
@@ -618,7 +612,7 @@ def create_arbitration(
     # Destinataire absent, suppléant déclaré (Pro) : il est prévenu aussi, s'il lit le projet
     named = hook("deputy_of")
     deputy = named(ctx.session, ctx.tenant.id, recipient.user_id, ctx.today) if named else None
-    if deputy and can_receive(ctx, deputy, project.id):
+    if deputy and can_arbitrate(ctx, deputy, project.id):
         notify(
             ctx.session,
             settings,

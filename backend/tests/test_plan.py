@@ -299,3 +299,55 @@ def test_task_description_is_set_and_cleared(client, projects):
         json={"updates": [{"id": task["id"], "description": "x" * 10_001}]},
     )
     assert too_long.status_code == 422
+
+
+def test_a_task_with_a_deadline_only(client, projects):
+    """Tâche à échéance seule (1.2.0, mode Petite équipe) : pas de date de début, le planning la
+    place sur son échéance ; une date de début donnée la remet à deux dates."""
+    pid = projects["Réservation des repas en ligne"]["id"]
+    body = {"name": "Relancer le traiteur", "end_date": "2027-03-12"}
+    created = client.post(f"/api/projects/{pid}/tasks", json=body)
+    assert created.status_code == 201, created.text
+    task = by_name(created.json())["Relancer le traiteur"]
+    assert task["has_start"] is False
+    assert task["start_date"] == task["end_date"] == "2027-03-12"
+    # L'échéance bouge : le début la suit
+    moved = client.post(
+        f"/api/projects/{pid}/plan",
+        json={"updates": [{"id": task["id"], "end_date": "2027-03-19"}], "label": "échéance"},
+    ).json()
+    after = by_name(moved)["Relancer le traiteur"]
+    assert (after["start_date"], after["end_date"], after["has_start"]) == (
+        "2027-03-19",
+        "2027-03-19",
+        False,
+    )
+    # Déplacée (glisser, décalage groupé, assistant : début et fin ensemble, égaux) : elle reste
+    # à échéance seule (relecture de la 1.2.0)
+    drag = {"id": task["id"], "start_date": "2027-03-22", "end_date": "2027-03-22"}
+    dragged = client.post(
+        f"/api/projects/{pid}/plan", json={"updates": [drag], "label": "glisser"}
+    ).json()
+    assert by_name(dragged)["Relancer le traiteur"]["has_start"] is False
+    # Case décochée dans la fiche : `has_start` vrai, le début reste posé sur l'échéance
+    ticked = {"updates": [{"id": task["id"], "has_start": True}], "label": "deux dates"}
+    two = by_name(client.post(f"/api/projects/{pid}/plan", json=ticked).json())
+    assert two["Relancer le traiteur"]["has_start"] is True
+    assert two["Relancer le traiteur"]["start_date"] == "2027-03-22"
+    off = {"updates": [{"id": task["id"], "has_start": False}], "label": "échéance seule"}
+    client.post(f"/api/projects/{pid}/plan", json=off)
+    # Une date de début : deux dates de nouveau ; puis retour à l'échéance seule
+    both = client.post(
+        f"/api/projects/{pid}/plan",
+        json={"updates": [{"id": task["id"], "start_date": "2027-03-15"}], "label": "début"},
+    ).json()
+    assert by_name(both)["Relancer le traiteur"]["has_start"] is True
+    back = client.post(
+        f"/api/projects/{pid}/plan",
+        json={"updates": [{"id": task["id"], "has_start": False}], "label": "échéance seule"},
+    ).json()
+    again = by_name(back)["Relancer le traiteur"]
+    assert again["has_start"] is False and again["start_date"] == again["end_date"]
+    # Ni date de début ni échéance : refusé ; un jalon garde sa date
+    for body in ({"name": "Rien"}, {"name": "J", "kind": "milestone", "end_date": "2027-03-01"}):
+        assert client.post(f"/api/projects/{pid}/tasks", json=body).status_code == 422

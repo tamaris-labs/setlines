@@ -81,7 +81,7 @@ export interface CommitteeOut {
   /** Dossier figé à la clôture (N5) : sa date ; vide tant qu'il se calcule à la lecture */
   frozen_on?: string | null
   /** Décisions du comité inscrites aux registres des projets lus (N5) */
-  decisions?: { id: string; project_id: string; project: string; text: string; author?: string | null; decided_on?: string | null }[]
+  decisions?: { id: string; code?: string | null; project_id: string; project: string; text: string; author?: string | null; decided_on?: string | null }[]
   /** Projets du dossier en manque de conformité, confidentiels comptés sans nom (0.5.3) */
   compliance?: { missing: number; blocked: number } | null
   /** Instance dont le comité est une séance (0.5.3) */
@@ -129,6 +129,9 @@ export interface ActionItem {
   task_id?: string | null
   /** Risque survenu dont l'action suit le problème (rc.10) */
   risk_id?: string | null
+  /** Son code et son libellé (1.2.0), seulement pour qui voit les risques du projet */
+  risk_code?: string | null
+  risk_label?: string | null
 }
 
 export interface Support {

@@ -40,6 +40,7 @@ import { FeedbackDialog } from './FeedbackDialog'
 import { Logo } from './Logo'
 import { BottomBar, Bell, Bubble, FittedTitle, MobileHeading, NavGroup } from './ShellParts'
 import { EntityIcon } from './Marks'
+import { CodeMark } from './ui/CodeMark'
 import { SessionTimeout } from './SessionTimeout'
 import { Tour } from './Tour'
 import { Badge, Count, Kbd } from './ui/Badge'
@@ -323,6 +324,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             <MobileHeading as={mobile ? 'h1' : 'div'}>
               <span className="flex min-w-0 items-center gap-1.5 px-1">
                 <EntityIcon name={project.data?.icon} className="shrink-0" />
+                {/* Code devant le nom (1.2.0, codes courts) : c'est le nom qui se tronque */}
+                <CodeMark code={project.data?.code} />
                 <span className="min-w-0 truncate font-semibold text-ink" title={project.data?.name}>{project.data?.name ?? tr('Projet')}</span>
               </span>
             </MobileHeading>

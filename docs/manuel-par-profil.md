@@ -340,8 +340,10 @@ différer, refuser), adressée au comité d'investissement *(0.8.2)*.
    (fiche, Gantt, Kanban, import). Le journal garde l'écart et le motif, sans montant ; la
    fiche montre la référence à côté de la valeur actuelle (**Écart à la référence**).
 4. **Tenir le planning** : onglet **Planning**. Déplacez ou allongez une barre, ajoutez des
-   tâches et des liens, ajoutez les jalons. Pour reprendre un fichier existant, **Importer un
-   planning** (Excel, CSV ou MS Project en XML) : l'application propose la correspondance des
+   tâches et des liens, ajoutez les jalons. *(1.2.0)* Une tâche qui n'a qu'une date limite : case
+   **Échéance seule** sur sa fiche, elle tient sur son échéance. Pour reprendre un fichier
+   existant, **Importer un planning** (Excel, CSV ou MS Project en XML) : l'application propose la
+   correspondance des
    colonnes et montre un aperçu avant de créer les tâches. *(0.4.0)* Avec **Tableur**, la colonne
    Préd. accepte les quatre liens de MS Project (« 3DD+2j », « 4FF ») ; **Colonnes** ajoute pour
    vous % achevé, reste, charge, équipe et, projet lancé, écart et dates réelles ; Ctrl ou Maj et
@@ -389,8 +391,9 @@ différer, refuser), adressée au comité d'investissement *(0.8.2)*.
     devient pas un modèle.
 15. **Relier le projet au dépôt de code** *(0.3.1, Pro, si l'administration l'a activé)* :
     **Rapports** du projet agile, carte **Dépôt de code**, **Relier à un dépôt**. Un commit, une
-    demande de fusion ou un ticket qui cite la référence d'une tâche (`SL-…`) s'affiche sur la
-    tâche ; **Relire le dépôt** pour mettre à jour.
+    demande de fusion ou un ticket qui cite le code d'une tâche (T-45, *1.2.0* ; les anciennes
+    références `SL-…` restent reconnues) s'affiche sur la tâche ; **Relire le dépôt** pour mettre à
+    jour.
 16. **Cocher la conformité** *(0.5.3, taille Structure ou Portefeuille)* : bloc **Conformité** de
     la fiche (onglet Synthèse) ; chaque point est **À faire**, **Fait** ou **Sans objet** (une
     phrase de motif), avec au besoin un document du projet. Au lancement et à la clôture, les

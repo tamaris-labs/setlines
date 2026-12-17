@@ -209,7 +209,7 @@ function ProjectRow({ project, child = false, filter = {} }: { project: Project;
         <div className={cn('flex min-w-0 flex-col gap-0.5', child && 'pl-4')}>
           <span className="flex min-w-0 items-center gap-1.5">
             <a href={projectPath(project.id)} className="flex min-w-0 items-center gap-1.5 font-semibold text-ink no-underline hover:text-accent hover:underline max-lg:pr-9">
-              <EntityIcon name={project.icon} className="text-muted" /><CodeMark code={project.code} className="font-normal" />
+              <EntityIcon name={project.icon} className="text-muted" /><CodeMark code={project.code} fixed className="font-normal" />
               <span className="truncate max-lg:line-clamp-2 max-lg:whitespace-normal" title={project.name}>{project.name}</span>
               {project.status === 'draft' && <Badge tone="swell">{tr('En préparation')}</Badge>}
               {project.visibility !== 'open' && (

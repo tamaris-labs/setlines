@@ -296,4 +296,5 @@ def end_slipped(ctx: Context, project: Project, was, reason: str) -> None:
             link=f"#/projets/{project.id}",
             project_id=project.id,
             thread=("project", project.id),
+            code=project.code,
         )

@@ -206,10 +206,13 @@ class ImportRow(BaseModel):
     half_day: bool = False
     #: new (ajoutée), update (dates changées), same (déjà là), et les écartées : unknown
     #: (adresse inconnue), manual (chevauche une absence saisie à la main), invalid ; un
-    #: événement annulé : removed (absence importée retirée), cancelled (rien à retirer)
+    #: événement annulé : removed (absence importée retirée), cancelled (rien à retirer) ;
+    #: taken (1.2.0) : l'identifiant porte déjà l'absence d'une autre personne, ligne écartée
     status: Annotated[
         str,
-        one_of("new", "update", "same", "unknown", "manual", "invalid", "removed", "cancelled"),
+        one_of(
+            "new", "update", "same", "unknown", "manual", "invalid", "removed", "cancelled", "taken"
+        ),
     ]
 
 
@@ -288,7 +291,11 @@ def merge(
         else:
             key = _external(source, p)
             known = state.get(key)
-            if known is not None and known[0] == user.id:
+            if known is not None and known[0] != user.id:
+                # Identifiant déjà pris par l'absence d'une autre personne (SIRH qui recycle ses
+                # numéros, fichier mal fusionné) : on écarte la ligne, sans doublon ni écrasement
+                row.status = "taken"
+            elif known is not None:
                 same = known[1:] == (p.start, p.end, row.half_day)
                 row.status = "same" if same else "update"
                 state[key] = (user.id, p.start, p.end, row.half_day)
@@ -313,7 +320,7 @@ def merge(
         added += row.status == "new"
         updated += row.status == "update"
         removed += row.status == "removed"
-        skipped += row.status in ("unknown", "manual", "invalid")
+        skipped += row.status in ("unknown", "manual", "invalid", "taken")
         rows.append(row)
     if apply:
         session.flush()

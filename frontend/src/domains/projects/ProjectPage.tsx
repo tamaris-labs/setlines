@@ -653,8 +653,8 @@ export function ProjectPage({ id }: { id: string }) {
           {p.children.map((c) =>
             c.masked ? (
               <div key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto_120px] border-t border-line px-5 py-2.5 text-muted first:border-t-0">
-                <span className="flex items-center gap-1.5 truncate max-sm:col-span-2">
-                  <LockIcon size={12} />{' '}{tr('Projet confidentiel')}</span>
+                <span className="flex items-center gap-1.5 truncate max-sm:col-span-2" title={tr('Projet confidentiel, réservé à son équipe')}>
+                  <LockIcon size={12} />{' '}{tr('Projet confidentiel')}<span className="sr-only">{' '}{tr('(réservé à son équipe)')}</span></span>
                 <span />
                 <span className="text-right font-data">{euros(c.budget_planned)}</span>
               </div>

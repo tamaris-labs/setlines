@@ -40,3 +40,6 @@ class ActionOut(BaseModel):
     task_id: uuid.UUID | None = None
     #: Risque survenu dont l'action suit le problème (rc.10, lot R2)
     risk_id: uuid.UUID | None = None
+    #: Code et libellé de ce risque (1.2.0) : seulement pour qui voit les risques du projet
+    risk_code: str | None = None
+    risk_label: str | None = None

@@ -150,7 +150,7 @@ function RiskList({ risks, onCross, editable, fold }: { risks: PortfolioRisk[]; 
             <span className="flex flex-wrap items-center gap-2">
               <ZoneBadge zone={r.zone} value={r.criticality} />
               {transverse && <Badge tone="accent">{tr('Transverse')}</Badge>}
-              <CodeMark code={r.code} />
+              <CodeMark code={r.code} fixed />
               <span className="font-medium">{r.label}</span>
             </span>
             <span className="text-[length:var(--sl-text-small)] text-muted">

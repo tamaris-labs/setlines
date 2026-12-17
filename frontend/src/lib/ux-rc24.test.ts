@@ -50,7 +50,8 @@ describe('UX-01 : texte en encre sur les teintes à 14-25 %', () => {
   })
   it('confirme le défaut mesuré : le texte coloré sur ces teintes échoue', () => {
     expect(ratio(rgb(t.rough!), blend(rgb(t.rough!), rgb(t.surface!), 0.25))).toBeLessThan(4.5)
-    expect(ratio(rgb(t.swell!), blend(rgb(t.swell!), rgb(t.surface!), 0.2))).toBeLessThan(4.5)
+    // Houle assombrie en 1.2.0 (pastille à 12 % : 4,5:1 partout) : elle échoue encore à 25 %
+    expect(ratio(rgb(t.swell!), blend(rgb(t.swell!), rgb(t.surface!), 0.25))).toBeLessThan(4.5)
   })
   it('aucune ligne n’écrit un texte de couleur sur une teinte d’au moins 14 %', () => {
     const found = Object.entries(sources)

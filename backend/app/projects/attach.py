@@ -22,6 +22,7 @@ from app.core.auth import Context, Ctx
 from app.core.concurrency import lock_ranking
 from app.core.refusals import Refusal
 from app.models import Feature, Project, ProjectKind, Story
+from app.portfolio.link_loops import would_loop
 from app.projects.create import own_work
 from app.projects.projects import detail, log, project_for
 from app.schemas import ProjectDetail
@@ -189,6 +190,15 @@ def attach(project_id: uuid.UUID, body: AttachIn, ctx: Ctx) -> ProjectDetail:
     reason = refusal(ctx, project, programme)
     if reason:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, reason)
+    if would_loop(session, ctx.tenant.id, attach=(project.id, programme.id)):
+        # 1.2.0, option C : les dépendances du programme feraient attendre au projet sa propre fin
+        raise Refusal(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "project_attach.loop",
+            "Rattaché à « {name} », ce projet attendrait sa propre fin par les dépendances "
+            "entre projets : ce serait une boucle",
+            {"name": programme.name},
+        )
     if becomes:
         # Rattaché à un projet : celui-ci devient programme (avertissement à l'écran avant)
         _become_programme(ctx, programme)

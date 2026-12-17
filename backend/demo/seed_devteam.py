@@ -89,7 +89,7 @@ def seed_code_link(
                 task_id=task.id,
                 kind=ref_kind,
                 external_id=external_id,
-                title=title.replace("{ref}", task_ref(task.id)),
+                title=title.replace("{ref}", task_ref(task)),
                 url=f"{base}/{path}/{external_id.lstrip('#')}",
                 state=state,
                 occurred_at=datetime.combine(today - timedelta(days=ago), datetime.min.time(), UTC)

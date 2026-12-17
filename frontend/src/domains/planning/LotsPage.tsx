@@ -14,6 +14,7 @@ import { SavedMarkView, useSaveState } from '../../components/ui/SavedMark'
 import { ProjectSubHead } from '../../components/ProjectTabs'
 import { TaskSheet, type SheetTask } from '../../components/TaskSheet'
 import { Badge } from '../../components/ui/Badge'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { Card } from '../../components/ui/Card'
 import { Select } from '../../components/ui/Field'
 import { toast } from '../../components/ui/toast'
@@ -84,7 +85,7 @@ export function LotsPage({ id }: { id: string }) {
 
   const access = plan.access
   const sheetTask = sheetId ? plan.tasks.find((t) => t.id === sheetId) : undefined
-  const sheet: SheetTask | null = sheetTask ? { id: sheetTask.id, name: sheetTask.name, projectId: id, project: plan.project_name, progress: sheetTask.progress, start: sheetTask.start_date, end: sheetTask.end_date, kind: sheetTask.kind } : null
+  const sheet: SheetTask | null = sheetTask ? { id: sheetTask.id, name: sheetTask.name, projectId: id, project: plan.project_name, progress: sheetTask.progress, start: sheetTask.start_date, end: sheetTask.end_date, kind: sheetTask.kind, code: sheetTask.code, has_start: sheetTask.has_start } : null
   const people = crewPeople(crew.data?.members ?? [], plan.assignable ?? {})
   const nameOf = (t: PlanTask) => people.find((u) => u.id === t.assignee_id)?.name ?? t.owner ?? null
   const phases = plan.tasks.filter((t) => t.kind === 'phase')
@@ -407,6 +408,7 @@ function TaskRow(props: {
           />
         )}
         <button type="button" disabled={!isTask} onClick={props.onOpen} className={cn('min-w-[11rem] flex-1 truncate text-left font-medium hover:text-accent disabled:hover:text-ink max-lg:min-w-0 max-lg:basis-0 max-lg:whitespace-normal', t.progress >= 100 && isTask && 'text-muted line-through')}>
+          <CodeMark code={t.code} fixed className="mr-1.5 font-normal" />
           {t.name}
         </button>
         <div className={cn('contents', isTask && 'max-lg:order-last max-lg:flex max-lg:w-full max-lg:flex-wrap max-lg:items-center max-lg:gap-x-3')}>

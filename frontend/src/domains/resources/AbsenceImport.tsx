@@ -9,6 +9,8 @@ import { toast } from '../../components/ui/toast'
 import { cn } from '../../lib/cn'
 import { day } from '../../lib/format'
 import { tr } from '../../lib/i18n'
+import { useHidden } from '../../lib/modules'
+import { useMe } from '../../lib/session'
 
 /**
  * Import des absences (0.4.3, Pro) : un fichier CSV ou iCal exporté du SIRH, lu d'abord en aperçu,
@@ -24,6 +26,7 @@ const STATUS: Record<ImportStatus, string> = {
   invalid: tr('ligne illisible'),
   removed: tr('annulée, retirée'),
   cancelled: tr('annulée, rien à retirer'),
+  taken: tr('identifiant d’une autre personne, écartée'),
 }
 const KEPT = new Set<ImportStatus>(['new', 'update', 'removed'])
 
@@ -36,6 +39,8 @@ function imported(out: AbsenceImport): string {
 }
 
 export function AbsenceImportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  // Flux iCal : fonction Pro, cachée sans la licence qui l'ouvre (tri du 16/12, sinon un 404)
+  const feed = !useHidden(useMe().data).has('absence_feed')
   const qc = useQueryClient()
   const fileInput = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<{ name: string; format: 'csv' | 'ical'; content: string } | null>(null)
@@ -121,7 +126,7 @@ export function AbsenceImportDialog({ open, onClose }: { open: boolean; onClose:
                 {useful ? tr('Importer {n} absence(s)', { n: useful }) : tr('Importer')}
               </Button>
             </span>
-            <FeedSettings />
+            {feed && <FeedSettings />}
           </div>
         </DialogContent>
       )}

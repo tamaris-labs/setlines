@@ -163,6 +163,12 @@ class ReferenceOut(TypedDict):
     tasks: NotRequired[dict[str, Any]]
 
 
+class BreadcrumbRef(NamedRef):
+    """Niveau du fil d'Ariane, avec son code (1.2.0, codes courts partout)."""
+
+    code: str | None = None
+
+
 class ProjectDetail(ProjectOut):
     #: Une fiche n'est jamais masquée : météo et avancement toujours présents (contrat A3.2)
     weather: Annotated[Weather | None, shaped(Weather)]
@@ -174,7 +180,7 @@ class ProjectDetail(ProjectOut):
     #: Date butoir d'un programme (0.6.6), et ses projets visibles qui finissent après
     deadline: date | None = None
     deadline_overrun: list[str] = Field(default_factory=list)
-    breadcrumb: list[NamedRef]
+    breadcrumb: list[BreadcrumbRef]
     milestones: list[MilestoneOut]
     risks: list[RiskOut]
     weather_history: list[WeatherReportOut]

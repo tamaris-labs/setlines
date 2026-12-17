@@ -75,6 +75,22 @@ def test_restricted_and_confidential_visibility(as_user):
     assert not avenue["masked"] and avenue["access"]["can_edit"]
 
 
+def test_confidential_project_says_why_it_does_not_open(as_user):
+    """Règle du projet confidentiel (propriétaire, 16/12) : qui voit la ligne masquée lit
+    « Projet confidentiel, réservé à son équipe » ; qui ne la voit pas reste sur « introuvable »,
+    sans rien apprendre ; son équipe l'ouvre."""
+    antoine = as_user("Antoine Pagès")  # équipage du projet confidentiel
+    pid = named(antoine, "Requalification de l'avenue")["id"]
+    assert antoine.get(f"/api/projects/{pid}").status_code == 200
+    marc = as_user("Marc Lefèvre")  # pilote : la ligne masquée, avec son budget
+    seen = marc.get(f"/api/projects/{pid}")
+    assert seen.status_code == 404 and seen.json()["code"] == "project.confidential"
+    assert "avenue" not in seen.text
+    nadia = as_user("Nadia Haddad")  # lectrice des projets ouverts : ne le voit pas du tout
+    hidden = nadia.get(f"/api/projects/{pid}")
+    assert hidden.status_code == 404 and hidden.json().get("code") != "project.confidential"
+
+
 def test_contributor_updates_progress_only(as_user):
     thomas = as_user("Thomas Roux")  # contributeur par son équipe
     m365 = named(thomas, "Messagerie et agendas")
@@ -5374,6 +5390,7 @@ def test_guest_client_does_not_read_arbitrations(anonymous, db):
     assert attention["pending_arbitrations"] == []
     assert "arbitrations" not in attention["checked"]
     assert pierre.post(f"/api/arbitrations/{rid}/withdraw").status_code == 404
+    me = pierre.get("/api/auth/me").json()["user"]["id"]
     # Ni le journal du projet (panel 0.6.9) : arbitrages et risques en sont retirés
     with db() as s:
         from datetime import UTC, datetime
@@ -5400,6 +5417,17 @@ def test_guest_client_does_not_read_arbitrations(anonymous, db):
     seen = [a["summary"] for a in julien.get(f"/api/projects/{pid}/activity").json()]
     assert any("[V069]" in x for x in seen), "le chef de projet lit tout le journal"
     assert not any("[V069]" in x for x in hidden)
+    # Ni proposé ni accepté comme destinataire (vérification de la 1.0.8, 1.2.0) : il recevait
+    # une demande qu'il ne retrouvait nulle part
+    listed = julien.get(f"/api/projects/{pid}/arbitrations/recipients")
+    assert listed.status_code == 200, listed.text
+    offered = {p["id"] for p in listed.json()}
+    assert offered and me not in offered
+    options = [{"label": "Oui"}, {"label": "Non"}]
+    ask = {"question": "Décaler la livraison ?", "recipient_id": me, "options": options}
+    ask["due_date"] = "2027-01-15"
+    sent = julien.post(f"/api/projects/{pid}/arbitrations", json=ask)
+    assert sent.status_code == 422, sent.text
 
 
 def _tasks(client, project_id):

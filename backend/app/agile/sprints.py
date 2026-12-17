@@ -641,6 +641,7 @@ def _warn_blocked(ctx: Context, project: Project, s: Story, reason: str) -> None
         body=f"{ctx.user.name} : {reason}",
         link=f"#/projets/{project.id}/agile?story={s.id}",
         project_id=project.id,
+        code=s.code,
     )
 
 

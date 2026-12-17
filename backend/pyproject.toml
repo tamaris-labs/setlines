@@ -1,7 +1,7 @@
 [project]
 name = "setline-api"
 # Version du dépôt, que l'essai local (docker compose up --build) annonce par /api/health
-version = "1.1.9"
+version = "1.2.0"
 license = "EUPL-1.2"
 description = "API de Setlines : gestion de projets et de portefeuille"
 requires-python = ">=3.12"

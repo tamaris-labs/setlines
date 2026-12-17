@@ -31,7 +31,7 @@
   --sl-accent-soft: #e3edf6;
   --sl-brand: #155e8c;
   --sl-calm: #2f6b47;
-  --sl-swell: #94570f;
+  --sl-swell: #8c520d; /* 1.2.0 : 4,5:1 pour la pastille houle sur le fond creusé (registre.test) */
   --sl-rough: #a63a32;
   --sl-danger: #a63a32;
   --sl-focus: #155e8c;
@@ -105,6 +105,11 @@
   --sl-text-min: 12px;
   --sl-target-min: 24px;
   --sl-check-min: 16px;
+  /* Codes courts en liste (1.2.0) : colonne de largeur fixe, « P-9 » aligné sur « DC-123 »
+     (4,2ch à la maquette, élargi aux relectures : un code de cinq ou six signes dépassait) */
+  --sl-code-width: 6ch;
+  /* Ombre d'une carte au repos du Kanban (1.2.0 : sortie du composant, jetons seulement) */
+  --sl-shadow-rest: 0 1px 2px rgb(0 0 0 / 0.04);
   /* Fondu d'une rangée qui défile (0.3.0, lot 1) */
   --sl-fade: 40px;
   /* Texte replié à deux lignes à l'interligne relaxed (FoldText, 0.8.5) ; aperçu d'image qui laisse
@@ -311,9 +316,9 @@
   --sl-accent-ink: #ffffff;
   --sl-accent-soft: #e3edf5;
   --sl-brand: #155e8c;
-  --sl-calm: #2f6b47;
-  --sl-swell: #94570f;
-  --sl-rough: #a63a32;
+  --sl-calm: #2e6845; /* 1.2.0 : pastille à 4,5:1 (registre.test) */
+  --sl-swell: #874e0c; /* 1.2.0 : pastille houle à 4,5:1 (registre.test) */
+  --sl-rough: #a13830; /* 1.2.0 : pastille à 4,5:1 (registre.test) */
   --sl-danger: #a63a32;
   --sl-focus: #155e8c;
   --sl-overlay: rgb(31 29 26 / 0.35);
@@ -444,9 +449,9 @@
   --sl-accent-ink: #ffffff;
   --sl-accent-soft: #e6eef5;
   --sl-brand: #155e8c;
-  --sl-calm: #2f7d4f;
-  --sl-swell: #a65a0b;
-  --sl-rough: #c0342d;
+  --sl-calm: #296e46; /* 1.2.0 : pastille à 4,5:1 (registre.test) */
+  --sl-swell: #8e4f09; /* 1.2.0 : pastille houle à 4,5:1 (registre.test) */
+  --sl-rough: #b3302a; /* 1.2.0 : pastille à 4,5:1 (registre.test) */
   --sl-danger: #c0342d;
   --sl-focus: #155e8c;
   --sl-overlay: rgb(27 28 31 / 0.3);

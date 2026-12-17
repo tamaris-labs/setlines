@@ -11,7 +11,7 @@ import {
   type Urgency,
 } from '../../api'
 import { Badge } from '../../components/ui/Badge'
-import { CodeMark } from '../../components/ui/CodeMark'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 import { Button, linkButton } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { DataTable, type Column } from '../../components/ui/DataTable'
@@ -120,7 +120,7 @@ export function LineupPage() {
         // Nom court « Ouvrir D-12 titre » (0.7.4) : la ligne de contexte n'allonge pas le lien lu
         <a href={requestPath(r.id)} aria-label={tr('Ouvrir {name}', { name: `${formatCode('request', r.number)} ${r.title}` })} className="flex flex-col text-ink no-underline">
           <span className="font-semibold text-accent">
-            <CodeMark code={formatCode('request', r.number)} /> {r.title}
+            <CodeMark code={formatCode('request', r.number)} fixed className="mr-1.5" />{r.title}
           </span>
           <span className="text-[length:var(--sl-text-small)] text-muted">
             {r.mine ? tr('Vous') : r.requester_name}
@@ -348,13 +348,13 @@ export function RequestPage({ id }: { id: string }) {
           l'action de l'étape en tête et les autres dans « … » (rc.18, lot RK) */}
       <ScreenHeader
         title={r.title}
-        titleNode={editable ? <EditableText label={tr('Titre')} value={r.title} onSave={(title) => title.trim().length >= 3 && patch.mutate({ title })} /> : undefined}
+        // Code devant le titre (maquette des codes courts, relecture de la 1.2.0)
+        titleNode={<CodedName code={formatCode('request', r.number)} lines={2} name={editable ? <EditableText label={tr('Titre')} value={r.title} onSave={(title) => title.trim().length >= 3 && patch.mutate({ title })} /> : r.title} />}
         step={plan.primary}
         primary={plan.primary ? toAction(plan.primary) : undefined}
         secondary={plan.menu.map(toAction)}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <CodeMark code={formatCode('request', r.number)} />
           <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge>
           <Badge tone={urgencyTone[r.urgency]}>{tr('Urgence : {toLowerCase}', { toLowerCase: urgencyLabel[r.urgency].toLowerCase() })}</Badge>
           {/* À compléter (P2) : bloquante pour qui instruit, tant que la demande n'est pas instruite */}

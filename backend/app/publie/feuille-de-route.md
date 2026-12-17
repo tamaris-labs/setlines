@@ -2,7 +2,8 @@
 
 | État | Élément | Horizon | Détail |
 | --- | --- | --- | --- |
-| Prévu | Codes courts et arbitrage | 1.2.0 | Le code de chaque objet (P-22, T-45) devant son nom partout, exports et comités compris ; l'arbitrage refuse à la saisie une boucle de dépendances qui passe par un programme. |
+| Prévu | Installation plus claire | 1.2.1 | L'installateur reconnaît qu'on l'a lancé depuis le code source et indique le bon fichier à télécharger. |
+| Livré | Codes courts et arbitrage | 1.2.0 | Le code de chaque objet (P-22, T-45) devant son nom partout, exports, comités et courriels compris ; l'arbitrage refuse à la saisie une boucle de dépendances qui passe par un programme ; une tâche peut n'avoir qu'une échéance. |
 | Livré | Arrivée de nombreuses personnes | 1.1.9 | L'application tient mieux l'arrivée de nombreuses personnes en même temps ; la feuille de route de l'Aide va de la plus récente à la plus ancienne ; le guide d'installation est complété après un essai réel du kit. |
 | Livré | Interventions exceptionnelles | 1.1.8 | Un samedi, un dimanche, un férié ou un jour de fermeture se saisit avec un type (astreinte, heures supplémentaires, intervention d'un prestataire), coûté au taux normal ; une tâche ou un jalon se marque « intervention exceptionnelle » au planning, avec une barre rayée ; sa charge compte hors capacité, sans créer de surcharge ; l'export des temps du projet ajoute une colonne « Type » en fin de ligne. |
 | Livré | Calendrier et absences | 1.1.7 | La capacité et la charge des équipes suivent le calendrier de l'organisation (fériés, ponts, fermetures) ; un projet attend la fin de ceux dont il dépend ; une absence annulée dans l'agenda du SIRH est retirée à l'import ; en Pro, un comptage Jira incomplet est marqué « partiel » et un rapport mensuel non reçu est renvoyé les nuits suivantes. |

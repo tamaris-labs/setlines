@@ -26,7 +26,7 @@ function siteWeather(site: Pick<Site, 'projects'>): Weather | null {
   return ORDER.find((w) => site.projects.some((p) => p.weather === w)) ?? null
 }
 
-const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888'
+const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'currentColor' // jeton absent (tests) : la couleur du texte, jamais une couleur en dur
 
 /**
  * Carte des sites (lot CO) : chaque site est un point coloré par la météo la plus forte de ses
