@@ -12,6 +12,7 @@ import { ReassignDialog } from './ArbitrationReassign'
 import { Badge } from './ui/Badge'
 import { Button, SectionAction } from './ui/Button'
 import { Card } from './ui/Card'
+import { CodeMark } from './ui/CodeMark'
 import { FormShell } from './ui/FormShell'
 import { notifyError, type Issue } from '../lib/apiError'
 import { plainText } from '../lib/richText'
@@ -22,6 +23,7 @@ import { RichTextEditor } from './ui/RichTextEditor'
 import { toast } from './ui/toast'
 import { tr } from '../lib/i18n'
 import { scrollBehavior } from '../lib/motion'
+import { coded } from '../lib/codes'
 
 const today = () => localToday()
 
@@ -98,7 +100,7 @@ function Row({ r, onAnswer, onWithdraw, onReassign }: { r: ArbitrationItem; onAn
   return (
     <div className={cn('flex flex-col gap-1.5 border-t border-line px-5 py-3 first:border-t-0', r.status === 'withdrawn' && 'text-muted')} {...target('arbitrage', r.id)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <RichText text={r.question} className="min-w-0 flex-1 font-semibold" />
+        <div className="flex min-w-0 flex-1 items-baseline gap-1.5"><CodeMark code={r.code} fixed /><RichText text={r.question} className="min-w-0 flex-1 font-semibold" /></div>
         {/* Demande d'investissement (0.8.2) : le montant, pour qui voit les montants */}
         {r.kind === 'investment' && (
           <Badge tone="neutral">{r.amount != null ? tr('Investissement : {amount}', { amount: eurosExact(r.amount) }) : tr('Investissement')}</Badge>
@@ -359,7 +361,7 @@ export function AnswerDialog({ r, onClose }: { r: ArbitrationItem; onClose: () =
     }
   }
   const check = (): Issue[] => (option === null ? [{ field: 'option', text: tr('Choisissez l’option retenue') }] : [])
-  const description = tr('{project} · demandé par {requester}, pour le {frDate}.', { project: r.project, requester: r.requester, frDate: frDate(r.due_date) })
+  const description = tr('{project} · demandé par {requester}, pour le {frDate}.', { project: coded({ code: r.project_code, name: r.project }), requester: r.requester, frDate: frDate(r.due_date) })
   return (
     <FormShell
       variant="side"
@@ -372,7 +374,7 @@ export function AnswerDialog({ r, onClose }: { r: ArbitrationItem; onClose: () =
       pending={deferring}
       extra={<Button variant="ghost" busy={deferring} onClick={() => void defer()}>{tr('Renvoyer en instance')}</Button>}
     >
-      <RichText text={r.question} className="font-semibold" />
+      <div className="flex min-w-0 items-baseline gap-1.5"><CodeMark code={r.code} /><RichText text={r.question} className="min-w-0 flex-1 font-semibold" /></div>
       <RadioGroup
         name="option"
         label={tr('Option retenue')}

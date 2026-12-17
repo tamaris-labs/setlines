@@ -22,6 +22,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.codes import Coded
 from app.core.db import Base
 from app.core.models import _now, _tenant, _uuid
 from app.identity.models import Company
@@ -143,13 +144,17 @@ class CreditCarryover(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
-class Contract(Base):
+class Contract(Coded, Base):
     """Marché ou contrat avec un fournisseur ; les commandes le consomment."""
 
     __tablename__ = "contract"
+    __table_args__ = (UniqueConstraint("tenant_id", "number", name="uq_contract_number"),)
+    __code_kind__ = "contract"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     company_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("company.id", ondelete="CASCADE"))
     reference: Mapped[str] = mapped_column(String(60))
     title: Mapped[str] = mapped_column(String(200))
@@ -204,13 +209,15 @@ class OrderStatus(enum.StrEnum):
     cancelled = "cancelled"  # annulée : ne compte plus
 
 
-class PurchaseOrder(Base):
+class PurchaseOrder(Coded, Base):
     """Commande (bon de commande, engagement) : le montant engagé."""
 
     __tablename__ = "purchase_order"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    code_number: Mapped[int] = mapped_column(Integer)
     project_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("project.id", ondelete="CASCADE"), index=True
     )
@@ -240,7 +247,12 @@ class PurchaseOrder(Base):
     created_by: Mapped[str] = mapped_column(String(120))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
-    __table_args__ = (external_ref_index("purchase_order"),)
+    __table_args__ = (
+        external_ref_index("purchase_order"),
+        UniqueConstraint("tenant_id", "code_number", name="uq_purchase_order_code_number"),
+    )
+    __code_kind__ = "purchase_order"
+    __code_attr__ = "code_number"
 
     company: Mapped[Company | None] = relationship(lazy="joined")
     invoices: Mapped[list["Invoice"]] = relationship(
@@ -272,13 +284,15 @@ class Subcontract(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
-class Invoice(Base):
+class Invoice(Coded, Base):
     """Facture reçue sur une commande : le montant réalisé."""
 
     __tablename__ = "invoice"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    code_number: Mapped[int] = mapped_column(Integer)
     order_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("purchase_order.id", ondelete="CASCADE"), index=True
     )
@@ -292,7 +306,12 @@ class Invoice(Base):
     created_by: Mapped[str] = mapped_column(String(120))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
-    __table_args__ = (external_ref_index("invoice"),)
+    __table_args__ = (
+        external_ref_index("invoice"),
+        UniqueConstraint("tenant_id", "code_number", name="uq_invoice_code_number"),
+    )
+    __code_kind__ = "invoice"
+    __code_attr__ = "code_number"
 
 
 class FundingKind(enum.StrEnum):

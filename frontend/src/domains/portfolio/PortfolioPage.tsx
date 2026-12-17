@@ -56,7 +56,8 @@ import { methodName } from '../../lib/method'
 import { labelColon, tr } from '../../lib/i18n'
 import { asideText } from '../../lib/portfolioCount'
 import { Badge } from '../../components/ui/Badge'
-import { CodeMark } from '../../components/ui/CodeMark'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
+import { coded } from '../../lib/codes'
 import { download } from '../../lib/download'
 import { fileName, stem } from '../../lib/exports'
 import { toast } from '../../components/ui/toast'
@@ -105,7 +106,7 @@ const weatherOptions = [
 // à partir de 768 px, le tableau à cinq colonnes (audit du 28 octobre, UI-004)
 // Revue du design (0.1.18, règle 5) : sur grand écran, une ligne par projet et une colonne par
 // propriété (responsable, direction, thème) au lieu d'une chaîne à points sous le nom
-const COLUMNS = 'lg:grid-cols-[40px_minmax(0,2.4fr)_150px_170px_110px] xl:grid-cols-[40px_minmax(0,2.4fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_132px_150px_100px]'
+const COLUMNS = 'lg:grid-cols-[40px_minmax(0,2.4fr)_150px_170px_110px] xl:grid-cols-[40px_minmax(16rem,2.4fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_132px_150px_100px]'
 const grid = `grid grid-cols-[28px_minmax(0,1fr)] items-start lg:items-center gap-x-3 gap-y-1.5 px-4 ${COLUMNS} lg:gap-4 lg:px-5`
 /** Cellule d'une propriété, présente seulement sur grand écran */
 const wide = 'hidden min-w-0 truncate xl:block'
@@ -433,13 +434,13 @@ function Roadmap({ projects, year }: { projects: Project[]; year: number }) {
                   </span>
                 ) : (
                   <a href={projectPath(p.id)} className="truncate pr-3 text-ink no-underline hover:text-accent">
-                    {p.name}
+                    <CodedName code={p.code} name={p.name} />
                   </a>
                 )}
                 <div className="relative h-6" style={{ backgroundImage: 'repeating-linear-gradient(90deg, var(--sl-line) 0 1px, transparent 1px calc(100% / 12))' }}>
                   <a
                     href={p.masked ? undefined : projectPath(p.id)}
-                    title={`${p.name} : ${day(p.start_date)} → ${day(p.end_date)}, ${weatherLabel[w]}`}
+                    title={`${coded(p)} : ${day(p.start_date)} → ${day(p.end_date)}, ${weatherLabel[w]}`}
                     className="absolute top-1.5 h-3 rounded-full opacity-85 hover:opacity-100"
                     style={{ left: `${from}%`, width: `${Math.max(to - from, 1)}%`, background: `var(--sl-${w})` }}
                   />

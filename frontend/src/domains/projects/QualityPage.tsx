@@ -15,6 +15,7 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader'
 import { Metric, Metrics } from '../../components/ui/Metrics'
 import { labelColon, tr } from '../../lib/i18n'
 import { qualityCounts } from '../../lib/quality'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 /** Qualité des données : ce qui manque ou se contredit, et où le corriger. Aucun calcul par IA. */
 export function QualityPage() {
@@ -69,7 +70,7 @@ export function QualityPage() {
                 <Card key={p.id}>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
                     <a href={projectPath(p.id)} className="font-semibold text-ink">
-                      {p.name}
+                      <CodeMark code={p.code} />{p.name}
                     </a>
                     <Badge tone={scoreTone(p.score)}>{p.score} / 100</Badge>
                   </div>

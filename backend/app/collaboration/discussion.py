@@ -113,7 +113,7 @@ class Target:
     can_write: bool
     can_moderate: bool
     link: str
-    #: Code court de l'objet (1.2.0) : objet des courriels « [T-45] … » ; aucun pour une séance
+    #: Code court de l'objet (1.2.0 ; séance et comité, 1.2.1) : courriels « [T-45] … »
     code: str | None = None
 
 
@@ -164,7 +164,7 @@ def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Séance introuvable")
         return Target(
             kind, meeting.id, f"{meeting.title} ({project.name})", project,
-            access.can_update_progress, access.can_edit, f"#/seances/{meeting.id}",
+            access.can_update_progress, access.can_edit, f"#/seances/{meeting.id}", meeting.code,
         )  # fmt: skip
     if kind == "epic":
         # Images de l'objectif d'un épic (0.1.14) : lu comme son projet, écrit par qui le modifie
@@ -200,7 +200,7 @@ def target_of(ctx: Context, kind: str, target_id: uuid.UUID) -> Target:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Comité introuvable")
         change = can_change(ctx, row)
         return Target(
-            kind, row.id, row.title, None, change, change, "#/comites",
+            kind, row.id, row.title, None, change, change, "#/comites", row.code,
         )  # fmt: skip
     from app.requests.lineup import can_instruct, can_see
 

@@ -47,6 +47,7 @@ export interface NotificationItem {
   read: boolean
   /** Projet concerné, seulement s'il est lisible maintenant (sinon rangé dans « Sans projet ») */
   project_id?: string | null
+  project_code?: string | null
   project_name?: string | null
   /** Fil d'échanges où répondre, seulement si l'on peut y écrire maintenant */
   thread_type?: ThreadKind | null
@@ -78,8 +79,11 @@ export interface Exchange {
   kind: ThreadKind
   target_id: string
   title: string
+  /** Codes de l'élément et de son projet (1.2.1) */
+  code?: string | null
   project_id: string | null
   project_name: string | null
+  project_code?: string | null
   link: string
   last_at: string | null
   last_author: string | null
@@ -332,9 +336,9 @@ export interface PublicShareFiles {
 
 export interface SearchResults {
   /** Tâches, jalons, cartes et stories des projets lisibles (absent d'une ancienne API) */
-  tasks?: { id: string; project_id: string; project: string; name: string; kind: 'task' | 'milestone' | 'story'; code?: string | null }[]
-  messages: { id: string; project_id: string; project: string; author: string; excerpt: string; created_at: string; target_type: string; target_id: string }[]
-  files: { id: string; project_id: string; project: string; filename: string; url: string; created_at: string }[]
+  tasks?: { id: string; project_id: string; project: string; project_code?: string | null; name: string; kind: 'task' | 'milestone' | 'story'; code?: string | null }[]
+  messages: { id: string; project_id: string; project: string; project_code?: string | null; author: string; excerpt: string; created_at: string; target_type: string; target_id: string }[]
+  files: { id: string; project_id: string; project: string; project_code?: string | null; filename: string; url: string; created_at: string }[]
 }
 
 export interface ContextStep {

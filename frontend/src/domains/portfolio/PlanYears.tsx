@@ -1,4 +1,5 @@
 import { WeatherIcon } from '../../components/WeatherIcon'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { tr } from '../../lib/i18n'
 import { approxDate, confidenceLabel, sectionLabel, shortAmount, type Section } from '../../lib/plan'
 import { yearBlocks } from '../../lib/planYears'
@@ -23,7 +24,7 @@ export function PlanYears({ list, today, sector }: { list: Section[]; today: str
                 <>
                   {row.weather ? <WeatherIcon weather={row.weather} size={18} /> : <span aria-hidden="true" className="w-[18px]" />}
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-semibold [overflow-wrap:anywhere]">{row.name}</span>
+                    <span className="font-semibold [overflow-wrap:anywhere]"><CodeMark code={row.code} />{row.name}</span>
                     <span className="text-[length:var(--sl-text-small)] text-muted">
                       {[
                         row.start && row.end ? `${approxDate(row.start, today)} → ${approxDate(row.end, today)}` : tr('dates à fixer'),

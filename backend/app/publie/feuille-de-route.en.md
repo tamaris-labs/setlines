@@ -2,7 +2,7 @@
 
 | Status | Item | Horizon | Detail |
 | --- | --- | --- | --- |
-| Planned | Clearer installation | 1.2.1 | The installer recognises when it is run from the source code and points to the right file to download. |
+| Released | Codes for every item and clearer installation | 1.2.1 | Portfolios, committees, meetings, sprints, contracts, purchase orders, invoices and story tasks have their code, shown everywhere and searchable; the code column fits the longest code in the list; the installer recognises when it is run from the source code and points to the right file to download. |
 | Released | Short codes and prioritisation | 1.2.0 | Each item's code (P-22, T-45) in front of its name everywhere, exports, committees and emails included; prioritisation refuses on entry a dependency loop that goes through a programme; a task can have a due date only. |
 | Released | Many people arriving at once | 1.1.9 | The application handles many people arriving at the same time better; the Help roadmap runs from newest to oldest; the installation guide is completed after a real trial of the kit. |
 | Released | Exceptional interventions | 1.1.8 | A Saturday, Sunday, public holiday or closure day is recorded with a type (on-call, overtime, contractor intervention), costed at the normal rate; a task or milestone can be marked as an exceptional intervention in the plan, with a striped bar; its workload counts outside capacity, without creating overload; the project time export adds a "Type" column at the end of each row. |

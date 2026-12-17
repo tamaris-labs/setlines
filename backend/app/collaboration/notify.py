@@ -21,6 +21,7 @@ from sqlalchemy import func, select
 from app.core import background
 from app.core.access import Access, access
 from app.core.auth import Context, Ctx, SettingsDep, load_actor, load_actors, send_mail
+from app.core.codes import format_code
 from app.core.config import Settings
 from app.core.i18n import lang_of, t, translate
 from app.core.richtext import plain
@@ -216,6 +217,8 @@ class NotificationOut(BaseModel):
     #: Projet concerné, seulement si la personne peut le lire maintenant (sinon « Général »)
     project_id: uuid.UUID | None = None
     project_name: str | None = None
+    #: Son code (P-12), aux mêmes conditions (1.2.1)
+    project_code: str | None = None
     #: Fil d'échanges où répondre, seulement si la personne peut y écrire maintenant
     thread_type: str | None = None
     thread_id: uuid.UUID | None = None
@@ -247,12 +250,14 @@ def _mine(ctx: Context):
     )
 
 
-def _project_of(ctx: Context, n: Notification, names: dict) -> tuple[uuid.UUID | None, str | None]:
+def _project_of(ctx: Context, n: Notification, names: dict) -> tuple[uuid.UUID | None, tuple]:
     """Le projet de la notification, relu avec les droits du moment : un projet devenu
     invisible, ou confidentiel vu d'en haut (ligne masquée), n'est ni nommé ni désigné."""
-    if n.project_id is None or n.project_id not in names or not ctx.access(n.project_id).can_read:
-        return None, None
-    return n.project_id, names[n.project_id]
+    a = ctx.access(n.project_id) if n.project_id is not None and n.project_id in names else None
+    if a is None or not a.can_read or a.masked:
+        return None, (None, None)
+    name, number = names[n.project_id]
+    return n.project_id, (name, format_code("project", number))
 
 
 def _names(ctx: Context, rows) -> dict:
@@ -263,10 +268,10 @@ def _names(ctx: Context, rows) -> dict:
     ids = {n.project_id for n in rows if n.project_id}
     if not ids:
         return {}
-    query = select(Project.id, Project.name).where(
+    query = select(Project.id, Project.name, Project.number).where(
         Project.id.in_(ids), Project.tenant_id == ctx.tenant.id
     )
-    return dict(ctx.session.execute(query).all())
+    return {pid: (name, number) for pid, name, number in ctx.session.execute(query).all()}
 
 
 def _writable(ctx: Context, n: Notification):
@@ -290,7 +295,7 @@ def center(ctx: Context) -> NotificationsOut:
     items = []
     names = _names(ctx, rows)
     for n in rows:
-        project_id, project_name = _project_of(ctx, n, names)
+        project_id, (project_name, project_code) = _project_of(ctx, n, names)
         thread = _writable(ctx, n)
         items.append(
             NotificationOut(
@@ -304,6 +309,7 @@ def center(ctx: Context) -> NotificationsOut:
                 read=n.read_at is not None,
                 project_id=project_id,
                 project_name=project_name,
+                project_code=project_code,
                 thread_type=thread.kind if thread else None,
                 thread_id=thread.id if thread else None,
                 can_reply=thread is not None,

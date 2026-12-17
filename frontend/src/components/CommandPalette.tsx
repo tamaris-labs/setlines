@@ -14,7 +14,7 @@ import { matchProjects } from '../lib/projectSearch'
 import { parseCode } from '../lib/codes'
 import { useCanQuickCreate } from '../lib/quickCreate'
 import { FOLDED_SETTINGS, SETTING_TABS, settingHref, tabHref } from '../lib/setupSettings'
-import { CodedName } from './ui/CodeMark'
+import { CodedName, CodeMark } from './ui/CodeMark'
 import { openDocument } from '../lib/openDocument'
 
 const group = 'px-2 pt-3 pb-1 text-[length:var(--sl-text-min)] text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1'
@@ -123,7 +123,7 @@ export function CommandPalette({
         {codeHit && codePick && (
           <Command.Item value={codePick} onSelect={run(() => (window.location.hash = codeHit.url))} className={objectItem}>
             <CodedName code={codeHit.code} name={codeHit.title} fixed />
-            {codeHit.project && <span className={objectProject}>{codeHit.project}</span>}
+            {codeHit.project && <span className={objectProject}><CodeMark code={codeHit.project_code} />{codeHit.project}</span>}
           </Command.Item>
         )}
         {projectHits.length > 0 && (
@@ -171,7 +171,7 @@ export function CommandPalette({
                 className={objectItem}
               >
                 <CodedName code={t.code} name={`${t.kind === 'story' ? tr('Story · ') : t.kind === 'milestone' ? tr('Jalon · ') : ''}${t.name}`} fixed />
-                <span className={objectProject}>{t.project}</span>
+                <span className={objectProject}><CodeMark code={t.project_code} />{t.project}</span>
               </Command.Item>
             ))}
           </Command.Group>
@@ -181,7 +181,7 @@ export function CommandPalette({
             {results.files.map((f) => (
               <Command.Item key={f.id} value={`${text} document ${f.filename} ${f.id}`} onSelect={run(() => openDocument(f))} className={item}>
                 <span className="min-w-0 truncate" title={f.filename}>{f.filename}</span>
-                <span className="shrink-0 pl-3 text-[length:var(--sl-text-min)] text-muted">{f.project}</span>
+                <span className="max-w-1/2 shrink-0 truncate pl-3 text-[length:var(--sl-text-min)] text-muted"><CodeMark code={f.project_code} />{f.project}</span>
               </Command.Item>
             ))}
           </Command.Group>
@@ -193,7 +193,7 @@ export function CommandPalette({
                 <span className="min-w-0 truncate">
                   <span className="font-medium">{m.author}</span> <span className="text-muted">· {m.excerpt}</span>
                 </span>
-                <span className="shrink-0 pl-3 text-[length:var(--sl-text-min)] text-muted">{m.project}</span>
+                <span className="max-w-1/2 shrink-0 truncate pl-3 text-[length:var(--sl-text-min)] text-muted"><CodeMark code={m.project_code} />{m.project}</span>
               </Command.Item>
             ))}
           </Command.Group>

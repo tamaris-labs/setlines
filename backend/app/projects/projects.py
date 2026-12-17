@@ -275,15 +275,8 @@ def attention(ctx: Context, project: Project, a: Access) -> ProjectAttention:
         for row in rows:
             out = action_out(ctx, row)
             if out.late:
-                actions.append(
-                    AttentionAction(
-                        id=out.id,
-                        text=out.text,
-                        owner=out.owner,
-                        due_date=out.due_date,
-                        meeting_id=out.meeting_id,
-                    )
-                )
+                # Mêmes champs que l'action lue (code compris, 1.2.1)
+                actions.append(AttentionAction.model_validate(out, from_attributes=True))
         pending = ctx.session.scalars(
             select(ArbitrationRequest)
             .where(
@@ -296,15 +289,7 @@ def attention(ctx: Context, project: Project, a: Access) -> ProjectAttention:
         # Délibéré interne : l'invité client n'en voit pas (comme les risques, 0.6.9)
         for row in pending if a.can_see_risks else []:
             out = arbitration_out(ctx, row, project, a)
-            arbitrations.append(
-                AttentionArbitration(
-                    id=out.id,
-                    question=out.question,
-                    recipient=out.recipient,
-                    due_date=out.due_date,
-                    late=out.late,
-                )
-            )
+            arbitrations.append(AttentionArbitration.model_validate(out, from_attributes=True))
     return ProjectAttention(
         today=ctx.today,
         checked=checked,
@@ -348,6 +333,7 @@ def children_attention(ctx: Context, project: Project) -> list[ChildAttention]:
             out.append(
                 ChildAttention(
                     id=child.id,
+                    code=child.code,
                     name=child.name,
                     status=child.status,
                     can_see_risks=a.can_see_risks,
@@ -473,12 +459,9 @@ def programme_timeline(project_id: uuid.UUID, ctx: Ctx):
     from app.portfolio.api import visible_children
 
     project, _ = project_for(ctx, project_id, "read", FRISE)
-    shown, hidden = [], 0
-    for child in visible_children(ctx, project):
-        if ctx.access(child.id).can_read:
-            shown.append(child)
-        else:
-            hidden += 1
+    children = list(visible_children(ctx, project))
+    shown = [c for c in children if ctx.access(c.id).can_read]
+    hidden = len(children) - len(shown)
     protected: dict[uuid.UUID, list[Task]] = {}
     if shown:
         for m in ctx.session.scalars(
@@ -499,6 +482,7 @@ def programme_timeline(project_id: uuid.UUID, ctx: Ctx):
         rows.append(
             TimelineRow(
                 id=child.id,
+                code=child.code,
                 name=child.name,
                 kind=child.kind.value,
                 status=child.status.value,

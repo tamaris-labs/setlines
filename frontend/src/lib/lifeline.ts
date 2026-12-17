@@ -13,6 +13,8 @@ export interface LifeEvent {
   key: string
   /** Jalon (losange, sous la ligne) ou décision et arbitrage (rond, au-dessus) */
   kind: 'milestone' | 'decision'
+  /** Code de l'objet (« T-4 ») : infobulle et liste ; le libellé dessiné garde sa largeur */
+  code?: string | null
   label: string
   date: string
   tone: LifeTone

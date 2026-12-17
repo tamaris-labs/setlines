@@ -13,6 +13,7 @@ import { methodName } from '../../lib/method'
 import { ProjectSites } from './ProjectSites'
 import { SettingsGroup } from './SettingsGroup'
 import { SponsorControl } from './SponsorControl'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const statuses = [
   ['active', tr('Actif')],
@@ -129,7 +130,7 @@ export function ProjectSheet({
             {member && show.sites && <ProjectSites projectId={p.id} name={p.name} edit={edit} />}
             {p.portfolio && (
               <span>
-                {p.portfolio.org_unit?.name} · {p.portfolio.name}
+                {p.portfolio.org_unit?.name} · <CodeMark code={p.portfolio.code} />{p.portfolio.name}
               </span>
             )}
             {types.length > 0 && p.type_id && (

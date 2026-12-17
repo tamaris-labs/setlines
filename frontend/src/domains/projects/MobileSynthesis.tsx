@@ -14,6 +14,7 @@ import { projectTabs } from '../../components/ProjectTabs'
 import { ProjectScoring } from './ProjectScoring'
 import { ProjectSheetButton } from './ProjectSheetButton'
 import { Button } from '../../components/ui/Button'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { Metric, Metrics } from '../../components/ui/Metrics'
 import { Field, Textarea } from '../../components/ui/Field'
 import { FormShell, mustSucceed } from '../../components/ui/FormShell'
@@ -117,7 +118,7 @@ export function MobileSynthesis({
         <span className="text-muted">{tr('Prochain jalon')}</span>
         {next ? (
           <span className={cn(next.overdue && 'font-semibold text-rough')}>
-            <span className="font-semibold">{next.name}</span>
+            <CodeMark code={next.code} /><span className="font-semibold">{next.name}</span>
             {next.protected && <span className="text-ink">{tr('· protégé')}</span>}
             {' · '}
             {next.overdue ? tr('non atteint, date passée · ') : ''}
@@ -146,7 +147,7 @@ export function MobileSynthesis({
           className="min-h-[var(--sl-target-min)] bg-transparent p-0 font-semibold text-accent"
           onClick={() =>
             void navigator.clipboard
-              ?.writeText(statePhrase({ name: p.name, weather, progress, end: p.end_date, forecastEnd: projection.data?.forecast_end, slipDays: slip }))
+              ?.writeText(statePhrase({ code: p.code, name: p.name, weather, progress, end: p.end_date, forecastEnd: projection.data?.forecast_end, slipDays: slip }))
               .then(() => toast.success(tr('Copié')))
           }
         >
@@ -210,7 +211,7 @@ function ProjectWork({ project: p }: { project: ProjectDetail }) {
           {shown.map((i) => (
             <li key={`${i.kind}-${i.id}`}>
               <a href={i.link} className="flex min-h-[var(--sl-target-min)] items-baseline justify-between gap-3 py-2 text-ink no-underline">
-                <span className="min-w-0 flex-1">{i.title}</span>
+                <span className="min-w-0 flex-1"><CodeMark code={i.code} />{i.title}</span>
                 {i.due && <span className={cn('shrink-0', i.late ? 'font-semibold text-rough' : 'text-muted')}>{day(i.due, false)}</span>}
               </a>
             </li>

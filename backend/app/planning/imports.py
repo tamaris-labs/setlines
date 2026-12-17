@@ -18,7 +18,7 @@ from sqlalchemy import select
 
 from app.core.auth import Ctx
 from app.core.cells import workbook_bytes
-from app.core.i18n import lang_of, plural
+from app.core.i18n import lang_of, plural, translate
 from app.core.i18n import t as say
 from app.core.refusals import too_large
 from app.models import Membership, Method, TaskKind, Team, TrackingMode
@@ -41,6 +41,9 @@ router = APIRouter(prefix="/api/import", tags=["import"])
 
 MAX_BYTES = 5 * 1024 * 1024
 REQUIRED = {"name"}
+
+#: Valeurs lues dans le fichier, jamais traduites : noms, références, cellules (1.2.1)
+NAMES = ("team", "name", "ref", "value")
 
 
 def _read(file: UploadFile) -> tuple[bytes, str]:
@@ -196,6 +199,7 @@ def _apply(ctx, filename, items, report, where, reason, start, end) -> ImportRes
     session.flush()
     ctx.reset()
     report.corrected.extend(_owners_without_role(ctx, project, items, people))
+    lang = lang_of(ctx.user)
     return ImportResult(
         project_id=project.id,
         project_name=project.name,
@@ -203,8 +207,9 @@ def _apply(ctx, filename, items, report, where, reason, start, end) -> ImportRes
         imported=report.imported,
         phases=report.phases,
         milestones=report.milestones,
-        rejected=[{"row": r, "reason": m} for r, m in report.rejected],
-        corrected=[{"row": r, "note": m} for r, m in report.corrected],
+        # Compte rendu dans la langue de l'écran (1.2.1) : modèles d'`EN`, noms gardés tels quels
+        rejected=[{"row": r, "reason": translate(m, lang, NAMES)} for r, m in report.rejected],
+        corrected=[{"row": r, "note": translate(m, lang, NAMES)} for r, m in report.corrected],
     )
 
 

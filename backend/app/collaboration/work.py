@@ -62,9 +62,12 @@ LIMIT = 80
 class WorkItem(BaseModel):
     kind: Literal["task", "story", "action", "subtask", "risk"]
     id: uuid.UUID
+    #: Code lisible de l'objet (T-12, S-4, A-7, R-3) ; aucun pour une sous-tâche (1.2.1)
+    code: str | None = None
     title: str
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     #: Échéance : fin de la tâche, fin du sprint de la story, échéance de l'action
     due: date | None
     start: date | None = None
@@ -130,9 +133,11 @@ def _late_in_my_projects(ctx, readable, out: list[WorkItem]) -> None:
             WorkItem(
                 kind="task",
                 id=t.id,
+                code=t.code,
                 title=t.name,
                 project_id=project.id,
                 project=project.name,
+                project_code=project.code,
                 due=t.end_date,
                 start=t.start_date,
                 progress=t.progress or 0,
@@ -165,9 +170,11 @@ def _late_in_my_projects(ctx, readable, out: list[WorkItem]) -> None:
             WorkItem(
                 kind="action",
                 id=a.id,
+                code=a.code,
                 title=a.text,
                 project_id=project.id,
                 project=project.name,
+                project_code=project.code,
                 due=a.due_date,
                 late=True,
                 via="action de votre projet",
@@ -244,9 +251,11 @@ def my_work(ctx: Ctx) -> list[WorkItem]:
             WorkItem(
                 kind="task",
                 id=t.id,
+                code=t.code,
                 title=t.name,
                 project_id=project.id,
                 project=project.name,
+                project_code=project.code,
                 due=t.end_date,
                 start=t.start_date,
                 progress=t.progress or 0,
@@ -283,9 +292,11 @@ def my_work(ctx: Ctx) -> list[WorkItem]:
                 WorkItem(
                     kind="story",
                     id=s.id,
+                    code=s.code,
                     title=s.title,
                     project_id=project.id,
                     project=project.name,
+                    project_code=project.code,
                     due=due,
                     status=s.status.value,
                     late=bool(due and due < today),
@@ -312,9 +323,11 @@ def my_work(ctx: Ctx) -> list[WorkItem]:
                 WorkItem(
                     kind="action",
                     id=a.id,
+                    code=a.code,
                     title=a.text,
                     project_id=project.id,
                     project=project.name,
+                    project_code=project.code,
                     due=a.due_date,
                     late=bool(a.due_date and a.due_date < today),
                     via="vous",
@@ -344,9 +357,11 @@ def my_work(ctx: Ctx) -> list[WorkItem]:
                 WorkItem(
                     kind="risk",
                     id=r.id,
+                    code=r.code,
                     title=action,
                     project_id=project.id,
                     project=project.name,
+                    project_code=project.code,
                     due=r.due_date,
                     late=bool(r.due_date and r.due_date < today),
                     via=r.label,
@@ -396,9 +411,11 @@ def my_work(ctx: Ctx) -> list[WorkItem]:
                 WorkItem(
                     kind="subtask",
                     id=w.id,
+                    code=w.code,
                     title=w.title,
                     project_id=project.id,
                     project=project.name,
+                    project_code=project.code,
                     due=due,
                     status=w.status.value,
                     late=bool(due and due < today),

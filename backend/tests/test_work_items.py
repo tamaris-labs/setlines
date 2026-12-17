@@ -281,3 +281,26 @@ def test_tasks_of_the_story_i_carry_show_in_my_work(as_user):
     # Rejeu du 18/11 : la tâche de la story non planifiée prend l'échéance de la story
     task = next(w for w in work if w["kind"] == "subtask" and w["title"] == "Lister les agendas")
     assert task["due"] == "2027-03-01"
+
+
+def test_story_tasks_get_a_code_in_the_task_sequence(as_user):
+    """Code T- des tâches de story (1.2.1, propriétaire, 17/12) : dans la suite des tâches du
+    planning, sans doublon, retrouvé par la recherche sous les droits de la story ; un prestataire
+    ne le retrouve pas."""
+    julie = as_user("Julie Bernard")
+    pid = named(julie, "Portail citoyen")["id"]
+    story = story_of(julie, pid)
+    made = julie.post(
+        f"/api/projects/{pid}/work-items",
+        json={"story_id": story["id"], "lines": [{"title": "Recette du parcours"}]},
+    ).json()
+    code = made[0]["code"]
+    assert code and code.startswith("T-"), made
+    tasks = julie.get(f"/api/projects/{pid}/plan").json()["tasks"]
+    assert code not in {t["code"] for t in tasks}
+    listed = julie.get(f"/api/projects/{pid}/work-items", params={"story_id": story["id"]}).json()
+    assert code in {w["code"] for w in listed}
+    hits = julie.get("/api/codes", params={"q": code}).json()
+    assert [(h["kind"], h["title"]) for h in hits] == [("task", "Recette du parcours")]
+    assert "agile" in hits[0]["url"]
+    assert as_user("Paul Mercier").get("/api/codes", params={"q": code}).json() == []

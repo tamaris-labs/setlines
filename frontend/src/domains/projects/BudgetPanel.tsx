@@ -12,6 +12,7 @@ import { frDate } from '../../lib/instances'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { Segmented } from '../../components/ui/Tabs'
 import { ScreenActions } from '../../components/ui/PageActions'
 import { askConfirm } from '../../components/ui/confirm'
@@ -484,7 +485,7 @@ function OrderRow({ b, o, open, onToggle, onChange }: { b: Budget; o: OrderItem;
     <li className={cn('border-b border-line last:border-b-0', o.status === 'cancelled' && 'opacity-60')}>
       <button type="button" aria-expanded={open} onClick={onToggle} className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-left hover:bg-sunken">
         <span className="font-data text-[length:var(--sl-text-small)] text-muted">{o.number}</span>
-        <span className="min-w-0 flex-1 font-semibold">{o.label}</span>
+        <span className="min-w-0 flex-1 font-semibold"><CodeMark code={o.code} />{o.label}</span>
         {o.company && <span className="text-muted">{o.company.name}</span>}
         <span className="flex flex-col items-end leading-tight">
           <span className="font-data">{eurosExact(o.amount)}</span>
@@ -501,6 +502,7 @@ function OrderRow({ b, o, open, onToggle, onChange }: { b: Budget; o: OrderItem;
           {o.invoices.length === 0 && <span className="text-muted">{tr('Aucune facture.')}</span>}
           {o.invoices.map((i) => (
             <div key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <CodeMark code={i.code} fixed />
               <span className="font-data text-[length:var(--sl-text-small)]">{i.number}</span>
               <span className="text-muted">{frDate(i.invoice_date)}</span>
               {i.future && <Badge tone="swell">{tr('Datée après aujourd’hui')}</Badge>}

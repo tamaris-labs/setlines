@@ -39,7 +39,7 @@ const data = (projects: MapProject[]): MapData => ({
     { id: 'u3', name: 'Éducation', parent_id: null },
   ],
   portfolios: [
-    { id: 'pf1', name: 'Numérique', org_unit_id: 'u1' },
+    { id: 'pf1', code: 'PF-1', name: 'Numérique', org_unit_id: 'u1' },
     { id: 'pf2', name: 'Écoles', org_unit_id: 'u3' },
   ],
   themes: [{ id: 'th1', name: 'Transition' }],
@@ -53,7 +53,7 @@ describe('arborescence', () => {
     row('Programme', { kind: 'program' }),
     row('A', { parent_id: 'Programme', top_id: 'Programme', budget_planned: 300 }),
     row('B', { parent_id: 'Programme', top_id: 'Programme', theme_ids: [] }),
-    row('Voie', { org_unit_id: 'u2' }),
+    row('Voie', { org_unit_id: 'u2', code: 'P-9' }),
     row('École', { org_unit_id: 'u3', portfolio_id: 'pf2', type_id: null, theme_ids: [] }),
   ]
 
@@ -64,6 +64,8 @@ describe('arborescence', () => {
     expect(st.children.map((c) => c.name)).toEqual(['Numérique'])
     expect(st.children[0].children.map((c) => c.name)).toEqual(['Programme', 'Voie']) // Voirie remonte
     expect(st.leaves.map((p) => p.id).sort()).toEqual(['A', 'B', 'Voie']) // le programme n'est pas une feuille
+    // Portefeuille et projet gardent leur code (règle des codes courts, 1.2.1)
+    expect([st.children[0].code, st.children[0].children[1].code]).toEqual(['PF-1', 'P-9'])
   })
 
   it('classe un programme selon son projet de tête, sans le couper', () => {

@@ -17,6 +17,8 @@ export interface NamedRef {
 
 export interface PortfolioRef extends NamedRef {
   org_unit: NamedRef | null
+  /** Code lisible (PF-3, 1.2.1) */
+  code?: string | null
 }
 
 /** Ce que la personne connectée peut faire sur un projet : l'interface s'y adapte. */

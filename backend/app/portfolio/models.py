@@ -19,19 +19,24 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.codes import Coded
 from app.core.db import Base
 from app.core.models import _now, _tenant, _uuid
 
 
-class Benefit(Base):
+class Benefit(Coded, Base):
     """Bénéfice attendu (lot EC, rc.12) : posé sur une demande, il suit le projet que Take-off
     en crée (`project_id` renseigné, `request_id` gardé pour la trace) ; la valeur obtenue se
     mesure sur le projet, pendant ou après la clôture."""
 
     __tablename__ = "benefit"
+    __table_args__ = (UniqueConstraint("tenant_id", "number", name="uq_benefit_number"),)
+    __code_kind__ = "benefit"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     request_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("request.id", ondelete="SET NULL"), index=True
     )

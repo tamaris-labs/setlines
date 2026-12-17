@@ -22,6 +22,7 @@ import { tr } from '../../lib/i18n'
 import { DEFAULT_WEEKS, HORIZONS, PHONE_WEEKS, WEEKDAY_NAMES, averagePct, days, overloadLead, weekDetail, weekLabel, weekPct, weekTone, workDaysLabel, type Tone } from '../../lib/weekLoad'
 import { pct as pctLabel } from '../../lib/format'
 import { useMe } from '../../lib/session'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const text = { empty: 'text-muted', calm: 'text-calm', swell: 'text-swell', rough: 'text-rough' } as const
 const fill = { empty: 'bg-sunken', calm: 'bg-calm/15', swell: 'bg-swell/20', rough: 'bg-rough/15' } as const
@@ -208,7 +209,7 @@ function PersonPanel({ userId, weeks, threshold, mobile }: { userId: string; wee
             {d.projects.map((p) => (
               <tr key={p.project_id ?? 'autres'} className="border-t border-line">
                 <th scope="row" className={cn('py-1 pr-3 font-normal', p.project_id === null && 'text-muted italic')}>
-                  {p.project_id ? <a href={`#/projets/${p.project_id}/planning`}>{p.name}</a> : tr('Autres engagements')}
+                  {p.project_id ? <a href={`#/projets/${p.project_id}/planning`}><CodeMark code={p.code} />{p.name}</a> : tr('Autres engagements')}
                 </th>
                 {mobile ? (
                   <td className="py-1 text-right font-data">{tr('{n} j', { n: days(p.weeks.reduce((s, v) => s + v, 0)) })}</td>

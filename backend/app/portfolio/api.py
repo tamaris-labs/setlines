@@ -81,6 +81,7 @@ class PortfolioIndex:
                 id=pf.id,
                 name=pf.name,
                 org_unit=NamedRef(id=unit.id, name=unit.name) if unit else None,
+                code=pf.code,
             )
 
         # Météo déclarée avant la dernière, par projet (#311), en une requête

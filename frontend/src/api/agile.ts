@@ -18,7 +18,7 @@ export interface KanbanFlow {
   cumulative_flow: { date: string; todo: number; doing: number; done: number }[]
   throughput: { week: string; done: number }[]
   flow_times: Record<'lead' | 'cycle', { count: number; average: number | null; p85: number | null }>
-  aging: { id: string; name: string; days: number }[]
+  aging: { id: string; code?: string | null; name: string; days: number }[]
   forecast: FlowForecast
 }
 
@@ -37,13 +37,15 @@ export interface FlowForecast {
 
 export interface VMetrics {
   s_curve: { date: string; planned: number; actual: number | null }[]
-  milestones: { id: string; name: string; protected: boolean; due: string | null; points: { at: string; planned: string }[] }[]
+  milestones: { id: string; code?: string | null; name: string; protected: boolean; due: string | null; points: { at: string; planned: string }[] }[]
   charge: { planned_days: number; consumed_days: number; earned_days: number } | null
 }
 
 /** Tâche d'une story, ou sous-tâche d'une carte ou d'une tâche (lot BB, table work_item) */
 export interface TaskLine {
   id: string
+  /** Code « T-45 », dans la suite des tâches du planning (1.2.1) */
+  code?: string | null
   story_id: string | null
   task_id: string | null
   parent_id: string | null
@@ -99,9 +101,12 @@ export interface PersonLoad {
 export interface WorkItem {
   kind: 'task' | 'story' | 'subtask' | 'action' | 'risk'
   id: string
+  /** Code lisible (1.2.1) : T-, S-, A-, R- ; vide pour une sous-tâche */
+  code?: string | null
   title: string
   project_id: string
   project: string
+  project_code?: string | null
   due: string | null
   start: string | null
   progress: number | null
@@ -165,6 +170,8 @@ export type StoryKind = 'story' | 'bug' | 'tech'
 
 export interface SprintItem {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   kind: SprintKind
   name: string
   goal: string | null
@@ -202,6 +209,7 @@ export interface AgileData {
 
 export interface FeatureRef {
   id: string
+  code?: string | null
   name: string
   enabler: boolean
 }
@@ -332,6 +340,8 @@ export type StoryPatch =Partial<Pick<StoryItem, 'title' | 'description' | 'point
 
 export interface IncrementOut {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   name: string
   start_date: string
   end_date: string
@@ -362,6 +372,7 @@ export interface CellOut {
 
 export interface TeamOut {
   id: string
+  code?: string | null
   name: string
   method: string
   manager: string | null
@@ -477,6 +488,7 @@ export interface FeatureOut {
 
 export interface FeatureStoryOut {
   id: string
+  code?: string | null
   title: string
   team: string
   team_id: string

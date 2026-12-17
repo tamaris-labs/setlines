@@ -245,6 +245,7 @@ class LineOut(BaseModel):
 
 class InvoiceOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     number: str
     amount: float
     vat_rate: float = 20
@@ -258,6 +259,7 @@ class InvoiceOut(BaseModel):
 
 class OrderOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     number: str
     label: str
     amount: float
@@ -456,6 +458,7 @@ def budget_out(ctx: Context, project: Project, access) -> BudgetOut:
         orders=[
             OrderOut(
                 id=o.id,
+                code=o.code,
                 number=o.number,
                 label=o.label,
                 amount=float(o.amount),
@@ -474,6 +477,7 @@ def budget_out(ctx: Context, project: Project, access) -> BudgetOut:
                 invoices=[
                     InvoiceOut(
                         id=i.id,
+                        code=i.code,
                         number=i.number,
                         amount=float(i.amount),
                         vat_rate=float(i.vat_rate),
@@ -899,6 +903,7 @@ def procurement_out(ctx: Context) -> ProcurementOut:
         maximum, end, delta = terms_of(c)
         row = {
             "id": str(c.id),
+            "code": c.code,
             "reference": c.reference,
             "title": c.title,
             "company": {"id": str(c.company_id), "name": c.company.name},
@@ -941,7 +946,7 @@ def procurement_out(ctx: Context) -> ProcurementOut:
                 consumed = round(sum(per_project.values()), 2)
                 others = 0.0
             names = {
-                p.id: p.name
+                p.id: {"code": p.code, "name": p.name}
                 for p in session.scalars(select(Project).where(Project.id.in_(per_project)))
             }
             row |= {
@@ -954,7 +959,7 @@ def procurement_out(ctx: Context) -> ProcurementOut:
                 "consumed": consumed,
                 "notes": c.notes,
                 "projects": [
-                    {"id": str(pid), "name": names.get(pid, "?"), "committed": round(v, 2)}
+                    {"id": str(pid), **names.get(pid, {"name": "?"}), "committed": round(v, 2)}
                     for pid, v in sorted(per_project.items(), key=lambda kv: -kv[1])
                 ],
                 "others": round(others, 2),

@@ -22,6 +22,7 @@ import { useMe } from '../lib/session'
 import { Segmented } from './ui/Tabs'
 import { ToggleButton } from './ui/ToggleButton'
 import { useHidden } from '../lib/modules'
+import { CodeMark } from './ui/CodeMark'
 
 type Team = TeamDemand['teams'][number]
 type Mode = 'days' | 'cost'
@@ -191,7 +192,7 @@ export function DemandMatrix() {
           <ul className="m-0 list-none p-0">
             {chosenCell.projects.map((p) => (
               <li key={p.id} className="flex items-baseline justify-between gap-3 py-1">
-                <a href={projectPath(p.id)}>{p.name}</a>
+                <a href={projectPath(p.id)}><CodeMark code={p.code} />{p.name}</a>
                 <span className="shrink-0 font-data text-muted">
                   {days(p.days)}
                   {withCost(p.cost)}

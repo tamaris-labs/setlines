@@ -397,7 +397,8 @@ def build(
             try:
                 return parser(cell(values, key))
             except (ValueError, TypeError):
-                issues.append(f"{FIELDS[key].lower()} illisible ({cell(values, key)})")
+                # Libellé tel quel (« Début illisible (…) ») : l'anglais le reconnaît (1.2.1)
+                issues.append(f"{FIELDS[key]} illisible ({cell(values, key)})")
                 return None
 
         start, end = read("start", parse_date), read("end", parse_date)

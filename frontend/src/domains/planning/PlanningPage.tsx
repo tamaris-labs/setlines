@@ -412,6 +412,7 @@ export function ProjectPlanPage({ id, embedded = false }: { id: string; embedded
           }
           sprints={(query.data?.sprints ?? []).map((sp) => ({
             id: sp.id,
+            code: sp.code,
             name: sp.name,
             kind: sp.kind,
             status: sp.status,

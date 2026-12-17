@@ -12,6 +12,7 @@ import { Button, linkButton } from '../../components/ui/Button'
 import { Loading } from '../../components/ui/Skeleton'
 import { labelColon, tr } from '../../lib/i18n'
 import { cardBox } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const exchangesQuery = { queryKey: ['exchanges'], queryFn: api.exchanges, refetchInterval: 60_000 }
 
@@ -75,10 +76,10 @@ function ExchangeRow({ e, open, onToggle, onDone }: { e: Exchange; open: boolean
       <span className="flex flex-wrap items-center gap-2">
         {unread && <span role="img" className="h-2.5 w-2.5 rounded-full bg-accent" aria-label={tr('Non lu')} />}
         <Badge>{kindLabel[e.kind]}</Badge>
-        {e.project_name && e.kind !== 'project' && <span className="min-w-0 truncate text-[length:var(--sl-text-min)] text-muted" title={e.project_name}>{e.project_name}</span>}
+        {e.project_name && e.kind !== 'project' && <span className="min-w-0 truncate text-[length:var(--sl-text-min)] text-muted" title={e.project_name}><CodeMark code={e.project_code} />{e.project_name}</span>}
         {e.last_at && <span className="ml-auto text-[length:var(--sl-text-min)] text-muted">{dateTime(e.last_at)}</span>}
       </span>
-      <span className={cn('text-ink', unread && 'font-semibold')}>{e.title}</span>
+      <span className={cn('text-ink', unread && 'font-semibold')}><CodeMark code={e.code} />{e.title}</span>
       {e.excerpt ? (
         <span className="line-clamp-2 text-muted">
           {e.last_author && <span className="font-medium text-ink">{labelColon(e.last_author)}</span>}

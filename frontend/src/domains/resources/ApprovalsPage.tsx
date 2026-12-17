@@ -11,6 +11,8 @@ import { toast } from '../../components/ui/toast'
 import { day } from '../../lib/format'
 import { tr } from '../../lib/i18n'
 import { daysLabel } from '../../lib/timesheet'
+import { CodeMark } from '../../components/ui/CodeMark'
+import { coded } from '../../lib/codes'
 
 /**
  * Temps à valider (0.4.3) : les semaines envoyées sur les projets à temps validés que l'on
@@ -52,7 +54,7 @@ export function ApprovalsPage() {
                 <p className="m-0 font-semibold">
                   {m.people.length > 1 ? tr('{n} personnes n’ont pas envoyé la semaine du {week}', { n: m.people.length, week: day(m.week, false) }) : tr('1 personne n’a pas envoyé la semaine du {week}', { week: day(m.week, false) })}
                 </p>
-                <p className="m-0 text-[length:var(--sl-text-small)] text-muted">{tr('{project} : {people}', { project: m.project, people: m.people.join(', ') })}</p>
+                <p className="m-0 text-[length:var(--sl-text-small)] text-muted">{tr('{project} : {people}', { project: coded({ code: m.project_code, name: m.project }), people: m.people.join(', ') })}</p>
               </li>
             ))}
           </ul>
@@ -79,12 +81,12 @@ export function ApprovalsPage() {
                   <p className="m-0 font-semibold">{a.person}</p>
                   {a.own && <p className="m-0 text-[length:var(--sl-text-small)] text-swell">{tr('Votre propre semaine : la valider est permis, et signalé au journal du projet.')}</p>}
                   <p className="m-0 text-[length:var(--sl-text-small)] text-muted">
-                    {tr('{project} · semaine du {week} · {days}', { project: a.project, week: day(a.week, false), days: daysLabel(a.days) })}
+                    {tr('{project} · semaine du {week} · {days}', { project: coded({ code: a.project_code, name: a.project }), week: day(a.week, false), days: daysLabel(a.days) })}
                   </p>
                   <ul className="m-0 mt-1 list-none p-0 text-[length:var(--sl-text-small)]">
                     {a.lines.map((l) => (
                       <li key={l.task}>
-                        {l.task} · <span className="font-data">{daysLabel(Object.values(l.cells).reduce((s, h) => s + h, 0) / 2)}</span>
+                        <CodeMark code={l.task_code} />{l.task} · <span className="font-data">{daysLabel(Object.values(l.cells).reduce((s, h) => s + h, 0) / 2)}</span>
                       </li>
                     ))}
                   </ul>

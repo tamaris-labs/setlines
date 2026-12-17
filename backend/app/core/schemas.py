@@ -17,8 +17,16 @@ class NamedRef(BaseModel):
     name: str
 
 
+class CodedRef(NamedRef):
+    """Objet cité avec son code lisible (1.2.1, codes partout)."""
+
+    code: str | None = None
+
+
 class PortfolioRef(NamedRef):
     org_unit: NamedRef | None
+    #: Code lisible du portefeuille (PF-3, 1.2.1)
+    code: str | None = None
 
 
 class ThemeRef(BaseModel):

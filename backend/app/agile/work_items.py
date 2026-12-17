@@ -94,6 +94,8 @@ class WorkItemPatch(BaseModel):
 
 class WorkItemOut(BaseModel):
     id: uuid.UUID
+    #: Code lisible « T-45 », dans la suite des tâches (1.2.1)
+    code: str | None = None
     story_id: uuid.UUID | None
     task_id: uuid.UUID | None
     parent_id: uuid.UUID | None
@@ -108,6 +110,7 @@ class WorkItemOut(BaseModel):
 def _out(w: WorkItem) -> WorkItemOut:
     return WorkItemOut(
         id=w.id,
+        code=w.code,
         story_id=w.story_id,
         task_id=w.task_id,
         parent_id=w.parent_id,

@@ -154,7 +154,7 @@ function RiskList({ risks, onCross, editable, fold }: { risks: PortfolioRisk[]; 
               <span className="font-medium">{r.label}</span>
             </span>
             <span className="text-[length:var(--sl-text-small)] text-muted">
-              {transverse ? `${scopeWord[r.scope as 'direction' | 'portfolio']} ${r.target ?? ''}` : r.project} · {r.owner ?? tr('sans porteur')}
+              {transverse ? `${scopeWord[r.scope as 'direction' | 'portfolio']} ${r.target ?? ''}` : <><CodeMark code={r.project_code} />{r.project}</>} · {r.owner ?? tr('sans porteur')}
               <span className="max-lg:hidden">
                 {r.action ? ` · ${plainText(r.action)}` : ''}
                 {r.due_date ? ` · ${day(r.due_date, false)}` : ''}

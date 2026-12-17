@@ -1,4 +1,5 @@
 import type { ProjectDetail, Weather } from '../api'
+import { coded } from './codes'
 import { day, euros } from './format'
 import { tr } from './i18n'
 import { statePhrase } from './statePhrase'
@@ -20,7 +21,7 @@ export function projectSheet(
   opts: { today: string; progress: number; weather: Weather; forecastEnd?: string | null; slipDays?: number; planned?: number | null; committed?: number | null; spent?: number | null },
 ): string {
   const out: string[] = []
-  out.push(statePhrase({ name: p.name, weather: opts.weather, progress: opts.progress, end: p.end_date, forecastEnd: opts.forecastEnd, slipDays: opts.slipDays }))
+  out.push(statePhrase({ code: p.code, name: p.name, weather: opts.weather, progress: opts.progress, end: p.end_date, forecastEnd: opts.forecastEnd, slipDays: opts.slipDays }))
   if (p.objective) out.push(`**${tr('Description et objectif')}** : ${p.objective.replace(/\s+/g, ' ').trim()}`)
 
   out.push(`## ${tr('Où en est le projet')}`)
@@ -46,7 +47,7 @@ export function projectSheet(
         .map((m) => {
           const flag = m.late ? ` — **${tr('menacé')}**` : m.overdue ? ` — **${tr('dépassé')}**` : ''
           const due = m.protected && m.due_date !== m.planned_date ? `, ${tr('date due {date}', { date: day(m.due_date) })}` : ''
-          return `- ${day(m.planned_date)} : ${m.name}${due}${flag}`
+          return `- ${day(m.planned_date)} : ${coded(m)}${due}${flag}`
         })
         .join('\n'),
     )
@@ -64,7 +65,7 @@ export function projectSheet(
     : []
   if (risks.length) {
     out.push(`## ${tr('Risques majeurs')}`)
-    out.push(risks.map((r) => `- ${r.label}${r.action ? ` — ${tr('parade')} : ${r.action.replace(/\s+/g, ' ').trim()}` : ''}`).join('\n'))
+    out.push(risks.map((r) => `- ${coded({ code: r.code, name: r.label })}${r.action ? ` — ${tr('parade')} : ${r.action.replace(/\s+/g, ' ').trim()}` : ''}`).join('\n'))
   }
 
   out.push(`*${tr('Fiche du {date}', { date: day(opts.today) })}*`)

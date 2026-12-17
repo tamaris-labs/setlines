@@ -48,6 +48,7 @@ export interface TimelineWindow {
 
 export interface TimelineRow {
   id: string
+  code?: string | null
   rank: number | null
   name: string
   masked: boolean
@@ -92,6 +93,7 @@ export function timeline(leaves: MapProject[], today: string, rows = ROWS): Time
       const dated = !p.masked && p.start_date && p.end_date && day(p.end_date) >= start && day(p.start_date) < end
       return {
         id: p.id,
+        code: p.code,
         rank: p.rank,
         name: p.name,
         masked: p.masked,

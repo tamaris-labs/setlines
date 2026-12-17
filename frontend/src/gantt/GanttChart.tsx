@@ -79,7 +79,7 @@ export interface GanttProps {
   /** En lecture seule, l'avancement de ces tâches reste modifiable (contributeur, prestataire). */
   canEditProgress?: (task: Task) => boolean
   /** Sprints et Lull d'un projet agile (jours depuis l'origine, fin exclue) : bande sous l'en-tête. */
-  sprints?: { id: string; name: string; kind: 'sprint' | 'lull' | 'kickoff'; start: number; end: number; status: string }[]
+  sprints?: { id: string; code?: string | null; name: string; kind: 'sprint' | 'lull' | 'kickoff'; start: number; end: number; status: string }[]
   /** Ouvre les échanges et documents d'une tâche (lot V1). */
   onOpenThread?: (task: Task) => void
   /** Nombre de messages et de documents par tâche. */
@@ -183,7 +183,7 @@ export function GanttChart(props: GanttProps) {
   const naturalSheet = columns.reduce((s, c) => s + (chosenCols[c.key] ?? c.width), 0)
   const room = Math.max(320, viewport.width - (sheet ? naturalSheet : 0))
   // Colonne des noms (#149) : ajustée au nom le plus long, ou à la largeur tirée à la main
-  const wantedLabel = compact ? compactLabelWidth(viewport.width) : chosenWidth !== null ? clampLabelWidth(chosenWidth, room) : defaultLabelWidth(rows.map((t) => t.name + (t.vendor ? tr(' Presta.') : '') + (props.threadCounts?.[t.id] ? ' 00' : '')), room)
+  const wantedLabel = compact ? compactLabelWidth(viewport.width) : chosenWidth !== null ? clampLabelWidth(chosenWidth, room) : defaultLabelWidth(rows.map((t) => (t.code ? t.code.padEnd(6) + ' ' : '') + t.name + (t.vendor ? tr(' Presta.') : '') + (props.threadCounts?.[t.id] ? ' 00' : '')), room)
   // Tableur (N17) : noms et colonnes cèdent de la place pour garder la frise lisible à 1366 px
   const fitted = sheet ? fitSheet(viewport.width, wantedLabel, chosenCols, { labelMin: LABEL_MIN, labelChosen: chosenWidth !== null }, columns) : null
   const LABEL_W = fitted ? fitted.label : wantedLabel
@@ -499,7 +499,7 @@ export function GanttChart(props: GanttProps) {
               {props.sprints.map((sp) => (
                 <span
                   key={sp.id}
-                  title={tr('{name} : du {fmt} au {fmt2}', { name: sp.name, fmt: fmt(sp.start), fmt2: fmt(sp.end - 1) })}
+                  title={tr('{name} : du {fmt} au {fmt2}', { name: sp.code ? `${sp.code} ${sp.name}` : sp.name, fmt: fmt(sp.start), fmt2: fmt(sp.end - 1) })}
                   className={cn(
                     'absolute top-1/2 flex h-5 -translate-y-1/2 items-center overflow-hidden rounded-ui-xs px-1.5 text-[length:var(--sl-text-min)] whitespace-nowrap',
                     sp.kind === 'lull'
@@ -512,7 +512,7 @@ export function GanttChart(props: GanttProps) {
                   )}
                   style={{ left: sp.start * px + 1, width: Math.max((sp.end - sp.start) * px - 2, 6) }}
                 >
-                  {sp.name}
+                  <CodeMark code={sp.code} />{sp.name}
                 </span>
               ))}
             </div>
@@ -593,7 +593,7 @@ export function GanttChart(props: GanttProps) {
                       {collapsed.has(task.id) || directionView ? '▸' : '▾'}
                     </button>
                   )}
-                  {task.milestone && <span aria-hidden="true" className="h-2 w-2 shrink-0 rotate-45" style={{ background: task.protected ? 'var(--sl-ink)' : 'var(--sl-accent)' }} />}<CodeMark fixed={!compact} code={task.code} className="text-[length:var(--sl-text-min)] pointer-coarse:hidden" />
+                  {task.milestone && <span aria-hidden="true" className="h-2 w-2 shrink-0 rotate-45" style={{ background: task.protected ? 'var(--sl-ink)' : 'var(--sl-accent)' }} />}<CodeMark fixed={!compact} code={task.code} className="text-[length:var(--sl-text-min)]" />
                   {compact ? (
                     task.isPhase ? (
                       <span className="min-w-0 flex-1 truncate" title={task.name}>{task.name}</span>
@@ -604,7 +604,7 @@ export function GanttChart(props: GanttProps) {
                     )
                   ) : (
                   <div className="min-w-0 flex-1 truncate" title={task.name}>
-                    <EditableText label={tr('Nom')} value={task.name} disabled={readOnly} autoEdit={task.id === props.editTaskId} onSave={(name) => rename(task, name)} className={cn('truncate', task.milestone && 'text-muted')} />
+                    <EditableText label={tr('Nom')} value={task.name} disabled={readOnly} autoEdit={task.id === props.editTaskId} onSave={(name) => rename(task, name)} className={cn('truncate [&>span]:min-w-0 [&>span]:truncate', task.milestone && 'text-muted')} />
                   </div>
                   )}
                   {!compact && props.threadCounts?.[task.id] && (

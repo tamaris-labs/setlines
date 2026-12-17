@@ -94,6 +94,13 @@ describe('export du planning', () => {
     expect(heights.length).toBeGreaterThan(50)
     expect(Math.max(...heights)).toBeLessThan(1131)
   })
+
+  it('met le code devant le nom, et coupe le nom plutôt que le code (1.2.1)', () => {
+    const long = 'Recette '.repeat(10).trim()
+    const svg = ganttSvg(plan([t('A', { code: 'T-45', name: 'Cadrage' }), t('B', { code: 'T-46', name: long })]), { today: '2027-01-10', palette }).svg
+    expect(svg).toContain('>T-45 Cadrage<')
+    expect(svg).toContain(`>T-46 ${long.slice(0, 53)}…<`)
+  })
 })
 
 describe('CSV', () => {

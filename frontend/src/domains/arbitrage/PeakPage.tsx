@@ -5,6 +5,8 @@ import { api, type PeakAction, type PeakExtra, type PeakProject, type PeakScenar
 import { LockIcon } from '../portfolio/PortfolioPage'
 import { replacedBaseline } from '../../lib/coherence'
 import { Badge, Kbd } from '../../components/ui/Badge'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
+import { coded } from '../../lib/codes'
 import { Button } from '../../components/ui/Button'
 import { Card, CardHeader, cardBox } from '../../components/ui/Card'
 import { Field, Input, Textarea } from '../../components/ui/Field'
@@ -42,10 +44,7 @@ const SHOWN = 24 // mois affichés sur la frise et la carte de charge
 const conflictKey = (team: string, month: string) => `${team}|${month.slice(0, 7)}`
 const MONTHS = monthsShort()
 const SHORT = lang() === 'en' ? monthsShort() : ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc']
-const monthLabel = (iso: string) => {
-  const [y, m] = iso.split('-').map(Number)
-  return `${MONTHS[m - 1]} ${String(y).slice(2)}`
-}
+const monthLabel = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(2, 4)}`
 const stateLabel = {
   planned: tr('Planifié'),
   protected: tr('Dates protégées'),
@@ -366,7 +365,7 @@ export function PeakPage() {
               <Fragment key={k}>
                 {k > 0 && ', '}
                 {/* Cible de 24 px au moins (WCAG 2.5.8, 0.8.5) : le lien seul sur sa ligne n'est pas dans une phrase */}
-                {x.id ? <a href={projectPath(x.id)} className="inline-block py-1 text-muted">{x.name}</a> : x.name}
+                {x.id ? <a href={projectPath(x.id)} className="inline-block py-1 text-muted"><CodeMark code={current.projects.find((q) => q.id === x.id)?.code} />{x.name}</a> : x.name}
               </Fragment>
             ))}
           </span>
@@ -671,7 +670,7 @@ export function PeakPage() {
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate font-semibold" title={e.name}>{e.name}</span>
                           <span className="text-[length:var(--sl-text-min)] text-accent">
-                            {e.replaces ? tr('Remplace « {name} »', { name: current.projects.find((x) => x.id === e.replaces)?.name ?? tr('Projet non visible') }) : tr('Hypothétique · {days_per_month} jours × {months} mois', { days_per_month: e.days_per_month, months: e.months })}
+                            {e.replaces ? tr('Remplace « {name} »', { name: coded(current.projects.find((x) => x.id === e.replaces) ?? { name: tr('Projet non visible') }) }) : tr('Hypothétique · {days_per_month} jours × {months} mois', { days_per_month: e.days_per_month, months: e.months })}
                             {e.budget ? ` · ${euros(e.budget)}` : ''}
                           </span>
                         </span>
@@ -730,8 +729,8 @@ export function PeakPage() {
                           {p.name === 'Projet confidentiel' && <span className="sr-only">{' '}{tr('(réservé à son équipe)')}</span>}
                         </span>
                       ) : (
-                        <a href={projectPath(p.id)} className="truncate font-semibold text-ink no-underline hover:text-accent" title={p.name}>
-                          {p.name}
+                        <a href={projectPath(p.id)} className="min-w-0 font-semibold text-ink no-underline hover:text-accent" title={p.name}>
+                          <CodedName code={p.code} name={p.name} fixed />
                         </a>
                       )}
                       <span className="flex flex-wrap items-center gap-1 text-[length:var(--sl-text-min)] text-muted">
@@ -813,7 +812,7 @@ export function PeakPage() {
             <CardHeader title={tr('Dépendances non tenues')} subtitle={tr('Le moteur ne déplace pas un projet commencé ou à dates protégées : à régler dans les projets')} />
             {current.dependencies.map((d, i) => (
               <p key={i} className="m-0 border-t border-line px-5 py-2">
-                <span className="font-semibold">{d.project}</span>{' '}{tr('après')}{' '}<span className="font-semibold">{d.after}</span>
+                <CodedName code={d.project_code} name={d.project} className="font-semibold" />{' '}{tr('après')}{' '}<CodedName code={d.after_code} name={d.after} className="font-semibold" />
                 <span className="block text-[length:var(--sl-text-small)] text-muted">{tr(d.text)}</span>
               </p>
             ))}

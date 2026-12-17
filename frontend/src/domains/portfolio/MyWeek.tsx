@@ -12,6 +12,8 @@ import { Card, CardHeader, InFold, cardBox } from '../../components/ui/Card'
 import { FoldButton, useFold } from '../../components/ui/Fold'
 import { toast } from '../../components/ui/toast'
 import { tr } from '../../lib/i18n'
+import { CodeMark } from '../../components/ui/CodeMark'
+import { coded } from '../../lib/codes'
 
 const today = () => localToday()
 
@@ -58,7 +60,7 @@ function WeekStates({ w, start, now }: { w: TimeWeek; start: string; now: string
     <ul className="m-0 flex list-none flex-col gap-1 px-5 pb-2 text-[length:var(--sl-text-small)]">
       {w.weeks.map((s) => (
         <li key={s.project_id} className={cn(s.status === 'returned' ? 'text-swell' : 'text-muted')}>
-          {tr('{project} : semaine {status}', { project: s.project, status: weekStatusLabel(s.status) })}
+          {tr('{project} : semaine {status}', { project: coded({ code: s.project_code, name: s.project }), status: weekStatusLabel(s.status) })}
           {s.status === 'returned' && s.reason ? ` · ${s.reason}` : ''}
           {visibleToManager(s.status, start, now) && <span className="text-swell"> · {tr('non envoyée, visible de votre responsable')}</span>}
         </li>
@@ -148,8 +150,8 @@ function DayView({ w, current, setCurrent, onSet, pending, kind, setKind }: { w:
           return (
             <li key={r.task_id} className="flex items-center justify-between gap-3 border-t border-line py-2">
               <span className="min-w-0">
-                <span className="block font-medium [overflow-wrap:anywhere]">{r.task}</span>
-                <span className="text-[length:var(--sl-text-min)] text-muted">{r.project}{r.locked ? ` · ${tr('semaine verrouillée')}` : ''}{r.kinds?.[current] ? ` · ${kindLabel(r.kinds[current])}` : ''}</span>
+                <span className="block font-medium [overflow-wrap:anywhere]"><CodeMark code={r.task_code} />{r.task}</span>
+                <span className="text-[length:var(--sl-text-min)] text-muted"><CodeMark code={r.project_code} />{r.project}{r.locked ? ` · ${tr('semaine verrouillée')}` : ''}{r.kinds?.[current] ? ` · ${kindLabel(r.kinds[current])}` : ''}</span>
               </span>
               <span className="flex shrink-0 gap-2" role="group" aria-label={r.task}>
                 {[1, 2].map((h) => (
@@ -296,8 +298,8 @@ export function MyWeek({ fold = false }: { fold?: boolean }) {
                 {shownRows.shown.map((r) => (
                   <tr key={r.task_id} className="border-t border-line">
                     <td className="px-5 py-2">
-                      <span className="block font-medium">{r.task}</span>
-                      <span className="text-[length:var(--sl-text-min)] text-muted">{r.project}</span>
+                      <span className="block font-medium"><CodeMark code={r.task_code} />{r.task}</span>
+                      <span className="text-[length:var(--sl-text-min)] text-muted"><CodeMark code={r.project_code} />{r.project}</span>
                     </td>
                     {days.map((d) => (
                       <td key={d} className="px-1 py-1.5 text-center">

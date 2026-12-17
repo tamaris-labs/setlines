@@ -50,6 +50,18 @@ describe('file du jour', () => {
     expect(feed[4]).toMatchObject({ kind: 'meeting', time: '10:00', action: 'prepare', href: '#/seances/m' })
   })
 
+  it('garde le code de chaque objet cité (règle des codes courts, 1.2.1)', () => {
+    const feed = dayFeed({
+      today,
+      ...links,
+      arbitrations: [{ ...arb('a', '2026-11-20'), code: 'AR-1' }],
+      watch: [{ id: 'r', code: 'P-2', name: 'Renouvellement', weather: 'rough', reasons: [] }],
+      work: [task('1', '2026-11-22', { code: 'T-3' })],
+      deadlines: [{ date: '2026-11-23', kind: 'milestone', code: 'T-4', name: 'Recette', project_id: 'p1', project: 'Migration', protected: false }],
+    })
+    expect(feed.map((f) => f.code)).toEqual(['P-2', 'AR-1', 'T-3', 'T-4'])
+  })
+
   it('ne garde que les alertes de grosse mer : le reste se lit dans le portefeuille', () => {
     const feed = dayFeed({ today, ...links, watch: [{ id: 'c', name: 'Cuisine centrale', weather: 'swell', reasons: ['houle'] }] })
     expect(feed).toEqual([])
@@ -134,7 +146,7 @@ describe('alertes de la file', () => {
 
 describe('« Rien à signaler » dans la file (choix du 24/11)', () => {
   const mine = (id: string, quiet_days: number | null, can_declare = true) =>
-    ({ id, name: `Projet ${id}`, weather: 'calm', progress: 0, role: 'manager', next_milestone: null, late_tasks: 0, quiet_days, can_declare, open_risks: null }) as const
+    ({ id, code: `P-${id}`, name: `Projet ${id}`, weather: 'calm', progress: 0, role: 'manager', next_milestone: null, late_tasks: 0, quiet_days, can_declare, open_risks: null }) as const
   it('propose le geste sur un projet sans nouvelles depuis 7 jours, à qui peut déclarer sa météo', () => {
     const feed = dayFeed({ today, ...links, myProjects: [mine('a', 7), mine('b', 6), mine('c', 30, false), mine('d', null)] })
     expect(feed.map((i) => [i.key, i.action, i.sub])).toEqual([
@@ -142,5 +154,7 @@ describe('« Rien à signaler » dans la file (choix du 24/11)', () => {
       ['nd', 'news', 'aucune météo déclarée'],
     ])
     expect(feed[0].project).toEqual({ id: 'a', weather: 'calm' })
+    // Le projet cité garde son code (règle des codes courts, 1.2.1)
+    expect(feed[0].code).toBe('P-a')
   })
 })

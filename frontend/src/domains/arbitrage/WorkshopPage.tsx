@@ -6,6 +6,7 @@ import { scenariosQuery } from './PeakScenarios'
 import { Badge } from '../../components/ui/Badge'
 import { Button, linkButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { Combobox } from '../../components/ui/Combobox'
 import { Select } from '../../components/ui/Field'
 import { ScreenHeader } from '../../components/ui/ScreenHeader'
@@ -264,7 +265,7 @@ function Origin({
                 <ul className="m-0 flex list-none flex-col gap-1 p-0">
                   {visible.map((p) => (
                     <li key={p.id} className="flex flex-wrap items-center gap-2">
-                      <a href={projectPath(p.id)}>{p.name}</a>
+                      <a href={projectPath(p.id)}><CodeMark code={view.projects.find((x) => x.id === p.id)?.code} />{p.name}</a>
                       {context.indicator === 'protected' &&
                         (p.protected_risk ? <Badge tone="rough">{tr('toujours menacée')}</Badge> : <Badge tone="calm">{tr('n’est plus menacée')}</Badge>)}
                     </li>
@@ -318,7 +319,7 @@ function Situation({ view, signalIds: lit }: { view: PeakView; signalIds: Set<st
                     return (
                       <span key={k}>
                         {k > 0 && ', '}
-                        <span className={id && lit.has(id) ? 'font-semibold text-ink' : undefined}>{name}</span>
+                        <span className={id && lit.has(id) ? 'font-semibold text-ink' : undefined}><CodeMark code={id ? view.projects.find((x) => x.id === id)?.code : null} />{name}</span>
                       </span>
                     )
                   })}

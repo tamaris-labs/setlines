@@ -185,7 +185,7 @@ export function SprintPlanningView({
                 </Select>
               </span>
             ) : (
-              <h2 className="m-0 text-[length:var(--sl-text)] font-semibold">{sprint.name}</h2>
+              <h2 className="m-0 text-[length:var(--sl-text)] font-semibold"><CodeMark code={sprint.code} />{sprint.name}</h2>
             )}
             <span className="text-[length:var(--sl-text-small)] text-muted">{tr('du {frDate} au {frDate2}{v}', { frDate: frDate(sprint.start_date), frDate2: frDate(sprint.end_date), v: p ? tr(' · {days} jours ouvrés', { days: p.days }) : "" })}</span>
             {data.can_edit && sprint.status === "planned" && (
@@ -452,7 +452,7 @@ export function SprintTaskBoard({
             c === "done" && "text-muted line-through",
           )}
         >
-          {w.title}
+          <CodeMark code={w.code} className="mr-1.5 font-normal" />{w.title}
         </span>
         <span className="flex items-center gap-2 text-[length:var(--sl-text-min)] text-muted">
           {w.estimate_hours !== null && (

@@ -8,6 +8,8 @@ import { fileName, stem } from '../../lib/exports'
 import { dateTime, day, localToday } from '../../lib/format'
 import { Button } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
+import { coded } from '../../lib/codes'
 import { Field, Input } from '../../components/ui/Field'
 import { FormShell } from '../../components/ui/FormShell'
 import type { Issue } from '../../lib/apiError'
@@ -189,7 +191,7 @@ export function PeakScenarios({ base, onOpen }: { base: PeakView; onOpen: (s: Sa
               )}
               {differing.map((p) => (
                 <tr key={p.id} className="border-t border-line">
-                  <td className="max-w-64 truncate px-5 py-1.5" title={p.name}>{p.name}</td>
+                  <td className="max-w-64 truncate px-5 py-1.5" title={coded(p)}><CodeMark code={p.code} />{p.name}</td>
                   {maps.map((m, i) => (
                     <td key={columns[i].key} className="px-3 py-1.5 text-right font-data">
                       {cell(p.id, m)}

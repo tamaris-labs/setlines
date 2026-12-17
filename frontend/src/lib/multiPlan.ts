@@ -14,6 +14,8 @@ export interface MultiRow {
   kind: 'project' | 'phase' | 'task' | 'milestone'
   id: string
   projectId: string
+  /** Code en gris devant le nom (règle des codes courts, 1.2.1) */
+  code?: string | null
   name: string
   start: string | null
   end: string | null
@@ -54,6 +56,7 @@ export function multiRows(plan: MultiPlan, expanded: ReadonlySet<string>): Multi
       kind: 'project',
       id: p.id,
       projectId: p.id,
+      code: p.code,
       name: p.name,
       start: p.start_date,
       end: p.end_date,
@@ -68,6 +71,7 @@ export function multiRows(plan: MultiPlan, expanded: ReadonlySet<string>): Multi
       kind: i.kind,
       id: i.id,
       projectId: p.id,
+      code: i.code,
       name: i.name,
       start: i.start_date,
       end: i.end_date,

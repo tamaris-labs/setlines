@@ -106,8 +106,10 @@ class OptionOut(BaseModel):
 
 class ArbitrationOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     requester: str
     recipient: str
     recipient_id: uuid.UUID | None
@@ -167,8 +169,10 @@ def arbitration_out(
     mine = r.requester_id is not None and r.requester_id == ctx.user.id
     return ArbitrationOut(
         id=r.id,
+        code=r.code,
         project_id=r.project_id,
         project=project.name,
+        project_code=project.code,
         requester=r.requester_name,
         recipient=r.recipient_name,
         recipient_id=r.recipient_id,

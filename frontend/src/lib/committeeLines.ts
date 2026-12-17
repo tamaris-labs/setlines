@@ -1,4 +1,5 @@
 import { plainText } from './richText'
+import { coded } from './codes'
 import { tr } from './i18n'
 
 /**
@@ -45,7 +46,7 @@ export function reasonLabel(code: string): string {
   }
 }
 
-type WithDecisions = { name: string; hidden: boolean; masked: boolean; pending: { question: string; due_date: string; recipient: string }[] }
+type WithDecisions = { code?: string | null; name: string; hidden: boolean; masked: boolean; pending: { question: string; due_date: string; recipient: string }[] }
 
 /**
  * Les décisions attendues du dossier, une par ligne, à coller dans le compte rendu (N38). Seules
@@ -55,7 +56,7 @@ export function decisionsText(lines: WithDecisions[], dayLabel: (iso: string) =>
   return lines
     .filter((l) => !l.hidden && !l.masked)
     .flatMap((l) =>
-      l.pending.map((p) => `- ${l.name} : ${plainText(p.question)} (${tr('le {d}', { d: dayLabel(p.due_date) })}${p.recipient ? `, ${tr('décision de {who}', { who: p.recipient })}` : ''})`),
+      l.pending.map((p) => `- ${coded(l)} : ${plainText(p.question)} (${tr('le {d}', { d: dayLabel(p.due_date) })}${p.recipient ? `, ${tr('décision de {who}', { who: p.recipient })}` : ''})`),
     )
     .join('\n')
 }

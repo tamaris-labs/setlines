@@ -170,7 +170,7 @@ def create_options(ctx: Ctx) -> CreateOptions:
     return CreateOptions(
         templates=_all_templates(ctx),
         portfolios=[
-            PortfolioRef(id=p.id, name=p.name, org_unit=_unit(ctx, p.org_unit_id))
+            PortfolioRef(id=p.id, name=p.name, org_unit=_unit(ctx, p.org_unit_id), code=p.code)
             for p in portfolios
         ],
         parents=[NamedRef(id=p.id, name=p.name) for p in parents],

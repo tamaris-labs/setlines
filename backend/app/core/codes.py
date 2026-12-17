@@ -40,12 +40,25 @@ PREFIXES: dict[str, str] = {
     "epic": "E",
     "feature": "F",
     "request": "D",
+    # Tous les objets cités (1.2.1, propriétaire, 17/12 : « Oui retiens cette liste », puis « DA »)
+    "portfolio": "PF",
+    "benefit": "B",
+    "committee": "CO",
+    "meeting": "SE",
+    "arbitration": "DA",
+    "sprint": "SP",
+    "increment": "PI",
+    "contract": "M",
+    "purchase_order": "BC",
+    "invoice": "FA",
 }
 KINDS: dict[str, str] = {prefix: kind for kind, prefix in PREFIXES.items()}
 #: Table → type de compteur : risques de projet et transverses partagent une suite (« A », 06/12)
 TABLE_KINDS: dict[str, str] = {
     "project": "project",
     "task": "task",
+    # Tâches de story et sous-tâches : suite des tâches (1.2.1)
+    "work_item": "task",
     "story": "story",
     "risk": "risk",
     "cross_risk": "risk",
@@ -54,9 +67,25 @@ TABLE_KINDS: dict[str, str] = {
     "epic": "epic",
     "feature": "feature",
     "request": "request",
+    "portfolio": "portfolio",
+    "benefit": "benefit",
+    "committee": "committee",
+    "meeting": "meeting",
+    "arbitration_request": "arbitration",
+    "sprint": "sprint",
+    "program_increment": "increment",
+    "contract": "contract",
+    "purchase_order": "purchase_order",
+    "invoice": "invoice",
 }
-#: « dc-12 », « P12 », « t - 4 » : casse et espaces ignorés ; DC avant D (alternance ordonnée)
-_CODE = re.compile(r"^\s*(DC|P|T|S|R|A|E|F|D)\s*-?\s*(\d{1,9})\s*$", re.IGNORECASE)
+#: Colonne du numéro quand ce n'est pas `number` (déjà pris par le numéro du fournisseur, 1.2.1)
+TABLE_ATTRS: dict[str, str] = {"purchase_order": "code_number", "invoice": "code_number"}
+#: « dc-12 », « P12 », « t - 4 » : casse et espaces ignorés ; préfixes de deux lettres d'abord
+#: (DC avant D, PF et PI avant P, BC avant B…)
+_CODE = re.compile(
+    r"^\s*(" + "|".join(sorted(KINDS, key=len, reverse=True)) + r")\s*-?\s*(\d{1,9})\s*$",
+    re.IGNORECASE,
+)
 
 
 def format_code(kind: str, number: int | None) -> str | None:
@@ -85,13 +114,16 @@ def parse_code(text: str) -> tuple[str, int] | None:
 
 class Coded:
     """Mélange des modèles numérotés : `__code_kind__` et la propriété `code`. La colonne
-    `number` et la contrainte `UNIQUE (tenant_id, number)` sont déclarées dans chaque modèle."""
+    `number` et la contrainte `UNIQUE (tenant_id, number)` sont déclarées dans chaque modèle.
+    `__code_attr__` : nom de la colonne du numéro quand `number` est déjà pris (bon de commande
+    et facture, dont `number` est le numéro du fournisseur, 1.2.1)."""
 
     __code_kind__: str
+    __code_attr__: str = "number"
 
     @property
     def code(self) -> str | None:
-        return format_code(self.__code_kind__, getattr(self, "number", None))
+        return format_code(self.__code_kind__, getattr(self, self.__code_attr__, None))
 
 
 def _reserve(connection: Connection, tenant_id, kind: str, count: int, floor: int) -> int:
@@ -134,8 +166,9 @@ def _number_new_object(_mapper, connection, obj) -> None:
     # repasse par le compteur, comme un numéro donné à la main
     if obj.__dict__.pop("_code_reserved", None) == _transaction(connection):
         return
-    if obj.number is not None:
-        _reserve(connection, obj.tenant_id, kind, 0, obj.number)
+    attr = type(obj).__code_attr__
+    if getattr(obj, attr) is not None:
+        _reserve(connection, obj.tenant_id, kind, 0, getattr(obj, attr))
         return
     session = object_session(obj)
     siblings = [
@@ -143,13 +176,13 @@ def _number_new_object(_mapper, connection, obj) -> None:
         for o in (session.new if session is not None else ())
         if getattr(type(o), "__code_kind__", None) == kind
         and o.tenant_id == obj.tenant_id
-        and o.number is None
+        and getattr(o, attr) is None
     ]
     if obj not in siblings:
         siblings.append(obj)
     siblings.sort(key=lambda o: inspect(o).insert_order or 0)
     last = _reserve(connection, obj.tenant_id, kind, len(siblings), 0)
     for offset, other in enumerate(siblings):
-        other.number = last - len(siblings) + 1 + offset
+        setattr(other, attr, last - len(siblings) + 1 + offset)
         if other is not obj:
             other.__dict__["_code_reserved"] = _transaction(connection)

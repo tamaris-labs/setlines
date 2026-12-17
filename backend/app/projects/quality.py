@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import lazyload, selectinload
 
 from app.core.auth import Ctx
+from app.core.codes import with_code
 from app.core.i18n import day_text, lang_of
 from app.core.i18n import t as t_
 from app.models import Method, Project, ProjectStatus, Task, TaskKind
@@ -40,6 +41,8 @@ class TaskFact:
     done: bool
     protected: bool = False
     due: date | None = None
+    #: Code lisible (T-45, 1.2.1) : les constats citent la tâche par son code et son nom
+    code: str | None = None
 
 
 @dataclass
@@ -157,7 +160,7 @@ def check(p: ProjectFacts, today: date, lang: str = "fr") -> list[Finding]:
         t for t in p.tasks if t.kind == TaskKind.task and t.end < today and t.progress < 100
     ]
     if late_tasks:
-        names = ", ".join(t.name for t in late_tasks[:3])
+        names = ", ".join(with_code(t.code, t.name) for t in late_tasks[:3])
         more = t_(lang, " et {n} autres", n=len(late_tasks) - 3) if len(late_tasks) > 3 else ""
         add(
             "late_tasks",
@@ -185,7 +188,7 @@ def check(p: ProjectFacts, today: date, lang: str = "fr") -> list[Finding]:
                 t_(
                     lang,
                     "Jalon protégé « {name} » prévu après sa date due ({day})",
-                    name=t.name,
+                    name=with_code(t.code, t.name),
                     day=day_text(t.due, lang),
                 ),
                 "planning",
@@ -197,7 +200,7 @@ def check(p: ProjectFacts, today: date, lang: str = "fr") -> list[Finding]:
                 t_(
                     lang,
                     "Jalon « {name} » passé ({day}) et non coché",
-                    name=t.name,
+                    name=with_code(t.code, t.name),
                     day=day_text(t.start, lang),
                 ),
                 "planning",
@@ -224,6 +227,7 @@ class FindingOut(BaseModel):
 
 class ProjectQuality(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     score: int
     can_edit: bool
@@ -270,6 +274,7 @@ def facts_of(
                 done=t.done,
                 protected=t.protected,
                 due=t.due_date,
+                code=t.code,
             )
             for t in project.tasks
         ],
@@ -315,6 +320,7 @@ def quality(ctx: Ctx, mine: bool = False) -> QualityOut:
         rows.append(
             ProjectQuality(
                 id=p.id,
+                code=p.code,
                 name=p.name,
                 score=score(found),
                 can_edit=a.can_edit,

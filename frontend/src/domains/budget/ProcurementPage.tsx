@@ -6,6 +6,7 @@ import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { askConfirm } from '../../components/ui/confirm'
 import { Card, CardHeader } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { ActionsButton } from '../../components/ui/ContextMenu'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Input, Select } from '../../components/ui/Field'
@@ -64,7 +65,7 @@ function Contracts({ p, onChange }: { p: Procurement; onChange: (p: Procurement)
           <li key={c.id} className="flex flex-col gap-2 border-b border-line px-5 py-3 last:border-b-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="font-data text-[length:var(--sl-text-small)] text-muted">{c.reference}</span>
-              <span className="order-first min-w-0 basis-full font-semibold sm:order-none sm:basis-0 sm:flex-1">{c.title}</span>
+              <span className="order-first min-w-0 basis-full font-semibold sm:order-none sm:basis-0 sm:flex-1"><CodeMark code={c.code} />{c.title}</span>
               <span className="text-muted">{c.company.name}</span>
               {c.expired ? <Badge>{tr('Échu')}</Badge> : <Badge tone={stateTone[c.state]}>{contractStateLabel[c.state]}</Badge>}
               {p.can_manage && editing === null && (
@@ -116,7 +117,7 @@ function Contracts({ p, onChange }: { p: Procurement; onChange: (p: Procurement)
                   <ul className="m-0 flex flex-col gap-0.5 pl-4 text-[length:var(--sl-text-small)] text-muted">
                     {c.projects?.map((x) => (
                       <li key={x.id}>
-                        <a href={projectPath(x.id)}>{x.name}</a> · {eurosExact(x.committed)}
+                        <a href={projectPath(x.id)}><CodeMark code={x.code} />{x.name}</a> · {eurosExact(x.committed)}
                       </li>
                     ))}
                     {c.others ? <li>{tr('Autres projets · {eurosExact}', { eurosExact: eurosExact(c.others) })}</li> : null}

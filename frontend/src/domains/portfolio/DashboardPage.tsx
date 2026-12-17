@@ -9,7 +9,7 @@ import { Badge } from '../../components/ui/Badge'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { DataTable } from '../../components/ui/DataTable'
 import { BoardFold, meetingProject, openFold } from './BoardFold'
-import { linkButton } from '../../components/ui/Button'
+import { Button, linkButton } from '../../components/ui/Button'
 import { cn } from '../../lib/cn'
 import { day, daysBetween, localToday, pct } from '../../lib/format'
 import { mondayOf, toSend, weekIsEmpty } from '../../lib/timesheet'
@@ -43,7 +43,7 @@ import { IconCheck, IconClock } from '@tabler/icons-react'
 import { SwipeRow } from '../../components/ui/SwipeRow'
 import { ActionsButton, type Action } from '../../components/ui/ContextMenu'
 import { FormShell } from '../../components/ui/FormShell'
-import { Button } from '../../components/ui/Button'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 import { gestureLabel, performReport, performWork, reportDates, workGestures, type WorkApi } from '../../lib/rowGestures'
 import { CHASE_VIA, isChase, splitWork } from '../../lib/workSplit'
 import { DashboardCustomize, layoutQueryKey } from './DashboardCustomize'
@@ -199,7 +199,7 @@ export function DashboardPage() {
               <a href={projectPath(w.id)} className="flex items-start gap-3 px-5 py-3 text-ink no-underline hover:bg-sunken">
                 <WeatherIcon weather={w.weather} size={18} />
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-semibold">{w.name}</span>
+                  <CodedName code={w.code} name={w.name} fixed className="font-semibold" />
                   <span className="text-[length:var(--sl-text-small)] text-muted">{w.reasons.map(watchReason).join(' · ')}</span>
                 </span>
               </a>
@@ -224,9 +224,9 @@ export function DashboardPage() {
                 className="flex w-full items-center justify-between gap-3 bg-transparent px-5 py-3 text-left text-ink hover:bg-sunken"
               >
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-semibold">{plainText(r.question)}</span>
+                  <span className="font-semibold"><CodeMark code={r.code} />{plainText(r.question)}</span>
                   <span className="truncate text-[length:var(--sl-text-small)] text-muted">
-                    {r.project} · {r.requester}
+                    <CodeMark code={r.project_code} />{r.project} · {r.requester}
                   </span>
                 </span>
                 <span className={cn('shrink-0 font-data', r.late ? 'font-semibold text-rough' : 'text-muted')}>
@@ -259,8 +259,8 @@ export function DashboardPage() {
             <li key={r.id} className="border-b border-line last:border-0">
               <a href={`${projectPath(r.project_id)}?onglet=arbitrages&arbitrage=${r.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-ink no-underline hover:bg-sunken">
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-semibold">{plainText(r.question)}</span>
-                  <span className="truncate text-[length:var(--sl-text-small)] text-muted">{tr('{project} · attendu de {recipient}', { project: r.project, recipient: r.recipient })}</span>
+                  <span className="font-semibold"><CodeMark code={r.code} />{plainText(r.question)}</span>
+                  <span className="truncate text-[length:var(--sl-text-small)] text-muted"><CodeMark code={r.project_code} />{tr('{project} · attendu de {recipient}', { project: r.project, recipient: r.recipient })}</span>
                 </span>
                 <span className={cn('shrink-0 font-data', r.late ? 'font-semibold text-rough' : 'text-muted')}>
                   {r.late ? tr('échu ') : ''}
@@ -282,10 +282,10 @@ export function DashboardPage() {
             <li key={m.id} className="border-b border-line last:border-0">
               <a href={meetingPath(m.id)} className="flex items-center justify-between gap-3 px-5 py-3 text-ink no-underline hover:bg-sunken">
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-semibold">{m.title}</span>
+                  <CodedName code={m.code} name={m.title} fixed className="font-semibold" />
                   {meetingProject(m) && (
                     <span className="truncate text-[length:var(--sl-text-small)] text-muted" title={m.project}>
-                      {m.project}
+                      <CodeMark code={m.project_code} />{m.project}
                     </span>
                   )}
                 </span>
@@ -312,10 +312,10 @@ export function DashboardPage() {
                     <span className="flex min-w-0 flex-col">
                       <span className="flex items-center gap-2 font-semibold">
                         <span className={e.protected ? 'text-swell' : 'text-muted'}>{e.kind === 'milestone' ? '◆' : '▬'}</span>
-                        {e.name}
+                        <CodedName code={e.code} name={e.name} fixed />
                         {e.protected && <Badge tone="swell">{tr('Protégé')}</Badge>}
                       </span>
-                      <span className="truncate text-[length:var(--sl-text-small)] text-muted" title={e.project}>{e.project}</span>
+                      <span className="truncate text-[length:var(--sl-text-small)] text-muted" title={e.project}><CodeMark code={e.project_code} />{e.project}</span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end">
                       <span className="font-data">{day(e.date, false)}</span>
@@ -345,10 +345,10 @@ export function DashboardPage() {
                 <a href={projectPath(p.id)} className="flex items-center gap-3 px-5 py-3 text-ink no-underline hover:bg-sunken">
                   <WeatherIcon weather={p.weather} size={18} />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-semibold" title={p.name}>{p.name}</span>
+                    <span className="min-w-0 font-semibold" title={p.name}><CodedName code={p.code} name={p.name} fixed /></span>
                     {p.next_milestone && (
                       <span className="truncate text-[length:var(--sl-text-small)] text-muted">
-                        {p.next_milestone.name} · {day(p.next_milestone.date, false)}
+                        <CodeMark code={p.next_milestone.code} />{p.next_milestone.name} · {day(p.next_milestone.date, false)}
                       </span>
                     )}
                   </span>
@@ -447,9 +447,9 @@ export function DashboardPage() {
   // liste « Toutes mes tâches » (carte retirée ou masquée), elle les garde
   const phoneFeed = order.includes('my_work') && cards.my_work ? feedOf([]) : feed
   const weeks = sixWeeks(today, [
-    ...myArbitrations.map((r) => ({ key: `q${r.id}`, kind: 'arbitration' as const, date: r.due_date, title: plainText(r.question), late: r.late })),
-    ...myMeetings.map((m) => ({ key: `s${m.id}`, kind: 'meeting' as const, date: m.scheduled_at.slice(0, 10), title: m.title })),
-    ...myDeadlines.filter((e) => e.kind === 'milestone').map((e, i) => ({ key: `e${i}`, kind: 'milestone' as const, date: e.date, title: `${e.name} · ${e.project}`, protected: e.protected })),
+    ...myArbitrations.map((r) => ({ key: `q${r.id}`, kind: 'arbitration' as const, date: r.due_date, code: r.code, title: plainText(r.question), late: r.late })),
+    ...myMeetings.map((m) => ({ key: `s${m.id}`, kind: 'meeting' as const, date: m.scheduled_at.slice(0, 10), code: m.code, title: m.title })),
+    ...myDeadlines.filter((e) => e.kind === 'milestone').map((e, i) => ({ key: `e${i}`, kind: 'milestone' as const, date: e.date, code: e.code, title: `${e.name} · ${e.project}`, protected: e.protected })),
   ])
   // Direction et lecteurs voient le portefeuille entier ; un pilote ou un responsable, son périmètre
   const wholePortfolio = d.counts.portfolio !== undefined && d.profile !== 'pilot'
@@ -738,7 +738,7 @@ function MyWork({ items }: { items: WorkItem[] }) {
   const seen = useRef(new Map<string, WorkItem>())
   for (const i of items) seen.current.set(i.id, i)
   const sheetItem = sheetId ? seen.current.get(sheetId) : undefined
-  const sheet = sheetItem ? { task: { id: sheetItem.id, name: sheetItem.title, projectId: sheetItem.project_id, project: sheetItem.project, progress: sheetItem.progress ?? 0, start: sheetItem.start, end: sheetItem.due, via: sheetItem.via, kind: sheetItem.kind } as SheetTask, canUpdate: sheetItem.can_update } : null
+  const sheet = sheetItem ? { task: { id: sheetItem.id, code: sheetItem.code, name: sheetItem.title, projectId: sheetItem.project_id, project: sheetItem.project, progress: sheetItem.progress ?? 0, start: sheetItem.start, end: sheetItem.due, via: sheetItem.via, kind: sheetItem.kind } as SheetTask, canUpdate: sheetItem.can_update } : null
   // Droits d'édition de la tâche, comme depuis le Planning (audit 0.1.18, chef de projet A3)
   const sheetPlan = useQuery({ queryKey: ['plan', sheetItem?.project_id], queryFn: () => api.plan.get(sheetItem!.project_id!), enabled: Boolean(sheetItem?.project_id) })
   // Une action en retard d'un projet que l'on dirige (0.6.1) s'ouvre par son lien : seule une tâche a une fiche à volet
@@ -811,9 +811,9 @@ function MyWork({ items }: { items: WorkItem[] }) {
     const menu = menuOf(i)
     const meta = (
       <>
-        <span className="line-clamp-2 font-semibold text-ink">{i.title}</span>
+        <CodedName code={i.code} name={i.title} lines={2} className="font-semibold text-ink" />
         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[length:var(--sl-text-min)] text-muted">
-          <span className="truncate" title={i.project}>{i.project}</span>
+          <span className="truncate" title={i.project}><CodeMark code={i.project_code} />{i.project}</span>
           {i.due && <span className={cn('font-data', i.late && 'font-semibold text-rough')}>· {i.late ? tr('échue ') : ''}{day(i.due, false)}</span>}
           {i.kind !== 'task' && <span>· {kindLabel[i.kind]}</span>}
           {isChase(i) && i.owner && <span>· {tr('confiée à {owner}', { owner: i.owner })}</span>}
@@ -873,16 +873,16 @@ function MyWork({ items }: { items: WorkItem[] }) {
             className="truncate text-left font-semibold text-ink hover:text-accent"
             onClick={() => open(i)}
           >
-            {i.title}
+            <CodedName code={i.code} name={i.title} fixed />
           </button>
         ) : (
           <a href={i.link} className="truncate font-semibold text-ink no-underline hover:text-accent">
-            {i.title}
+            <CodedName code={i.code} name={i.title} fixed />
           </a>
         )}
         <span className="flex min-w-0 flex-wrap items-center gap-1 text-[length:var(--sl-text-small)] text-muted">
           <LabelChips ids={i.labels} />
-          <Badge>{kindLabel[i.kind]}</Badge> {i.project} · {i.kind === 'story' ? `${i.via}, ${storyStatus[i.status ?? ''] ?? i.status}` : i.kind === 'subtask' ? tr('dans « {via} »', { via: i.via }) : i.kind === 'risk' ? tr('risque « {via} »', { via: i.via }) : i.via === 'vous' ? tr('à vous') : i.via === 'votre projet' || i.via === 'action de votre projet' ? (i.owner ? tr('votre projet, confiée à {owner}', { owner: i.owner }) : tr('votre projet')) : i.via === 'votre entreprise' ? tr('confiée à votre entreprise') : tr('équipe {via}', { via: i.via })}
+          <Badge>{kindLabel[i.kind]}</Badge> <CodeMark code={i.project_code} />{i.project} · {i.kind === 'story' ? `${i.via}, ${storyStatus[i.status ?? ''] ?? i.status}` : i.kind === 'subtask' ? tr('dans « {via} »', { via: i.via }) : i.kind === 'risk' ? tr('risque « {via} »', { via: i.via }) : i.via === 'vous' ? tr('à vous') : i.via === 'votre projet' || i.via === 'action de votre projet' ? (i.owner ? tr('votre projet, confiée à {owner}', { owner: i.owner }) : tr('votre projet')) : i.via === 'votre entreprise' ? tr('confiée à votre entreprise') : tr('équipe {via}', { via: i.via })}
         </span>
       </span>
       {i.kind === 'task' && (

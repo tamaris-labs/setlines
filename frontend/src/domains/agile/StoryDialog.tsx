@@ -5,7 +5,6 @@ import { api, type AgileData, type SprintItem, type StoryItem, type StoryKind } 
 import { TaskLines } from '../../components/TaskLines'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
-import { CodeMark, CopyCode } from '../../components/ui/CodeMark'
 import { askConfirm } from '../../components/ui/confirm'
 import { FormShell, mustSucceed } from '../../components/ui/FormShell'
 import { EditableText } from '../../components/ui/Editable'
@@ -16,6 +15,7 @@ import { Input, Select } from '../../components/ui/Field'
 import { crewPeople } from '../../lib/crew'
 import { type Run, kindLabel, statusLabel } from '../../lib/agile'
 import { cn } from '../../lib/cn'
+import { coded } from '../../lib/codes'
 import { frDate } from '../../lib/instances'
 import { useMe } from '../../lib/session'
 import { toast } from '../../components/ui/toast'
@@ -36,16 +36,11 @@ export function StoryDialog({ data, story, onClose, run }: { data: AgileData; st
   }
   const description = `${statusLabel[story.status]}${story.owner ? ` · ${story.owner}` : ''}`
   // Titre une seule fois (0.6.9) : modifiable dans le corps, l'en-tête dit alors le type
-  const heading = carry ? kindLabel[story.kind ?? 'story'] : story.title
+  // Le titre en tête, avec son code, même quand il se modifie plus bas : « Story » seul ne disait
+  // pas laquelle (S-15, essai du propriétaire, 17/12)
+  const heading = story.title
   const fields = (
     <>
-      {/* Code lisible de la story (0.8.4), copiable pour le citer ailleurs */}
-      {story.code && (
-        <div className="flex items-center gap-2">
-          <CodeMark code={story.code} />
-          <CopyCode code={story.code} />
-        </div>
-      )}
       {carry && (
         <EditableText label={tr('Titre')} value={story.title} onSave={(title) => title.trim().length >= 3 && run(() => api.agile.patchStory(story.id, { title }))} />
       )}
@@ -227,7 +222,7 @@ function EpicSelect({ data, story, edit, run }: { data: AgileData; story: StoryI
   const epics = useQuery({ queryKey: ['epics', data.project_id], queryFn: () => api.items.epics(data.project_id) })
   const list = epics.data ?? []
   const current = list.find((e) => e.id === story.epic_id)
-  if (!edit) return current ? <span className="text-muted">{tr('Épic : {name}', { name: current.name })}</span> : null
+  if (!edit) return current ? <span className="text-muted">{tr('Épic : {name}', { name: coded(current) })}</span> : null
   return (
     <Stacked label={tr('Épic')}>
         <Select aria-label={tr('Épic de la story')} value={story.epic_id ?? ''} onChange={(e) => {
@@ -250,7 +245,7 @@ export function FeatureSelect({ data, story, edit, run }: { data: AgileData; sto
   const list = data.features ?? []
   if (list.length === 0) return null
   const current = list.find((f) => f.id === story.feature_id)
-  if (!edit) return current ? <span className="text-muted">{tr('Feature : {name}', { name: current.name })}</span> : null
+  if (!edit) return current ? <span className="text-muted">{tr('Feature : {name}', { name: coded(current) })}</span> : null
   return (
     <Stacked label={tr('Feature')}>
         <Select aria-label={tr('Feature du programme')} value={story.feature_id ?? ''} onChange={(e) => {

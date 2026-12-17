@@ -784,7 +784,7 @@ def search(q: str, ctx: Ctx) -> dict:
     for p in ctx.session.scalars(select(Project).where(Project.tenant_id == ctx.tenant.id)):
         a = ctx.access(p.id)
         if a.can_read and not a.vendor_view:
-            readable[p.id] = p.name
+            readable[p.id] = {"project_id": str(p.id), "project": p.name, "project_code": p.code}
     if not readable:
         return empty
     from sqlalchemy import func
@@ -839,8 +839,7 @@ def search(q: str, ctx: Ctx) -> dict:
             {
                 "id": str(t.id),
                 "code": t.code,
-                "project_id": str(t.project_id),
-                "project": readable[t.project_id],
+                **readable[t.project_id],
                 "name": t.name,
                 "kind": t.kind.value,
             }
@@ -850,8 +849,7 @@ def search(q: str, ctx: Ctx) -> dict:
             {
                 "id": str(st.id),
                 "code": st.code,
-                "project_id": str(st.project_id),
-                "project": readable[st.project_id],
+                **readable[st.project_id],
                 "name": st.title,
                 "kind": "story",
             }
@@ -860,8 +858,7 @@ def search(q: str, ctx: Ctx) -> dict:
         "messages": [
             {
                 "id": str(c.id),
-                "project_id": str(c.project_id),
-                "project": readable[c.project_id],
+                **readable[c.project_id],
                 "author": c.author,
                 "excerpt": plain(c.body)[:200],
                 "created_at": c.created_at.isoformat(),
@@ -873,8 +870,7 @@ def search(q: str, ctx: Ctx) -> dict:
         "files": [
             {
                 "id": str(a.id),
-                "project_id": str(a.project_id),
-                "project": readable[a.project_id],
+                **readable[a.project_id],
                 "filename": a.filename,
                 "url": f"/api/attachments/{a.id}",
                 "created_at": a.created_at.isoformat(),

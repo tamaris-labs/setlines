@@ -5665,6 +5665,128 @@ def test_code_search_by_profile(as_user):
     assert task["id"] not in {r["id"] for r in seen}
 
 
+def test_code_search_of_every_cited_object_by_profile(as_user, db):
+    """Codes de tous les objets cités (1.2.1) : PF, B, CO, SE, DA, SP, PI, M, BC, FA se cherchent
+    sous les droits de leur écran ; invisible ou inexistant, même liste vide ; jamais pour le
+    prestataire ; commande et facture seulement avec les montants du projet."""
+    from sqlalchemy import select
+
+    from app.projects.codes_objets import MODELS
+
+    sophie = as_user("Sophie Garnier")  # administratrice
+    portail = named(sophie, "Portail citoyen")
+    tenant = uuid.UUID(portail["tenant_id"]) if "tenant_id" in portail else None
+    firsts, in_portail = {}, {}
+    with db() as session:
+        pid = uuid.UUID(portail["id"])
+        if tenant is None:
+            from app.models import Project
+
+            tenant = session.get(Project, pid).tenant_id
+        # Les incréments de démonstration sont dans l'entreprise : un sur le Portail citoyen,
+        # numéroté à l'écriture comme tout objet neuf
+        from app.models import ProgramIncrement
+
+        session.add(
+            ProgramIncrement(
+                id=uuid.uuid4(),
+                tenant_id=tenant,
+                project_id=pid,
+                name="2027-1",
+                start_date=date(2027, 1, 4),
+                end_date=date(2027, 3, 26),
+            )
+        )
+        session.commit()
+        for kind, model in MODELS.items():
+            rows = session.scalars(select(model).where(model.tenant_id == tenant)).all()
+            if rows:
+                firsts[kind] = (str(rows[0].id), rows[0].code)
+            if kind == "invoice":
+                from app.models import PurchaseOrder
+
+                orders = {
+                    o.id for o in session.scalars(select(PurchaseOrder)) if o.project_id == pid
+                }
+                mine = [r for r in rows if r.order_id in orders]
+            else:
+                mine = [r for r in rows if getattr(r, "project_id", None) == pid]
+            if mine:
+                in_portail[kind] = (str(mine[0].id), mine[0].code)
+    # La démonstration a au moins un objet de chaque type
+    assert set(firsts) == set(MODELS), set(MODELS) - set(firsts)
+    prefixes = {"portfolio": "PF", "benefit": "B", "committee": "CO", "meeting": "SE"}
+    prefixes |= {"arbitration": "DA", "sprint": "SP", "increment": "PI", "contract": "M"}
+    prefixes |= {"purchase_order": "BC", "invoice": "FA"}
+    sophie = as_user("Sophie Garnier")
+    for kind, (oid, code) in firsts.items():
+        assert re.fullmatch(rf"{prefixes[kind]}-\d+", code), (kind, code)
+        hits = sophie.get("/api/codes", params={"q": code.lower()}).json()
+        assert [(h["kind"], h["id"]) for h in hits] == [(kind, oid)], (kind, code)
+        assert hits[0]["url"].startswith("#/") and hits[0]["title"]
+    nothing = sophie.get("/api/codes", params={"q": "FA-999999"}).json()
+    assert nothing == []
+    karim = as_user("Karim Benali")  # prestataire
+    for kind, (_, code) in firsts.items():
+        assert karim.get("/api/codes", params={"q": code}).json() == [], kind
+    nadia = as_user("Nadia Haddad")  # lectrice : ne voit pas le Portail citoyen
+    assert in_portail, "aucun objet du Portail citoyen"
+    for kind, (_, code) in in_portail.items():
+        assert nadia.get("/api/codes", params={"q": code}).json() == [], kind
+
+
+def test_code_search_follows_project_rights_for_each_profile(as_user, db):
+    """Recherche par code (1.2.1), relue profil par profil contre les droits de chaque projet :
+    trouvé si et seulement si le projet se lit en clair, avec les montants pour une commande ou
+    une facture, avec les risques pour une demande d'arbitrage ; l'invité client ne trouve ni
+    comité, ni marché, ni portefeuille (relecture sécurité de la 1.2.1)."""
+    from sqlalchemy import select
+
+    from app.models import Project, PurchaseOrder
+    from app.projects.codes_objets import MODELS
+
+    portail = named(as_user("Sophie Garnier"), "Portail citoyen")
+    objects = []  # (genre, code, projet)
+    with db() as session:
+        tenant = session.get(Project, uuid.UUID(portail["id"])).tenant_id
+        orders = {o.id: o.project_id for o in session.scalars(select(PurchaseOrder))}
+        for kind, model in MODELS.items():
+            rows = session.scalars(select(model).where(model.tenant_id == tenant)).all()
+            for row in rows[:12]:
+                pid = (
+                    orders.get(row.order_id)
+                    if kind == "invoice"
+                    else getattr(row, "project_id", None)
+                )
+                objects.append((kind, row.code, pid))
+    project_bound = {"meeting", "arbitration", "sprint", "increment", "purchase_order", "invoice"}
+    for name in ("Nadia Haddad", "Paul Mercier", "Marc Lefèvre"):
+        client = as_user(name)
+        member = client.get("/api/auth/me").json()["account_type"] == "member"
+        rights: dict = {}
+        for kind, code, pid in objects:
+            if kind in project_bound or (kind == "benefit" and pid):
+                if pid not in rights:
+                    r = client.get(f"/api/projects/{pid}")
+                    rights[pid] = r.json()["access"] if r.status_code == 200 else None
+                a = rights[pid]
+                expected = bool(a) and not a["vendor_view"]
+                if kind in ("purchase_order", "invoice"):
+                    expected = expected and a["can_see_amounts"]
+                if kind == "arbitration":
+                    expected = expected and a["can_see_risks"]
+            elif kind in ("portfolio", "contract"):
+                expected = member
+            else:
+                continue  # comités et bénéfices des demandes : leurs propres règles, plus haut
+            hits = client.get("/api/codes", params={"q": code}).json()
+            assert bool(hits) == expected, (name, kind, code)
+        if not member:
+            for kind, code, _ in objects:
+                if kind == "committee":
+                    assert client.get("/api/codes", params={"q": code}).json() == [], (name, code)
+
+
 def test_risk_code_in_activity_follows_risk_rights(anonymous, db):
     """0.8.4 : « Risque R-n ajouté » arrive au journal du projet avec son code ; l'invité client
     qui ne voit pas les risques ne le lit pas (règle Q3), le chef de projet si."""

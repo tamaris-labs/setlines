@@ -7,6 +7,7 @@ import type { DecisionOut, MeetingKind, MeetingStatus, Support, Weather } from '
 import { escapeXml, type Palette } from './exports'
 import { lang, monthsShort, tr } from './i18n'
 import { euros } from './format'
+import { coded } from './codes'
 
 export const kindLabel: Record<MeetingKind, string> = { copil: tr('Copil (comité de pilotage)'), coproj: tr('Comité de projet'), team: tr('Point d\'équipe') }
 export const kindMeaning: Record<MeetingKind, string> = {
@@ -138,7 +139,7 @@ export function supportSlides(s: Support, meta: SupportMeta): Slide[] {
     ...paginate(
       tr('Jalons'),
       s.milestones.map((m) => ({
-        text: `${m.name}${m.protected ? tr(' (date protégée)') : ''}`,
+        text: `${coded(m)}${m.protected ? tr(' (date protégée)') : ''}`,
         aside: m.done ? 'atteint' : m.late ? tr('menacé : prévu le {frDate}, dû le {frDate2}', { frDate: frDate(m.planned, false), frDate2: frDate(m.due, false) }) : frDate(m.planned),
         tone: m.done ? 'calm' : m.late ? 'rough' : undefined,
       })),

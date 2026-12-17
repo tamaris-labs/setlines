@@ -391,7 +391,7 @@ def portfolio_map(ctx: Ctx, at: date | None = None) -> MapOut:
             )
         ],
         portfolios=[
-            {"id": p.id, "name": p.name, "org_unit_id": p.org_unit_id}
+            {"id": p.id, "code": p.code, "name": p.name, "org_unit_id": p.org_unit_id}
             for p in session.scalars(
                 select(Portfolio).where(Portfolio.tenant_id == t).order_by(Portfolio.name)
             )
@@ -460,7 +460,7 @@ def pending_arbitrations(ctx: Context, profile: str) -> dict | None:
         .order_by(ArbitrationRequest.due_date, ArbitrationRequest.created_at)
     ).all()
     # Noms tirés de l'arbre déjà lu par le tableau de bord (1.2.0, profilage)
-    names = {p.id: p.name for p in load_tree(ctx.session, ctx.tenant.id)}
+    names = {p.id: (p.name, p.code) for p in load_tree(ctx.session, ctx.tenant.id)}
     items = []
     for r in rows:
         a = ctx.access(r.project_id)
@@ -474,8 +474,10 @@ def pending_arbitrations(ctx: Context, profile: str) -> dict | None:
         items.append(
             {
                 "id": r.id,
+                "code": r.code,
                 "project_id": r.project_id,
-                "project": names.get(r.project_id, ""),
+                "project": names.get(r.project_id, ("", None))[0],
+                "project_code": names.get(r.project_id, ("", None))[1],
                 "question": r.question,
                 "recipient": r.recipient_name,
                 "due_date": r.due_date,
@@ -553,7 +555,9 @@ def dashboard(ctx: Ctx) -> DashboardOut:
                 "weather": p.weather,
                 "progress": p.progress or 0,
                 "role": ctx.access(p.id).role,
-                "next_milestone": {"name": nxt.name, "date": nxt.start_date} if nxt else None,
+                "next_milestone": {"code": nxt.code, "name": nxt.name, "date": nxt.start_date}
+                if nxt
+                else None,
                 "late_tasks": late,
                 "quiet_days": quiet,
                 "can_declare": declare,
@@ -571,11 +575,13 @@ def dashboard(ctx: Ctx) -> DashboardOut:
                     {
                         "date": m.start_date,
                         "kind": "milestone",
+                        "code": m.code,
                         "name": m.name,
                         "project_id": p.id,
                         # L'objet lui-même (lot SJ, rc.19) : sa fiche dans le planning
                         "link": links.task(p.id, m.id),
                         "project": p.name,
+                        "project_code": p.code,
                         "protected": m.protected,
                     }
                 )
@@ -587,10 +593,12 @@ def dashboard(ctx: Ctx) -> DashboardOut:
                         {
                             "date": t.end_date,
                             "kind": "task",
+                            "code": t.code,
                             "name": t.name,
                             "project_id": p.id,
                             "link": links.task(p.id, t.id),
                             "project": p.name,
+                            "project_code": p.code,
                             "protected": False,
                         }
                     )
@@ -598,7 +606,7 @@ def dashboard(ctx: Ctx) -> DashboardOut:
     deadlines.sort(key=lambda d: (d["date"], d["project"], d["name"], str(d["project_id"])))
 
     updates = _merged(weather_news, _last_updates(session, ctx.tenant.id, (ActivityLog,)))
-    watch = []
+    watch: list[dict] = []
     if profile not in ("vendor", "guest", "contributor"):
         for p in scope:
             reasons = []
@@ -619,7 +627,15 @@ def dashboard(ctx: Ctx) -> DashboardOut:
             if p.status == ProjectStatus.active and stale:
                 reasons.append("pas de mise à jour depuis 30 jours")
             if reasons:
-                watch.append({"id": p.id, "name": p.name, "weather": p.weather, "reasons": reasons})
+                watch.append(
+                    {
+                        "id": p.id,
+                        "code": p.code,
+                        "name": p.name,
+                        "weather": p.weather,
+                        "reasons": reasons,
+                    }
+                )
         # La plus grosse mer d'abord, puis par nom : un ordre stable d'un appel à l'autre
         watch.sort(key=lambda w: (-SEA.get(w["weather"].value, 0), w["name"], str(w["id"])))
 
@@ -705,6 +721,7 @@ def _risk_row(p: Project, r) -> dict:
         "label": r.label,
         "project_id": p.id,
         "project": p.name,
+        "project_code": p.code,
         "scope": "project",
         "owner": r.owner.name if r.owner else None,
         "action": r.action,

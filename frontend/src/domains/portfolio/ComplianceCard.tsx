@@ -8,6 +8,7 @@ import { tr } from '../../lib/i18n'
 import { useHidden } from '../../lib/modules'
 import { projectPath } from '../../lib/router'
 import { useMe } from '../../lib/session'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 
 /**
@@ -38,7 +39,7 @@ export function ComplianceCard({ ids, whole }: { ids: string[]; whole: boolean }
           {rows.slice(0, 6).map((r) => (
             <li key={r.id} className="flex items-baseline justify-between gap-2 border-t border-line py-2 first:border-t-0">
               <span className="flex min-w-0 flex-col">
-                <a href={projectPath(r.id)} className="min-w-0 text-ink no-underline hover:underline">{r.name}</a>
+                <a href={projectPath(r.id)} className="min-w-0 text-ink no-underline hover:underline"><CodeMark code={r.code} />{r.name}</a>
                 <span className="text-[length:var(--sl-text-small)] text-muted">{r.templates.join(', ')} · {tr('porte : {gate}', { gate: gate(r.gate) })}</span>
               </span>
               <CompliancePill health={r.health}>

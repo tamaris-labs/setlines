@@ -627,20 +627,18 @@ def view(ctx: Context, scenario: PeakScenario | None) -> PeakView:
     frozen = (baseline.content or {}).get("projects", {}) if baseline else {}
     names = {str(t.id): t.name for t in teams}
     amounts = all(ctx.access(leaf.project.id).can_see_amounts for leaf in leaves_)
-
     by_top: dict[uuid.UUID, list[Leaf]] = {}
     for leaf in leaves_:
         by_top.setdefault(leaf.top.id, []).append(leaf)
-
     top_of = {leaf.item.id: leaf.top for leaf in leaves_}
+    codes = {p.id: p.code for p in tops if ctx.access(p.id).can_read}  # masqué : aucun code
 
     def label(project: Project) -> str:
         return project.name if ctx.access(project.id).can_read else hidden_name(ctx, project.id)
 
     rows = []
     shifted = delay = gain = 0
-    budget_now: dict[str, float] = {}
-    budget_then: dict[str, float] = {}
+    budget_now, budget_then = dict[str, float](), dict[str, float]()
     for rank, top in enumerate(tops, start=1):
         group = by_top.get(top.id, [])
         access = ctx.access(top.id)
@@ -778,7 +776,8 @@ def view(ctx: Context, scenario: PeakScenario | None) -> PeakView:
         if (a.id, b.id, why) in seen or a.id == b.id:
             continue
         seen.add((a.id, b.id, why))
-        issues.append({"project": label(a), "after": label(b), "reason": why, "text": reasons[why]})
+        one = {"project": label(a), "project_code": codes.get(a.id), "text": reasons[why]}
+        issues.append(one | {"after": label(b), "after_code": codes.get(b.id), "reason": why})
     # Responsable d'équipe sans rôle de pilote (N22) : ses équipes en détail face au plan, les
     # autres réduites à leur total (une seule ligne, sans nom, sans conflit ni hypothèse)
     led = None if can_simulate(ctx) else led_team_ids(ctx)

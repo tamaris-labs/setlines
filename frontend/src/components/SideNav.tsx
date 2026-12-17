@@ -18,6 +18,7 @@ import { TabIcon } from '../lib/navIcons'
 import { toast } from './ui/toast'
 import { RowMenu } from './ui/ContextMenu'
 import { EntityIcon } from './Marks'
+import { CodedName } from './ui/CodeMark'
 import { tr } from '../lib/i18n'
 import { consolidatedWeather } from '../lib/portfolio'
 import { Count } from './ui/Badge'
@@ -149,9 +150,7 @@ export function ProjectNav({ project, route, onNavigate, sheet = false }: { proj
       <p className="m-0 flex items-center gap-2 px-3 pt-1 pb-1 font-semibold text-ink">
         <WeatherIcon weather={consolidatedWeather(project)} size={16} />
         <EntityIcon name={project.icon} className="text-muted" />
-        <span className="min-w-0 truncate" title={project.name}>
-          {project.name}
-        </span>
+        <CodedName code={project.code} name={project.name} />
       </p>
       <ul className={cn('m-0 flex list-none flex-col gap-0.5 p-0', sheet && 'border-t border-line pt-1')}>
         {tabs.map((t) => {

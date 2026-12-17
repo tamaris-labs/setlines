@@ -13,6 +13,7 @@ import { WeatherBadge } from '../../components/WeatherIcon'
 import { Badge } from '../../components/ui/Badge'
 import { Button, linkButton } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 import { Field, Input, Select } from '../../components/ui/Field'
 import { FormGrid, FormShell, mustSucceed } from '../../components/ui/FormShell'
 import type { Issue } from '../../lib/apiError'
@@ -25,6 +26,7 @@ import { Loading } from '../../components/ui/Skeleton'
 import { askConfirm } from '../../components/ui/confirm'
 import { toast } from '../../components/ui/toast'
 import { CommitteePresentation, presentable } from './CommitteePresentation'
+import { cn } from '../../lib/cn'
 import { decisionsText, planGapLabel, reasonLabel, splitHidden } from '../../lib/committeeLines'
 import { download } from '../../lib/download'
 import { fileName, stem } from '../../lib/exports'
@@ -83,9 +85,9 @@ function CommitteeList() {
             {ordered.map((c) => (
               <li key={c.id} className="border-t border-line first:border-t-0">
                 <a href={`${PATH}?comite=${c.id}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-ink no-underline hover:bg-sunken">
-                  <span className="flex flex-col">
-                    <span className="font-medium">{c.title}</span>
-                    <span className="text-muted">
+                  <span className="flex min-w-0 flex-col">
+                    <CodedName code={c.code} name={c.title} fixed className="font-medium" />
+                    <span className={cn('text-muted', c.code && 'pl-[calc(var(--sl-code-width)+0.375rem)]')}>
                       {[day(c.held_on), c.location, c.projects > 1 ? tr('{n} projets', { n: c.projects }) : tr('{n} projet', { n: c.projects })].filter(Boolean).join(' · ')}
                     </span>
                   </span>
@@ -254,6 +256,7 @@ function CommitteeDetail({ id }: { id: string }) {
           « ‹ Comités » en haut et le titre entier dans la page */}
       <ScreenHeader
         title={c.title}
+        titleNode={<CodedName code={c.code} name={c.title} lines={2} />}
         parent={{ href: PATH, label: tr('Comités') }}
         note={[day(c.held_on), c.location, c.body ? tr('séance de {body}', { body: c.body }) : null, c.closed ? tr('tenu') : null].filter(Boolean).join(' · ')}
       />
@@ -365,7 +368,7 @@ function Dossier({ c }: { c: CommitteeOut }) {
         {shown.map((l) => (
           <li key={l.id} className="flex flex-col gap-1 border-t border-line px-4 py-3">
             <span className="flex items-start justify-between gap-2">
-              {l.link ? <a href={l.link} className="font-medium text-ink">{l.name}</a> : <span className="text-muted">{l.name}</span>}
+              {l.link ? <a href={l.link} className="min-w-0 font-medium text-ink"><CodeMark code={l.code} />{l.name}</a> : <span className="text-muted">{l.name}</span>}
               {l.weather && <WeatherBadge weather={l.weather} />}
             </span>
             <span className="flex flex-wrap gap-x-3 text-[length:var(--sl-text-small)] text-muted">
@@ -438,7 +441,7 @@ function Dossier({ c }: { c: CommitteeOut }) {
                 <td className="px-4 py-2">
                   {l.link ? (
                     <a href={l.link} className="font-medium text-ink">
-                      {l.name}
+                      <CodeMark code={l.code} fixed />{l.name}
                     </a>
                   ) : (
                     <span className="text-muted">{l.name}</span>
@@ -535,10 +538,11 @@ function PickProjects({ c, open, onOpenChange, onSave }: { c: CommitteeOut; open
       setSearch('')
     }
   }, [open, c.lines])
-  type Node = { id: string; name: string; masked?: boolean; children?: Node[] }
-  const flat = (list: Node[]): { id: string; name: string }[] => list.flatMap((p) => [...(p.masked ? [] : [{ id: p.id, name: p.name }]), ...flat(p.children ?? [])])
+  type Node = { id: string; code?: string | null; name: string; masked?: boolean; children?: Node[] }
+  const flat = (list: Node[]): { id: string; code?: string | null; name: string }[] => list.flatMap((p) => [...(p.masked ? [] : [{ id: p.id, code: p.code, name: p.name }]), ...flat(p.children ?? [])])
   const all = flat((projects.data ?? []) as unknown as Node[])
   const names = new Map(all.map((p) => [p.id, p.name]))
+  const codes = new Map(all.map((p) => [p.id, p.code]))
   const chosen = order.filter((id) => names.has(id))
   const wanted = search.trim().toLowerCase()
   const others = all.filter((p) => !chosen.includes(p.id) && (!wanted || p.name.toLowerCase().includes(wanted)))
@@ -567,7 +571,7 @@ function PickProjects({ c, open, onOpenChange, onSave }: { c: CommitteeOut; open
               {chosen.map((id, i) => (
                 <li key={id}>
                   <span className="flex min-h-[var(--sl-target-min)] items-center gap-1">
-                    <span className="min-w-0 flex-1">{names.get(id)}</span>
+                    <span className="min-w-0 flex-1"><CodeMark code={codes.get(id)} />{names.get(id)}</span>
                     <Button size="word" variant="ghost" disabled={i === 0} aria-label={tr('Monter « {name} »', { name: names.get(id) ?? '' })} onClick={() => move(i, -1)}>↑</Button>
                     <Button size="word" variant="ghost" disabled={i === chosen.length - 1} aria-label={tr('Descendre « {name} »', { name: names.get(id) ?? '' })} onClick={() => move(i, 1)}>↓</Button>
                     <Button size="word" variant="ghost" aria-label={tr('Retirer « {name} »', { name: names.get(id) ?? '' })} onClick={() => setOrder(chosen.filter((x) => x !== id))}>✕</Button>
@@ -581,7 +585,7 @@ function PickProjects({ c, open, onOpenChange, onSave }: { c: CommitteeOut; open
               {others.map((p) => (
                 <li key={p.id}>
                   <Button size="word" variant="ghost" className="w-full justify-start whitespace-normal text-left" onClick={() => setOrder([...chosen, p.id])}>
-                    <span aria-hidden="true">+</span> {p.name}
+                    <span aria-hidden="true">+</span> <CodeMark code={p.code} />{p.name}
                   </Button>
                 </li>
               ))}
@@ -661,9 +665,9 @@ function Taken({ c }: { c: CommitteeOut }) {
         {done.map((d) => (
           <li key={d.id} className="flex flex-col gap-1 border-t border-line px-5 py-2">
             <a href={`#/projets/${d.project_id}?onglet=gouvernance`} className="font-medium text-ink">
-              {d.project}
+              <CodeMark code={d.project_code} />{d.project}
             </a>
-            <span>{d.text}</span>
+            <span><CodeMark code={d.code} />{d.text}</span>
             {!c.closed &&
               decidable.has(d.project_id) &&
               (replacing === d.id ? (
@@ -678,7 +682,7 @@ function Taken({ c }: { c: CommitteeOut }) {
         {open &&
           lines.map((l) => (
             <li key={l.id} className="flex flex-col gap-1 border-t border-line px-5 py-2 print:hidden">
-              <span className="font-medium">{l.name}</span>
+              <span className="font-medium"><CodeMark code={l.code} />{l.name}</span>
               {field(l.id, l.id, tr('Décision prise pour {name}', { name: l.name }))}
             </li>
           ))}

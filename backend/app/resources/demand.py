@@ -43,6 +43,7 @@ class UnitRef(BaseModel):
 
 class DemandProject(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     days: float
     cost: float | None
@@ -197,7 +198,11 @@ def teams_demand(ctx: Ctx) -> DemandOut:
                 continue
             cells.setdefault(unit_of.get(pid), []).append(
                 DemandProject(
-                    id=pid, name=plan.top[pid].name, days=days, cost=plan.cost(team.id, pid, months)
+                    id=pid,
+                    code=plan.top[pid].code,
+                    name=plan.top[pid].name,
+                    days=days,
+                    cost=plan.cost(team.id, pid, months),
                 )
             )
         out_cells = []

@@ -13,6 +13,7 @@ import { api, ApiError } from '../../api'
 import { planningApi, type MultiPlan } from '../../api/planning'
 import { WeatherIcon, weatherLabel } from '../../components/WeatherIcon'
 import { Button } from '../../components/ui/Button'
+import { CodedName } from '../../components/ui/CodeMark'
 import { Combobox } from '../../components/ui/Combobox'
 import { useMobile } from '../../lib/breakpoint'
 import { cn } from '../../lib/cn'
@@ -114,14 +115,14 @@ function Desktop({ data, expanded, toggle }: { data: MultiPlan; expanded: Set<st
                       <span className="w-7 shrink-0" />
                     )}
                     {row.kind === 'project' ? (
-                      <a href={planPath(row.id)} className="truncate font-medium text-ink no-underline hover:text-accent" title={tr('Ouvrir le planning de {name}', { name: row.name })}>
-                        {row.name}
+                      <a href={planPath(row.id)} className="min-w-0 truncate font-medium text-ink no-underline hover:text-accent" title={tr('Ouvrir le planning de {name}', { name: row.name })}>
+                        <CodedName code={row.code} name={row.name} fixed />
                         {/* Les liens ne sont qu'un tracé : leur texte pour les lecteurs d'écran */}
                         {waitsFor(data, row.id).length > 0 && <span className="sr-only">{`, ${tr('Attend la fin de : {names}', { names: waitsFor(data, row.id).join(', ') })}`}</span>}
                       </a>
                     ) : (
-                      <a href={`${planPath(row.projectId)}?tache=${row.id}`} className={cn('truncate no-underline hover:text-accent', row.kind === 'phase' ? 'text-ink' : 'text-muted')}>
-                        {row.name}
+                      <a href={`${planPath(row.projectId)}?tache=${row.id}`} className={cn('min-w-0 truncate no-underline hover:text-accent', row.kind === 'phase' ? 'text-ink' : 'text-muted')}>
+                        <CodedName code={row.code} name={row.name} fixed />
                       </a>
                     )}
                   </span>
@@ -161,9 +162,9 @@ function Phone({ data }: { data: MultiPlan }) {
         .map((p) => (
           <li key={p.key} className={cardBox}>
             <a href={planPath(p.id)} className="flex min-h-[var(--sl-target-min)] flex-col justify-center px-4 py-2 text-ink no-underline">
-              <span className="flex items-center gap-2 font-medium">
+              <span className="flex min-w-0 items-center gap-2 font-medium">
                 {p.project?.weather && <WeatherIcon weather={p.project.weather} size={18} />}
-                {p.name}
+                <CodedName code={p.code} name={p.name} lines={2} />
               </span>
               <span className="text-[length:var(--sl-text-small)] text-muted">
                 {day(p.start)} → {day(p.end)} · {pct(p.progress)}
@@ -177,7 +178,7 @@ function Phone({ data }: { data: MultiPlan }) {
                 .map((ph) => (
                   <li key={ph.key} className="border-b border-line last:border-b-0">
                     <a href={`${planPath(p.id)}?tache=${ph.id}`} className="flex min-h-[var(--sl-target-min)] items-center justify-between gap-2 px-4 py-1 text-ink no-underline">
-                      <span>{ph.name}</span>
+                      <CodedName code={ph.code} name={ph.name} lines={2} />
                       <span className="shrink-0 text-[length:var(--sl-text-small)] text-muted">
                         {day(ph.start)} → {day(ph.end)}
                       </span>

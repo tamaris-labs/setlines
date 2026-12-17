@@ -172,7 +172,9 @@ def _decisions(
             WeekDecision(
                 id=r.id,
                 project_id=r.project_id,
-                project=names.get(r.project_id, ""),
+                code=r.code,
+                project=names.get(r.project_id, ("", None))[0],
+                project_code=names.get(r.project_id, ("", None))[1],
                 question=r.question,
                 recipient=r.recipient_name,
                 mine=r.recipient_id == ctx.user.id,
@@ -227,6 +229,7 @@ def portfolio_week(ctx: Ctx, scope: Literal["mine", "all"] = "mine") -> WeekOut:
         projects.append(
             WeekProject(
                 id=p.id,
+                code=None if ctx.access(p.id).masked else p.code,
                 name=p.name,
                 weather=p.weather,
                 before=before,
@@ -247,7 +250,7 @@ def portfolio_week(ctx: Ctx, scope: Literal["mine", "all"] = "mine") -> WeekOut:
         return ctx.access(p.id).masked
 
     count = tally(chosen if not whole else seen, masked)
-    names = {p.id: p.name for p in readable}
+    names = {p.id: (p.name, p.code) for p in readable}
     pending, decided = _decisions(ctx, {p.id for p in rows}, names, cutoff)
     perimeter_count = sum(1 for p in perimeter if counted(p))
     return WeekOut(

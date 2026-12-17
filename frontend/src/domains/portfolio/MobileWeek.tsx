@@ -3,6 +3,7 @@ import { cn } from '../../lib/cn'
 import { tr } from '../../lib/i18n'
 import { weekCards, type WeekCard } from '../../lib/mobileWeek'
 import { Button } from '../../components/ui/Button'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const TONE = { rough: 'text-rough', swell: 'text-swell', calm: 'text-calm' } as const
 
@@ -20,7 +21,7 @@ function Card({ card, children }: { card: WeekCard; children?: React.ReactNode }
           {card.items.map((i) => {
             const body = (
               <>
-                <span className={cn('font-semibold [overflow-wrap:anywhere]', i.tone && TONE[i.tone])}>{i.label}</span>
+                <span className={cn('font-semibold [overflow-wrap:anywhere]', i.tone && TONE[i.tone])}><CodeMark code={i.code} />{i.label}</span>
                 {i.hint && <span className="text-[length:var(--sl-text-small)] text-muted">{i.hint}</span>}
               </>
             )

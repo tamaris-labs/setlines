@@ -10,6 +10,7 @@ import { useMe } from '../../lib/session'
 import { AnswerDialog } from '../../components/ArbitrationsPanel'
 import { Badge } from '../../components/ui/Badge'
 import { cardBox } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 /**
  * En tête de l'écran Arbitrage : les décisions qu'on attend de la personne, ouvrables d'un clic
@@ -32,11 +33,11 @@ export function DecisionsToRender() {
         {rows.map((r) => (
           <li key={r.id} className="flex items-center justify-between gap-3 border-t border-line first:border-t-0 max-lg:min-h-[var(--sl-row-touch)] max-lg:flex-col max-lg:items-start max-lg:justify-center max-lg:gap-0 max-lg:py-2">
             <button type="button" onClick={() => setAnswering(r)} className="min-w-0 flex-1 bg-transparent py-2 text-left font-semibold text-ink hover:bg-sunken lg:truncate max-lg:w-full max-lg:py-0">
-              {plainText(r.question)}
+              <CodeMark code={r.code} />{plainText(r.question)}
             </button>
             {/* Le projet s'ouvre à part (audit des liens 0.1.9) */}
             <a href={`${projectPath(r.project_id)}?onglet=arbitrages&arbitrage=${r.id}`} className="shrink-0 text-muted">
-              {r.project}
+              <CodeMark code={r.project_code} />{r.project}
             </a>
           </li>
         ))}

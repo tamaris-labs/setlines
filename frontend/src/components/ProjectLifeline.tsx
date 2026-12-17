@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { coded } from '../lib/codes'
 import { day } from '../lib/format'
 import { tr } from '../lib/i18n'
 import { lifeline, type LifeEvent, type LifeMark } from '../lib/lifeline'
+import { CodeMark } from './ui/CodeMark'
 
 const ROW = 36
 const TRACK = 10
@@ -55,7 +57,7 @@ export function ProjectLifeline(props: LifelineProps) {
           </div>
         )}
         {life.marks.map((m, i) => {
-          const tip = `${m.title ?? m.label} · ${day(m.date)}`
+          const tip = `${m.title ?? coded({ code: m.code, name: m.label })} · ${day(m.date)}`
           // Deux repères à un ou deux jours d'écart se recouvraient (audit visuel, A2) : ils s'écartent de quelques pixels
           const near = (o?: { at: number }) => o !== undefined && Math.abs(o.at - m.at) < NEAR
           const nudge = near(life.marks[i + 1]) ? -7 : near(life.marks[i - 1]) ? 7 : 0
@@ -96,9 +98,9 @@ export function ProjectLifeline(props: LifelineProps) {
 export function LifelineSteps({ className, ...props }: LifelineProps & { className?: string }) {
   const life = lifeline({ ...props, rows: 1 })
   if (!life) return null
-  type Step = { key: string; date: string; label: string; kind: LifeMark['kind']; tone: LifeMark['tone'] | 'today'; href?: string; note?: string }
+  type Step = { key: string; date: string; code?: string | null; label: string; kind: LifeMark['kind']; tone: LifeMark['tone'] | 'today'; href?: string; note?: string }
   // Le texte complet s'il tient en deux lignes (question d'un arbitrage), sinon le libellé court
-  const steps: Step[] = life.marks.map((m) => ({ key: m.key, date: m.date, label: m.title && m.title.length <= 90 ? m.title : m.label, kind: m.kind, tone: m.tone, href: m.href }))
+  const steps: Step[] = life.marks.map((m) => ({ key: m.key, date: m.date, code: m.code, label: m.title && m.title.length <= 90 ? m.title : m.label, kind: m.kind, tone: m.tone, href: m.href }))
   if (life.today !== null) steps.push({ key: 'today', date: props.today, label: tr('Aujourd’hui · {progress} % fait', { progress: props.progress }), kind: 'decision', tone: 'today' })
   if (life.forecast !== null && props.forecastEnd)
     steps.push({ key: 'forecast', date: props.forecastEnd, label: tr('Fin projetée'), kind: 'milestone', tone: 'swell', note: tr('+{n} j', { n: props.slipDays ?? 0 }) })
@@ -109,7 +111,7 @@ export function LifelineSteps({ className, ...props }: LifelineProps & { classNa
         <li key={s.key} data-today={s.tone === 'today' ? '' : undefined}>
           <span aria-hidden="true" className="sl-life-pt" data-kind={s.kind} data-tone={s.tone === 'today' ? undefined : s.tone} />
           <span className="sl-life-label" data-tone={s.tone === 'today' ? undefined : s.tone}>
-            <b>{s.href ? <a href={s.href} className="text-inherit no-underline">{s.label}</a> : s.label}</b>
+            <b><CodeMark code={s.code} />{s.href ? <a href={s.href} className="text-inherit no-underline">{s.label}</a> : s.label}</b>
             {day(s.date)}
             {s.note ? ` · ${s.note}` : ''}
           </span>

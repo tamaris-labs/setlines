@@ -61,6 +61,27 @@
     scrollbar-gutter: stable;
   }
 
+  /* Page jamais glissée de côté au téléphone (retour du 17/12, 1.2.1 : Compétences, fiche tâche,
+     synthèse de programme, planning multi-projets) : ce qui est plus large que l'écran défile dans
+     sa propre zone ; `clip` et non `hidden`, qui casserait les en-têtes `sticky`. Sur le conteneur
+     de l'application et non sur html ou body : reporté sur la fenêtre, il y devenait `hidden` et
+     Retour ne retrouvait plus la position (U03, CI de la 1.2.1, deux fois de suite). Au téléphone
+     seulement, où la page glissait : à la tablette, même sur #root, U03 échouait encore (422 → 0) */
+  @media (max-width: 767px) {
+    #root {
+      overflow-x: clip;
+    }
+  }
+
+  /* Une zone qui défile de côté contient aussi ce qui est placé en absolu dedans (1.2.1, essai du
+     propriétaire au téléphone, 17/12). Sans ancre, un texte pour lecteur d'écran (`sr-only`) d'un
+     tableau large se plaçait par rapport à un parent hors de la zone : invisible, il élargissait
+     pourtant la page, que Chrome sur Android dézoomait (Compétences, 412 px devenus 639 px).
+     `:where` : sans poids, un `fixed` ou un `sticky` écrit sur l'élément l'emporte. */
+  :where(.overflow-x-auto, .overflow-auto, .overflow-x-scroll) {
+    position: relative;
+  }
+
   /* Fenêtre ouverte : la place reste réservée, la marge qui compense la barre serait de trop */
   html body[data-scroll-locked] {
     margin-right: 0 !important;

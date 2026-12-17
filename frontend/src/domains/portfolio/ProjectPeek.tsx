@@ -13,7 +13,9 @@ import { planPath, projectPath } from '../../lib/router'
 import { useMe } from '../../lib/session'
 import { withHashParam } from '../../lib/sheetParam'
 import { linkButton } from '../../components/ui/Button'
+import { CodeMark, CodedName } from '../../components/ui/CodeMark'
 import { Dialog, DialogContent } from '../../components/ui/Dialog'
+import { HandleSub } from '../../components/HandleSub'
 import { WeatherIcon } from '../../components/WeatherIcon'
 
 const toneText = { calm: 'text-calm', swell: 'text-swell', rough: 'text-rough' } as const
@@ -104,7 +106,7 @@ export function ProjectPeek({ id, ids, onClose }: { id: string | null; /** Proje
                   <div className="flex flex-col">
                     <dd className={cn('m-0 font-data text-[length:var(--sl-card-title)] font-semibold', next.overdue && 'text-rough')}>{day(next.due_date, false)}</dd>
                     <dt className="text-[length:var(--sl-text-min)] text-muted">
-                      {next.name} · {next.overdue ? tr('en retard') : tr('dans {n} j', { n: daysBetween(today, next.due_date) })}
+                      <CodeMark code={next.code} />{next.name} · {next.overdue ? tr('en retard') : tr('dans {n} j', { n: daysBetween(today, next.due_date) })}
                     </dt>
                   </div>
                 )}
@@ -117,8 +119,8 @@ export function ProjectPeek({ id, ids, onClose }: { id: string | null; /** Proje
                   {items.slice(0, 4).map((i) => (
                     <a key={i.key} href={i.href} className="sl-row flex-col gap-0! text-ink no-underline hover:bg-sunken/60">
                       <span className={cn('text-[length:var(--sl-text-small)] font-semibold', i.tone === 'rough' ? 'text-rough' : 'text-swell')}>{i.what}</span>
-                      <span className="sl-row-title">{i.title}</span>
-                      {(i.meta.length > 0 || i.when) && <span className="sl-row-sub">{[...i.meta, i.when].filter(Boolean).join(' · ')}</span>}
+                      <CodedName code={i.code} name={i.title} fixed lines={2} className="sl-row-title" />
+                      <HandleSub item={i} />
                     </a>
                   ))}
                   {items.length > 4 && <span className="sl-row-sub pt-2">{tr('et {n} autres dans la fiche', { n: items.length - 4 })}</span>}

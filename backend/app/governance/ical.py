@@ -40,6 +40,9 @@ class Event:
     #: L'élément est à moi (porteur, affecté, participant)
     mine: bool = False
     done: bool = False
+    #: Codes lisibles de l'objet et de son projet (1.2.1) : l'écran Agenda les montre
+    code: str | None = None
+    project_code: str | None = None
 
     @property
     def all_day(self) -> bool:

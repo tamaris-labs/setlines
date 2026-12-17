@@ -158,6 +158,8 @@ export type SetupKind = 'org_units' | 'portfolios' | 'teams' | 'types' | 'themes
 
 export interface SetupItem {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   name: string
   parent_id: string | null
   org_unit_id: string | null

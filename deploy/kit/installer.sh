@@ -55,6 +55,14 @@ die() { printf '\nErreur : %s\n' "$*" >&2; exit 1; }
 warn() { printf 'Attention : %s\n' "$*" >&2; }
 titre() { printf '\n== %s\n' "$*"; }
 
+# --- Lancé depuis le code source (essai d'un tiers, 16/12 ; 1.2.1) ---
+# L'archive « Source code » de GitHub, ou un clone, porte deploy/kit/installer.sh sans les images :
+# le dire avant « SHA256SUMS absent ». Le kit construit n'a pas build-kit.sh.
+if [ ! -f images.tar.gz ] && [ -f build-kit.sh ]; then
+  die "Vous êtes dans le code source : téléchargez setline-kit-VERSION.zip (page Télécharger, ou les fichiers joints à la version sur GitHub), décompressez-le et lancez son installer.sh. Les archives « Source code » ne contiennent pas le kit et ne s'installent pas.
+       This is the source code: download setline-kit-VERSION.zip (Download page, or the files attached to the GitHub release), unzip it and run its installer.sh. The \"Source code\" archives do not contain the kit and cannot be installed."
+fi
+
 # --- Prérequis (A5 : messages qui disent la vraie cause) ---
 
 openssl_3() {

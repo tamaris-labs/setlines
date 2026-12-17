@@ -12,7 +12,7 @@ import { cn } from '../../lib/cn'
 import { Badge } from '../../components/ui/Badge'
 import { Button, SectionAction } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { CodeMark } from '../../components/ui/CodeMark'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 import { Related } from '../../components/Related'
 import { Checkbox, Field, Input, Textarea } from '../../components/ui/Field'
 import { FormShell } from '../../components/ui/FormShell'
@@ -104,8 +104,8 @@ function Meetings({ projectId, edit, onCreate }: { projectId: string; edit: bool
       className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-ink no-underline first:border-t-0 hover:bg-sunken/60"
     >
       <span className="flex min-w-0 flex-col">
-        <span className="font-semibold">{m.title}</span>
-        <span className="text-[length:var(--sl-text-small)] text-muted">{tr('{frDate} · {decisions} décision{v} · {actions} action{v2}', { frDate: frDate(m.scheduled_at), decisions: m.decisions, v: m.decisions > 1 ? 's' : '', actions: m.actions, v2: m.actions > 1 ? 's' : '' })}</span>
+        <CodedName code={m.code} name={m.title} fixed className="font-semibold" />
+        <span className={cn('text-[length:var(--sl-text-small)] text-muted', m.code && 'pl-[calc(var(--sl-code-width)+0.375rem)]')}>{tr('{frDate} · {decisions} décision{v} · {actions} action{v2}', { frDate: frDate(m.scheduled_at), decisions: m.decisions, v: m.decisions > 1 ? 's' : '', actions: m.actions, v2: m.actions > 1 ? 's' : '' })}</span>
       </span>
       <Badge tone={statusTone[m.status]}>{statusLabel[m.status]}</Badge>
     </a>
@@ -192,7 +192,7 @@ function Actions({ projectId, edit }: { projectId: string; edit: boolean }) {
             <span className={cn(a.done && 'line-through')}>
               {/* Risque survenu (rc.10) : l'action suit le problème */}
               {a.risk_id && <Badge tone="rough" className="mr-1.5" title={a.risk_label ?? undefined}>{a.risk_code ? tr('Problème {code}', { code: a.risk_code }) : tr('Problème')}</Badge>}
-              <CodeMark code={a.code} fixed className="mr-1.5" />
+              <CodeMark code={a.code} className="mr-1.5" />
               {a.text}
             </span>
             <span className="text-[length:var(--sl-text-small)] text-muted">

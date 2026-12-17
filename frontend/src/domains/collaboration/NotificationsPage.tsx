@@ -5,6 +5,7 @@ import { InboxRow, ReplyForm, kindLabel } from './InboxRow'
 import { WeatherAlerts } from './WeatherAlerts'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { Field, Textarea } from '../../components/ui/Field'
 import { FormShell } from '../../components/ui/FormShell'
 import { Card, CardHeader, cardBox } from '../../components/ui/Card'
@@ -86,7 +87,7 @@ function MobileInbox({ n, query, onRead, reading, settings }: { n?: Notification
                   <span aria-hidden="true" className={cn('inline-block text-muted transition-transform', open && 'rotate-90')}>
                     ›
                   </span>
-                  <span className={cn('min-w-0 flex-1 truncate font-semibold', g.key === NO_PROJECT_KEY && 'text-muted')}>{g.label}</span>
+                  <span className={cn('min-w-0 flex-1 truncate font-semibold', g.key === NO_PROJECT_KEY && 'text-muted')}><CodeMark code={g.code} />{g.label}</span>
                   <span className={cn('shrink-0 font-data text-[length:var(--sl-text-min)]', g.unread ? 'font-semibold text-accent' : 'text-muted')}>{groupCount(g)}</span>
                 </button>
               </h2>

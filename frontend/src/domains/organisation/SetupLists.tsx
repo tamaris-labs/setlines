@@ -8,6 +8,7 @@ import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { useMobile } from '../../lib/breakpoint'
 import { Card, CardHeader } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { EditableNumber, EditableSelect, EditableText } from '../../components/ui/Editable'
 import { Field, Input, Select, Textarea } from '../../components/ui/Field'
 import { toast } from '../../components/ui/toast'
@@ -198,12 +199,15 @@ function SetupSectionCard({ sec }: { sec: (typeof sections)[number] }) {
             {(sec.kind === 'org_units' || sec.kind === 'themes') && (
               <IconPicker value={item.icon} label={item.name} onPick={(icon) => patch.mutate({ kind: sec.kind, id: item.id, body: { icon } })} />
             )}
-            <span className="min-w-[10rem] flex-1">
-              <EditableText
-                value={item.name}
-                label={tr('Renommer {name}', { name: item.name })}
-                onSave={(name) => patch.mutate({ kind: sec.kind, id: item.id, body: { name } })}
-              />
+            <span className="flex min-w-[10rem] flex-1 items-center gap-1.5">
+              <CodeMark code={item.code} fixed />
+              <span className="min-w-0 flex-1">
+                <EditableText
+                  value={item.name}
+                  label={tr('Renommer {name}', { name: item.name })}
+                  onSave={(name) => patch.mutate({ kind: sec.kind, id: item.id, body: { name } })}
+                />
+              </span>
             </span>
             {(sec.kind === 'portfolios' || sec.kind === 'teams') && (
               <EditableSelect

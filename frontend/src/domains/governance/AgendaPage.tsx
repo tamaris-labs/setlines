@@ -39,6 +39,8 @@ import { holidayOf } from '../../lib/holidays'
 import { cn } from '../../lib/cn'
 import { useSubView } from '../../lib/useSubView'
 import { tr } from '../../lib/i18n'
+import { CodeMark } from '../../components/ui/CodeMark'
+import { coded } from '../../lib/codes'
 
 const TONE: Record<AgendaFamily, string> = {
   milestone: 'border-l-accent',
@@ -210,16 +212,16 @@ function EventLink({ e, compact = false }: { e: AgendaEvent; compact?: boolean }
       <a href={e.link ?? '#/agenda'} className="flex min-w-0 flex-1 flex-col px-2 py-1 text-ink no-underline" title={[e.title, e.project, e.location].filter(Boolean).join(' · ')}>
         <span className={cn('flex min-w-0 items-center gap-1.5', compact && 'text-[length:var(--sl-text-min)]')}>
           {time && <span className="shrink-0 font-data text-muted">{time}</span>}
-          <span className={cn('truncate font-medium', e.done && 'line-through decoration-muted')} title={e.title}>{e.title}</span>
+          <span className={cn('truncate font-medium', e.done && 'line-through decoration-muted')} title={e.title}><CodeMark code={e.code} />{e.title}</span>
           {e.done && <Badge className="shrink-0">{tr('Terminé')}</Badge>}
           {e.protected && !compact && <Badge tone="swell">{tr('Protégé')}</Badge>}
         </span>
         {!compact && (e.project || e.location) && (
-          <span className="truncate text-[length:var(--sl-text-small)] text-muted">{[e.project, e.location].filter(Boolean).join(' · ')}</span>
+          <span className="truncate text-[length:var(--sl-text-small)] text-muted">{[e.project && coded({ code: e.project_code, name: e.project }), e.location].filter(Boolean).join(' · ')}</span>
         )}
         {/* Dans la grille du mois aussi, le projet : « Début · Sprint 4 » et « Fin · Sprint 2 »
             peuvent être de projets différents (N23) */}
-        {compact && e.project && <span className="truncate text-[length:var(--sl-text-min)] text-muted">{e.project}</span>}
+        {compact && e.project && <span className="truncate text-[length:var(--sl-text-min)] text-muted"><CodeMark code={e.project_code} />{e.project}</span>}
       </a>
       {ics && !compact && (
         <a href={ics} download className="shrink-0 self-center px-2 text-[length:var(--sl-text-min)] text-muted hover:text-ink" aria-label={tr('.ics : ajouter « {title} » à mon agenda', { title: e.title })} title={tr('Ajouter à mon agenda (.ics)')}>{tr('.ics')}</a>

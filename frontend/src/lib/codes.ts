@@ -6,7 +6,10 @@
  * reconnaître un code tapé dans la palette. Préfixes indépendants de la langue.
  */
 
-export type CodeKind = 'project' | 'task' | 'story' | 'risk' | 'decision' | 'action' | 'epic' | 'feature' | 'request'
+export type CodeKind =
+  | 'project' | 'task' | 'story' | 'risk' | 'decision' | 'action' | 'epic' | 'feature' | 'request'
+  // Tous les objets cités (1.2.1), comme backend/app/core/codes.py : la palette les reconnaît
+  | 'portfolio' | 'benefit' | 'committee' | 'meeting' | 'arbitration' | 'sprint' | 'increment' | 'contract' | 'purchase_order' | 'invoice'
 
 const PREFIXES: Record<CodeKind, string> = {
   project: 'P',
@@ -18,12 +21,23 @@ const PREFIXES: Record<CodeKind, string> = {
   epic: 'E',
   feature: 'F',
   request: 'D',
+  portfolio: 'PF',
+  benefit: 'B',
+  committee: 'CO',
+  meeting: 'SE',
+  arbitration: 'DA',
+  sprint: 'SP',
+  increment: 'PI',
+  contract: 'M',
+  purchase_order: 'BC',
+  invoice: 'FA',
 }
 
 const KINDS = Object.fromEntries(Object.entries(PREFIXES).map(([kind, prefix]) => [prefix, kind])) as Record<string, CodeKind>
 
-// « DC » avant « D » : l'alternative prend le plus long préfixe d'abord
-const PATTERN = /^\s*(DC|P|T|S|R|A|E|F|D)\s*-?\s*(\d{1,9})\s*$/i
+// Préfixes de deux lettres d'abord (DC avant D, PF et PI avant P, BC avant B…) : l'alternative
+// prend le premier qui convient
+const PATTERN = new RegExp(`^\\s*(${Object.values(PREFIXES).sort((a, b) => b.length - a.length).join('|')})\\s*-?\\s*(\\d{1,9})\\s*$`, 'i')
 
 /** « P-12 » ; rien sans numéro. */
 export function formatCode(kind: CodeKind, number: number | null | undefined): string | null {

@@ -5,6 +5,7 @@
  */
 import type { PeakCoverage, PeakView } from '../api'
 import { tr, locale } from './i18n'
+import { coded } from './codes'
 
 export interface OptionFacts {
   name: string
@@ -19,7 +20,7 @@ export interface OptionFacts {
   stopped: string[]
   suspended: string[]
   /** Le projet le plus repoussé par rapport au plan validé, s'il y en a un */
-  worst: { id: string; name: string; weeks: number } | null
+  worst: { id: string; code?: string | null; name: string; weeks: number } | null
   /** Projets dont la fin ou l'état change par rapport au plan validé */
   changed: { id: string; name: string; base: string | null; option: string | null; state: string; baseState: string }[]
   /** Sur quoi reposent les chiffres de l'option (0.5.2) */
@@ -40,7 +41,7 @@ export function facts(name: string, base: PeakView, option: PeakView): OptionFac
       changed.push({ id: p.id, name: p.name, base: b.end, option: p.end, state: p.state, baseState: b.state })
       if (p.end && b.end) {
         const w = Math.round(days(b.end, p.end) / 7)
-        if (w > 0 && (!worst || w > worst.weeks)) worst = { id: p.id, name: p.name, weeks: w }
+        if (w > 0 && (!worst || w > worst.weeks)) worst = { id: p.id, code: p.code, name: p.name, weeks: w }
       }
     }
   }
@@ -79,7 +80,7 @@ export function clause(f: OptionFacts, opts: TextOptions = {}): string {
       ? tr('laisse {plural} sur dates protégées', { plural: plural(f.conflicts, tr('mois d’équipe en surcharge'), tr('mois d’équipe en surcharge')) })
       : tr('ne laisse aucun mois d’équipe en surcharge sur dates protégées'),
   )
-  if (f.worst) parts.push(tr('repousse « {name} » de {plural}', { name: f.worst.name, plural: plural(f.worst.weeks, 'semaine', 'semaines') }))
+  if (f.worst) parts.push(tr('repousse « {name} » de {plural}', { name: coded(f.worst), plural: plural(f.worst.weeks, 'semaine', 'semaines') }))
   else if (f.gainWeeks) parts.push(tr('fait gagner {plural} au total', { plural: plural(f.gainWeeks, 'semaine', 'semaines') }))
   else parts.push(tr('ne décale aucun projet'))
   if (f.stopped.length) parts.push(tr('arrête {join}', { join: f.stopped.map((n) => `«\u00a0${n}\u00a0»`).join(', ') }))
@@ -145,7 +146,7 @@ export function workshopLead(baseConflicts: number, options: OptionFacts[], opts
 /** Une option, réécrite pour une demande d'arbitrage : délai et charge en clair. */
 export function asArbitrationOption(f: OptionFacts): { label: string; delay: string; load: string; cost?: string } {
   const delay = f.worst
-    ? tr('Repousse « {name} » de {plural} ; retard cumulé {delayWeeks} sem.', { name: f.worst.name, plural: plural(f.worst.weeks, 'semaine', 'semaines'), delayWeeks: f.delayWeeks })
+    ? tr('Repousse « {name} » de {plural} ; retard cumulé {delayWeeks} sem.', { name: coded(f.worst), plural: plural(f.worst.weeks, 'semaine', 'semaines'), delayWeeks: f.delayWeeks })
     : f.gainWeeks
       ? tr('Fait gagner {plural} au total', { plural: plural(f.gainWeeks, 'semaine', 'semaines') })
       : tr('Aucun projet décalé')

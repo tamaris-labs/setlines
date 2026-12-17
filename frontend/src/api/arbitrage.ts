@@ -99,6 +99,8 @@ export interface DecisionItem {
 
 export interface ReplayRow {
   id: string | null
+  /** Code du projet (1.2.1), seulement s'il est lu */
+  code?: string | null
   name: string
   then_end: string | null
   now_end: string | null
@@ -162,7 +164,7 @@ export interface PeakView {
   /** unplannable compte aussi les demandes insérées ; unplannable_extras les isole */
   summary: { shifted: number; delay_weeks: number; gain_weeks: number; conflicts: number; unplannable: number; unplannable_extras?: number; boost_days?: number; boost_cost?: number | null }
   /** Dépendances entre projets non tenues */
-  dependencies?: { project: string; after: string; reason: 'blocked' | 'overlap' | 'cycle' | 'undetermined'; text: string }[]
+  dependencies?: { project: string; project_code?: string | null; after: string; after_code?: string | null; reason: 'blocked' | 'overlap' | 'cycle' | 'undetermined'; text: string }[]
   /** Ce que le calcul suppose (warn : à vérifier) et la part des projets à charge déclarée */
   hypotheses?: { key: string; text: string; warn?: boolean }[]
   coverage?: PeakCoverage
@@ -185,8 +187,11 @@ export interface ArbitrationOption {
 
 export interface ArbitrationItem {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   project_id: string
   project: string
+  project_code?: string | null
   requester: string
   recipient: string
   recipient_id: string | null

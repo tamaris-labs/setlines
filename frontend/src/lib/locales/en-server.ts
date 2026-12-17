@@ -1129,6 +1129,11 @@ export const EN_SERVER: Record<string, string> = {
   "Section manquante ou illisible": "Section missing or unreadable",
   "Exercice manquant ou illisible": "Financial year missing or unreadable",
   "Date manquante ou illisible": "Date missing or unreadable",
+  // Fichier d'import budgétaire illisible (1.2.1, revue de code de la 1.2.0)
+  "Fichier Excel illisible : enregistrez-le au format .xlsx": "Unreadable Excel file: save it in .xlsx format",
+  "Classeur trop volumineux une fois ouvert": "Workbook too large once opened",
+  "Aucune feuille « Lignes », « Commandes » ou « Factures » : partez du modèle": "No “Lignes”, “Commandes” or “Factures” sheet: start from the template",
+  "Fichier trop long : 5 000 lignes au plus": "File too long: 5,000 rows at most",
   "Ce jour n'est pas travaillé dans votre organisation : indiquez le type d'intervention": "This day is not a working day in your organisation: give the type of intervention",
   "Le type d'intervention ne se saisit qu'un jour non travaillé": "The type of intervention is only entered on a non-working day",
   "Un prestataire saisit une intervention, pas une astreinte ni des heures supplémentaires": "A contractor enters an intervention, not on-call time or overtime",

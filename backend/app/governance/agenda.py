@@ -120,7 +120,9 @@ def collect(ctx: Context, team_absences: bool = False) -> list[Candidate]:
     ids = list(projects)
 
     def event(project: Project, **kw) -> Event:
-        return Event(project_id=str(project.id), project=project.name, **kw)
+        return Event(
+            project_id=str(project.id), project=project.name, project_code=project.code, **kw
+        )
 
     # 1. Jalons, et tâches qui me sont confiées
     for t in session.scalars(
@@ -145,6 +147,7 @@ def collect(ctx: Context, team_absences: bool = False) -> list[Candidate]:
                         p,
                         uid=_uid("milestone", t.id),
                         kind="milestone",
+                        code=t.code,
                         title=t_(
                             lang,
                             "Jalon protégé · {name}" if t.protected else "Jalon · {name}",
@@ -174,6 +177,7 @@ def collect(ctx: Context, team_absences: bool = False) -> list[Candidate]:
                     p,
                     uid=_uid("task", t.id),
                     kind="task",
+                    code=t.code,
                     title=t_(lang, "Échéance · {name}", name=t.name),
                     start=t.end_date,
                     link=link,
@@ -204,6 +208,7 @@ def collect(ctx: Context, team_absences: bool = False) -> list[Candidate]:
                     p,
                     uid=_uid("action", act.id),
                     kind="action",
+                    code=act.code,
                     title=t_(lang, "Action · {name}", name=act.text[:120]),
                     start=act.due_date,
                     link=links.action(p.id, act.id),
@@ -229,6 +234,7 @@ def collect(ctx: Context, team_absences: bool = False) -> list[Candidate]:
                         p,
                         uid=_uid("meeting", m.id),
                         kind="meeting",
+                        code=m.code,
                         title=m.title,
                         start=start,
                         end=start + timedelta(hours=1),
@@ -258,6 +264,7 @@ def collect(ctx: Context, team_absences: bool = False) -> list[Candidate]:
                             p,
                             uid=_uid(kind, s.id),
                             kind=kind,
+                            code=s.code,
                             title=t_(lang, verb, name=label),
                             start=day,
                             # rc.21.1 (SG) : « Ouvrir » mène au sprint lui-même
@@ -303,6 +310,7 @@ def collect(ctx: Context, team_absences: bool = False) -> list[Candidate]:
                         Event(
                             uid=_uid("committee", c.id),
                             kind="committee",
+                            code=c.code,
                             title=t_(lang, "Comité · {name}", name=c.title),
                             start=c.held_on,
                             location=c.location,
@@ -389,6 +397,9 @@ class AgendaEvent(BaseModel):
     protected: bool
     mine: bool
     done: bool
+    #: Codes lisibles de l'objet (T-4, SE-2, SP-3, CO-1…) et de son projet (1.2.1)
+    code: str | None = None
+    project_code: str | None = None
     #: Identifiant de l'élément (jalon, séance…), pour « Ajouter à mon agenda »
     item_id: str | None = None
 
@@ -414,6 +425,8 @@ def event_out(e: Event) -> AgendaEvent:
         mine=e.mine,
         done=e.done,
         item_id=_item_id(e.uid),
+        code=e.code,
+        project_code=e.project_code,
     )
 
 

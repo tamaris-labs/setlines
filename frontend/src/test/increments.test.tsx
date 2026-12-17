@@ -26,7 +26,7 @@ const scale: ScaleOut = {
   iteration_weeks: 2,
   ip_iteration: true,
   increments: [{ id: 'inc-1', name: '2027-1', start_date: iterations[0].start, end_date: iterations[5].end }],
-  increment: { id: 'inc-1', name: '2027-1', start_date: iterations[0].start, end_date: iterations[5].end },
+  increment: { id: 'inc-1', code: 'PI-1', name: '2027-1', start_date: iterations[0].start, end_date: iterations[5].end },
   iterations,
   teams: [
     { id: 't1', name: 'Équipe Démarches', method: 'scrum', manager: 'Claire Martin', off_cadence: false, cells: [cell('t1', 1, 'closed'), cell('t1', 2, 'closed'), cell('t1', 3, 'active'), cell('t1', 4, 'planned'), cell('t1', 5, 'planned')], misaligned: 0 },
@@ -55,7 +55,8 @@ describe('onglet Incréments du programme', () => {
     shown = await renderScreen(<IncrementsTab project={programme} />, `#/projets/${ID}?onglet=increments`)
     expect(shown.errors).toEqual([])
     const text = shown.container.textContent ?? ''
-    expect(text).toContain('Incrément 2027-1')
+    // Code de l'incrément devant son nom (1.2.1)
+    expect(shown.container.querySelector('h2')?.textContent).toBe('PI-1 Incrément 2027-1')
     expect(text).toContain('Itération 3 sur 5 · 41 stories et 12 éléments de flux terminés · 2 sprints en cours · ▲ 1 sprint non aligné')
     const heads = [...shown.container.querySelectorAll('thead th')].map((th) => th.textContent ?? '')
     expect(heads[0]).toBe('Équipe')
@@ -70,8 +71,8 @@ describe('onglet Incréments du programme', () => {
     expect(text).toContain('Les points restent par équipe : ils ne s’additionnent pas.')
     const buttons = [...shown.container.querySelectorAll('button')].map((b) => b.textContent)
     expect(buttons).toContain('Planifier un incrément')
-    // Jamais de nom de méthode commerciale dans l'écran
-    expect(text).not.toMatch(/SAFe|\bPI\b|\bART\b/)
+    // Jamais de nom de méthode commerciale dans l'écran ; « PI-1 » est le code de l'incrément (1.2.1)
+    expect(text).not.toMatch(/SAFe|\bPI\b(?!-\d)|\bART\b/)
   })
 
   it('au téléphone : une carte par équipe, trois itérations, l’alerte gardée visible', async () => {

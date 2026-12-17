@@ -591,4 +591,9 @@ CODES: dict[str, str] = {
     "Ce nom Windows est déjà celui d'un autre membre": "network_folder.name_taken",
     "Le type d'intervention ne se saisit qu'un jour non travaillé": "timesheet.kind_working_day",
     "Un prestataire saisit une intervention, pas une astreinte ni des heures supplémentaires": "timesheet.vendor_kind",
+    "Fichier Excel illisible : enregistrez-le au format .xlsx": "import.unreadable_excel",
+    "Fichier trop lourd : 5 Mo au plus": "import.file_too_heavy",
+    "Classeur trop volumineux une fois ouvert": "budget_import.workbook_too_large",
+    "Aucune feuille « Lignes », « Commandes » ou « Factures » : partez du modèle": "budget_import.no_sheet",
+    "Fichier trop long : 5 000 lignes au plus": "budget_import.too_long",
 }

@@ -4,6 +4,7 @@ import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { api, type CrossRisk, type MapData, type MapProject } from '../../api'
 import { WeatherIcon, weatherLabel } from '../../components/WeatherIcon'
 import { Badge, Kbd } from '../../components/ui/Badge'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { Card, cardBox } from '../../components/ui/Card'
 import { Segmented } from '../../components/ui/Tabs'
 import { ToggleButton } from '../../components/ui/ToggleButton'
@@ -454,11 +455,11 @@ function MapView({ data }: { data: MapData }) {
             {i > 0 && <span className="text-muted">›</span>}
             {i < trail.length - 1 ? (
               <button type="button" onClick={() => goTo(i)} className="rounded px-1 text-accent hover:underline">
-                {n.name}
+                <CodeMark code={n.code} />{n.name}
               </button>
             ) : (
               <span className="px-1 font-semibold" aria-current="location">
-                {n.name}
+                <CodeMark code={n.code} />{n.name}
               </span>
             )}
           </span>
@@ -555,12 +556,11 @@ function MapView({ data }: { data: MapData }) {
           {/* Les projets en grosse mer, nommés (audit visuel, choix D) : seulement ceux que la personne peut lire */}
           {!leafProject && roughList.length > 0 && (
             <Card className="p-4">
-              <h2 className="m-0 flex items-baseline gap-2 text-[length:var(--sl-panel-title)] font-display-style">{tr('En grosse mer')}{' '}<span className="font-data text-[length:var(--sl-text-min)] font-normal text-muted">{roughList.length}</span>
-              </h2>
+              <h2 className="m-0 flex items-baseline gap-2 text-[length:var(--sl-panel-title)] font-display-style">{tr('En grosse mer')}{' '}<span className="font-data text-[length:var(--sl-text-min)] font-normal text-muted">{roughList.length}</span></h2>
               <ul className="m-0 mt-2 list-none p-0">
                 {roughList.slice(0, 5).map((p) => (
                   <li key={p.id} className="flex items-baseline justify-between gap-2 border-t border-line py-2 first:border-t-0">
-                    <a href={projectPath(p.id)} className="min-w-0 text-ink no-underline hover:underline">{p.name}</a>
+                    <a href={projectPath(p.id)} className="min-w-0 text-ink no-underline hover:underline"><CodeMark code={p.code} />{p.name}</a>
                     {p.protected_risk && <span className="shrink-0 text-[length:var(--sl-text-small)] text-rough">{tr('◆ date protégée')}</span>}
                   </li>
                 ))}
@@ -649,7 +649,7 @@ function TileView({
       style={{ left: tile.x, top: tile.y, width: tile.w, height: tile.h }}
     >
       {tile.w > 44 && tile.h > 26 && (
-        <span className={cn('line-clamp-2 font-semibold leading-tight', !roomy && 'text-[length:var(--sl-text-min)]')}>{n.name}</span>
+        <span className={cn('line-clamp-2 font-semibold leading-tight', !roomy && 'text-[length:var(--sl-text-min)]')}>{roomy && <CodeMark code={n.code} />}{n.name}</span>
       )}
       {roomy && side !== null && (
         <>
@@ -848,7 +848,7 @@ function Explanation({
                 className="flex w-full flex-col gap-1 rounded-ui-sm px-2 py-1.5 text-left hover:bg-sunken"
               >
                 <span className="flex w-full justify-between gap-2">
-                  <span className="truncate" title={c.name}>{c.name}</span>
+                  <span className="min-w-0 truncate" title={c.name}><CodeMark code={c.code} />{c.name}</span>
                   <span className="shrink-0 font-data text-muted">{c.value}</span>
                 </span>
                 <span className="h-1 w-full overflow-hidden rounded-full bg-sunken">
@@ -904,7 +904,7 @@ function TableView({
               <tr key={c.key} className={cn('border-b border-line last:border-0', !lit && 'opacity-40')}>
                 <td className="px-4 py-2.5">
                   <button type="button" onClick={() => onOpen(c)} className="text-left font-semibold text-accent hover:underline">
-                    {c.name}
+                    <CodeMark code={c.code} />{c.name}
                   </button>
                 </td>
                 <td className="px-3 py-2.5 font-data">{ind.count}</td>
@@ -992,7 +992,7 @@ function ProjectFocus({ project }: { project: MapProject }) {
                 >
                   <span className="flex items-center gap-2">
                     <span className={cn(m.done ? 'text-calm' : m.late ? 'text-rough' : 'text-muted')}>◆</span>
-                    {m.name}
+                    <CodeMark code={m.code} />{m.name}
                     {m.protected && <Badge tone={m.late ? 'rough' : 'neutral'}>{m.late ? tr('Menacé') : tr('Protégé')}</Badge>}
                   </span>
                   <span className="font-data text-muted">{day(m.planned_date)}</span>

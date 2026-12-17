@@ -8,13 +8,23 @@ from sqlalchemy import delete, func, select
 from app.core.codes import format_code, parse_code
 from app.models import (
     Action,
+    ArbitrationRequest,
+    Benefit,
+    Committee,
+    Contract,
     CrossRisk,
     Decision,
     Epic,
     Feature,
+    Invoice,
+    Meeting,
+    Portfolio,
+    ProgramIncrement,
     Project,
+    PurchaseOrder,
     Request,
     Risk,
+    Sprint,
     Story,
     Task,
     TaskKind,
@@ -24,6 +34,13 @@ from app.models import (
 from app.projects import trash
 
 NUMBERED = (Project, Task, Story, Epic, Feature, Risk, CrossRisk, Decision, Action, Request)
+#: Tous les objets cités (1.2.1) ; commande et facture ont leur numéro dans `code_number`
+NUMBERED += (Portfolio, Benefit, Committee, Meeting, ArbitrationRequest, Sprint, ProgramIncrement)
+NUMBERED += (Contract, PurchaseOrder, Invoice)
+
+
+def _num(model):
+    return getattr(model, getattr(model, "__code_attr__", "number"))
 
 
 def test_format_and_parse():
@@ -37,12 +54,24 @@ def test_format_and_parse():
     assert parse_code("T12") == ("task", 12)
     for text in ("", "P-", "X-12", "P-0", "P-12a", "Portail", "12"):
         assert parse_code(text) is None, text
+    # Préfixes de la 1.2.1 : deux lettres reconnues avant une (PF avant P, DA avant D…)
+    assert format_code("arbitration", 7) == "DA-7"
+    assert parse_code("pf-3") == ("portfolio", 3)
+    assert parse_code("PI 2") == ("increment", 2)
+    assert parse_code("da-7") == ("arbitration", 7)
+    assert parse_code("bc-31") == ("purchase_order", 31)
+    assert parse_code("B-12") == ("benefit", 12)
+    assert parse_code("fa58") == ("invoice", 58)
+    assert parse_code("SE-14") == ("meeting", 14)
+    assert parse_code("CO-2") == ("committee", 2)
+    assert parse_code("sp-5") == ("sprint", 5)
+    assert parse_code("M-4") == ("contract", 4)
 
 
 def test_demo_objects_are_numbered_per_tenant(db):
     with db() as session:
         for model in NUMBERED:
-            rows = session.execute(select(model.tenant_id, model.number)).all()
+            rows = session.execute(select(model.tenant_id, _num(model))).all()
             assert all(n is not None and n > 0 for _, n in rows), model.__name__
             assert len(set(rows)) == len(rows), model.__name__
         assert session.scalar(select(func.count()).select_from(Project))
@@ -54,7 +83,7 @@ def test_demo_objects_are_numbered_per_tenant(db):
         for counter in session.scalars(select(TenantCounter)):
             models = [m for m in NUMBERED if m.__code_kind__ == counter.kind]
             top = max(
-                session.scalar(select(func.max(m.number)).where(m.tenant_id == counter.tenant_id))
+                session.scalar(select(func.max(_num(m))).where(m.tenant_id == counter.tenant_id))
                 or 0
                 for m in models
             )

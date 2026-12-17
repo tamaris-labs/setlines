@@ -17,6 +17,7 @@ import { tr } from '../../lib/i18n'
 import { projectPath } from '../../lib/router'
 import { ApCp, apAction, opensAp, showsAp } from './BudgetAp'
 import { ImportDialog, importActions } from './BudgetImport'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 export function ProgrammeBudgetPanel({ projectId, projectName = '' }: { projectId: string; projectName?: string }) {
   const qc = useQueryClient()
@@ -92,7 +93,7 @@ export function ProgrammeBudgetPanel({ projectId, projectName = '' }: { projectI
             {b.projects.map((p) => (
               <tr key={p.id} className="border-t border-line">
                 <td className="px-5 py-1.5 font-body">
-                  <a href={`${projectPath(p.id)}?onglet=budget`}>{p.name}</a>
+                  <a href={`${projectPath(p.id)}?onglet=budget`}><CodeMark code={p.code} />{p.name}</a>
                 </td>
                 <td className={cell}>{euros(p.planned)}</td>
                 <td className={cell}>{euros(p.committed)}</td>

@@ -42,6 +42,8 @@ LABELS = {
 
 class Item(BaseModel):
     id: uuid.UUID
+    #: Code lisible (PF-3) : portefeuille seulement (1.2.1)
+    code: str | None = None
     name: str
     parent_id: uuid.UUID | None = None  # direction parente, thème parent
     org_unit_id: uuid.UUID | None = None  # portefeuille et équipe
@@ -112,6 +114,7 @@ def usage(ctx: Context, model, item_id: uuid.UUID) -> int:
 def item_of(ctx: Context, kind: str, row) -> Item:
     return Item(
         id=row.id,
+        code=getattr(row, "code", None),
         name=row.name,
         parent_id=getattr(row, "parent_id", None),
         org_unit_id=getattr(row, "org_unit_id", None),

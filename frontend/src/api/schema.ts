@@ -11425,6 +11425,8 @@ export interface components {
         AgendaEvent: {
             /** All Day */
             all_day: boolean;
+            /** Code */
+            code: string | null;
             /** Done */
             done: boolean;
             /** End */
@@ -11441,6 +11443,8 @@ export interface components {
             mine: boolean;
             /** Project */
             project: string | null;
+            /** Project Code */
+            project_code: string | null;
             /** Project Id */
             project_id: string | null;
             /** Protected */
@@ -11967,6 +11971,8 @@ export interface components {
             };
             /** Task */
             task: string;
+            /** Task Code */
+            task_code: string | null;
         };
         /** ApprovalOut */
         ApprovalOut: {
@@ -11988,6 +11994,8 @@ export interface components {
             person: string;
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -12060,6 +12068,8 @@ export interface components {
             can_withdraw: boolean;
             /** Chosen */
             chosen: number | null;
+            /** Code */
+            code: string | null;
             /**
              * Created At
              * Format: date-time
@@ -12093,6 +12103,8 @@ export interface components {
             options: components["schemas"]["OptionOut"][];
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -12337,6 +12349,8 @@ export interface components {
          * @description Action RIDA ouverte et échue, telle que l'onglet Gouvernance la montre.
          */
         AttentionAction: {
+            /** Code */
+            code: string | null;
             /**
              * Due Date
              * Format: date
@@ -12359,6 +12373,8 @@ export interface components {
          * @description Arbitrage en attente de réponse sur le projet.
          */
         AttentionArbitration: {
+            /** Code */
+            code: string | null;
             /**
              * Due Date
              * Format: date
@@ -12608,6 +12624,8 @@ export interface components {
             annual_value_actual: number | null;
             /** Baseline */
             baseline: number | null;
+            /** Code */
+            code: string | null;
             /** Comment */
             comment: string | null;
             /**
@@ -12686,6 +12704,8 @@ export interface components {
             measured_projects: number;
             /** To Measure */
             to_measure: {
+                /** Code */
+                code: string | null;
                 /**
                  * Id
                  * Format: uuid
@@ -12727,6 +12747,8 @@ export interface components {
         };
         /** BoardFeatureOut */
         BoardFeatureOut: {
+            /** Code */
+            code: string | null;
             /**
              * Id
              * Format: uuid
@@ -13206,6 +13228,8 @@ export interface components {
             attention: components["schemas"]["ProjectAttention"];
             /** Can See Risks */
             can_see_risks: boolean;
+            /** Code */
+            code: string | null;
             /**
              * Id
              * Format: uuid
@@ -13255,10 +13279,27 @@ export interface components {
             kind: string;
             /** Project */
             project: string | null;
+            /** Project Code */
+            project_code: string | null;
             /** Title */
             title: string;
             /** Url */
             url: string;
+        };
+        /**
+         * CodedRef
+         * @description Objet cité avec son code lisible (1.2.1, codes partout).
+         */
+        CodedRef: {
+            /** Code */
+            code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** ColumnOut */
         ColumnOut: {
@@ -13352,6 +13393,8 @@ export interface components {
             closed: boolean;
             /** Closed At */
             closed_at: string | null;
+            /** Code */
+            code: string | null;
             compliance: components["schemas"]["CommitteeCompliance"] | null;
             /**
              * Decisions
@@ -13403,6 +13446,8 @@ export interface components {
         CommitteeRow: {
             /** Closed */
             closed: boolean;
+            /** Code */
+            code: string | null;
             /**
              * Held On
              * Format: date
@@ -14256,6 +14301,8 @@ export interface components {
         };
         /** DemandProject */
         DemandProject: {
+            /** Code */
+            code: string | null;
             /** Cost */
             cost: number | null;
             /** Days */
@@ -14642,6 +14689,8 @@ export interface components {
         ExchangeOut: {
             /** Can Write */
             can_write: boolean;
+            /** Code */
+            code: string | null;
             /** Excerpt */
             excerpt: string | null;
             /** Kind */
@@ -14654,6 +14703,8 @@ export interface components {
             link: string;
             /** Messages */
             messages: number;
+            /** Project Code */
+            project_code: string | null;
             /** Project Id */
             project_id: string | null;
             /** Project Name */
@@ -14924,6 +14975,8 @@ export interface components {
          * @description Feature proposée dans la fiche d'une story (Agile à l'échelle, 0.6.7).
          */
         FeatureRef: {
+            /** Code */
+            code: string | null;
             /** Enabler */
             enabler: boolean;
             /**
@@ -14936,6 +14989,8 @@ export interface components {
         };
         /** FeatureStoryOut */
         FeatureStoryOut: {
+            /** Code */
+            code: string | null;
             /**
              * Id
              * Format: uuid
@@ -15721,6 +15776,8 @@ export interface components {
         IncrementOut: {
             /** Closed At */
             closed_at: string | null;
+            /** Code */
+            code: string | null;
             /**
              * End Date
              * Format: date
@@ -15772,6 +15829,8 @@ export interface components {
         InvoiceOut: {
             /** Amount */
             amount: number;
+            /** Code */
+            code: string | null;
             /** External Ref */
             external_ref: string | null;
             /**
@@ -15815,6 +15874,8 @@ export interface components {
         Item: {
             /** Capacity Source */
             capacity_source: ("flat" | "people") | null;
+            /** Code */
+            code: string | null;
             /** Color */
             color: string | null;
             /** Fiscal Year */
@@ -16195,6 +16256,8 @@ export interface components {
         };
         /** LinkedProject */
         LinkedProject: {
+            /** Code */
+            code: string | null;
             /** End Date */
             end_date: string | null;
             /**
@@ -16723,6 +16786,8 @@ export interface components {
             budget_planned: number | null;
             /** Budget Spent */
             budget_spent: number | null;
+            /** Code */
+            code: string | null;
             /** Delta Weeks */
             delta_weeks: number | null;
             /** Effort Left */
@@ -16964,6 +17029,8 @@ export interface components {
             closed_at: string | null;
             /** Closed By */
             closed_by: string | null;
+            /** Code */
+            code: string | null;
             /** Decisions */
             decisions: number;
             /** Decisions List */
@@ -16986,6 +17053,8 @@ export interface components {
             participants: components["schemas"]["ParticipantOut"][];
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -17027,6 +17096,8 @@ export interface components {
         MeetingRow: {
             /** Actions */
             actions: number;
+            /** Code */
+            code: string | null;
             /** Decisions */
             decisions: number;
             /**
@@ -17039,6 +17110,8 @@ export interface components {
             kind_label: string;
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -17206,6 +17279,8 @@ export interface components {
             people: string[];
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -17355,6 +17430,8 @@ export interface components {
          * @description Phase, tâche ou jalon d'un projet, tel que la vue le dessine.
          */
         MultiItem: {
+            /** Code */
+            code: string | null;
             /**
              * Done
              * @default false
@@ -17437,6 +17514,8 @@ export interface components {
              * @default false
              */
             can_edit: boolean;
+            /** Code */
+            code: string | null;
             /** End Date */
             end_date: string | null;
             /**
@@ -17651,6 +17730,8 @@ export interface components {
             kind: string;
             /** Link */
             link: string | null;
+            /** Project Code */
+            project_code: string | null;
             /** Project Id */
             project_id: string | null;
             /** Project Name */
@@ -17988,6 +18069,8 @@ export interface components {
             amount: number;
             /** Budget Line Id */
             budget_line_id: string | null;
+            /** Code */
+            code: string | null;
             /** Committed */
             committed: number;
             /** Company */
@@ -18447,8 +18530,12 @@ export interface components {
             dependencies: {
                 /** After */
                 after: string;
+                /** After Code */
+                after_code?: string | null;
                 /** Project */
                 project: string;
+                /** Project Code */
+                project_code?: string | null;
                 /**
                  * Reason
                  * @enum {string}
@@ -19007,6 +19094,8 @@ export interface components {
         };
         /** PortfolioProjectOut */
         PortfolioProjectOut: {
+            /** Code */
+            code: string | null;
             /** Gate */
             gate: ("launch" | "closeout") | null;
             /**
@@ -19028,6 +19117,8 @@ export interface components {
         };
         /** PortfolioRef */
         PortfolioRef: {
+            /** Code */
+            code: string | null;
             /**
              * Id
              * Format: uuid
@@ -19067,6 +19158,8 @@ export interface components {
             probability: number;
             /** Project */
             project: string | null;
+            /** Project Code */
+            project_code: string | null;
             /** Project Id */
             project_id: string | null;
             /**
@@ -19331,7 +19424,7 @@ export interface components {
         /** ProgrammeBenefit */
         ProgrammeBenefit: {
             benefit: components["schemas"]["BenefitOut"];
-            project: components["schemas"]["NamedRef"];
+            project: components["schemas"]["CodedRef"];
         };
         /**
          * ProgrammeBenefits
@@ -19951,6 +20044,8 @@ export interface components {
         ProjectQuality: {
             /** Can Edit */
             can_edit: boolean;
+            /** Code */
+            code: string | null;
             /** Findings */
             findings: components["schemas"]["FindingOut"][];
             /**
@@ -20079,6 +20174,8 @@ export interface components {
             spent_days: number;
             /** Task */
             task: string;
+            /** Task Code */
+            task_code: string | null;
             /**
              * Task Id
              * Format: uuid
@@ -20087,6 +20184,8 @@ export interface components {
         };
         /** ProjectWeeks */
         ProjectWeeks: {
+            /** Code */
+            code: string | null;
             /** Name */
             name: string;
             /** Project Id */
@@ -20868,6 +20967,8 @@ export interface components {
             link_id: string | null;
             /** Project */
             project: string | null;
+            /** Project Code */
+            project_code: string | null;
             /** Title */
             title: string;
             /** Url */
@@ -20941,6 +21042,8 @@ export interface components {
         };
         /** ReplayRow */
         ReplayRow: {
+            /** Code */
+            code: string | null;
             /** Gap Weeks */
             gap_weeks: number | null;
             /** Id */
@@ -21844,6 +21947,8 @@ export interface components {
         RoiRow: {
             /** Annual Gain */
             annual_gain: number;
+            /** Code */
+            code: string | null;
             /** Cost Planned */
             cost_planned: number;
             /**
@@ -22410,6 +22515,8 @@ export interface components {
         };
         /** SiteProject */
         SiteProject: {
+            /** Code */
+            code: string | null;
             /** Icon */
             icon: string | null;
             /**
@@ -22691,6 +22798,8 @@ export interface components {
             carried_count: number | null;
             /** Carried To Id */
             carried_to_id: string | null;
+            /** Code */
+            code: string | null;
             /** Committed Points */
             committed_points: number | null;
             /** Done Points */
@@ -23132,6 +23241,8 @@ export interface components {
         StoryStatus: "todo" | "doing" | "done";
         /** SubBudget */
         SubBudget: {
+            /** Code */
+            code: string | null;
             /** Committed */
             committed: number;
             /**
@@ -23321,6 +23432,8 @@ export interface components {
             id: string;
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -23732,6 +23845,8 @@ export interface components {
              * @default []
              */
             cells: components["schemas"]["CellOut"][];
+            /** Code */
+            code: string | null;
             /** Flow Doing */
             flow_doing: number | null;
             /** Flow Done */
@@ -24196,6 +24311,8 @@ export interface components {
          * @description Un sous-projet sur la frise de son programme (0.1.16, #381).
          */
         TimelineRow: {
+            /** Code */
+            code: string | null;
             /** End Date */
             end_date: string | null;
             /**
@@ -24290,6 +24407,8 @@ export interface components {
         };
         /** TrashOut */
         TrashOut: {
+            /** Code */
+            code: string | null;
             /** Count */
             count: number;
             /**
@@ -24691,6 +24810,8 @@ export interface components {
         };
         /** WeekDecision */
         WeekDecision: {
+            /** Code */
+            code: string | null;
             /**
              * Due Date
              * Format: date
@@ -24707,6 +24828,8 @@ export interface components {
             mine: boolean;
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -24763,6 +24886,8 @@ export interface components {
              * @enum {string}
              */
             change: "worse" | "better" | "same";
+            /** Code */
+            code: string | null;
             /**
              * Id
              * Format: uuid
@@ -24818,6 +24943,8 @@ export interface components {
             };
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -24827,6 +24954,8 @@ export interface components {
             required: boolean;
             /** Task */
             task: string;
+            /** Task Code */
+            task_code: string | null;
             /**
              * Task Id
              * Format: uuid
@@ -24842,6 +24971,8 @@ export interface components {
         WeekState: {
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -24918,6 +25049,8 @@ export interface components {
             can_plan: boolean;
             /** Can Update */
             can_update: boolean;
+            /** Code */
+            code: string | null;
             /** Due */
             due: string | null;
             /**
@@ -24945,6 +25078,8 @@ export interface components {
             progress: number | null;
             /** Project */
             project: string;
+            /** Project Code */
+            project_code: string | null;
             /**
              * Project Id
              * Format: uuid
@@ -24965,6 +25100,8 @@ export interface components {
             assignee_id: string | null;
             /** Assignee Name */
             assignee_name: string | null;
+            /** Code */
+            code: string | null;
             /** Estimate Hours */
             estimate_hours: number | null;
             /**

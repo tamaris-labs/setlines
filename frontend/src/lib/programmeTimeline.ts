@@ -9,6 +9,7 @@ export interface TimelineMilestone {
 
 export interface TimelineRow {
   id: string
+  code?: string | null
   name: string
   kind: string
   status: string

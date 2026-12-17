@@ -6,6 +6,7 @@
 import { api, type PlanView } from '../api'
 import { download, pagesToPdf, printPalette } from './download'
 import { escapeXml, fileName, type Palette } from './exports'
+import { coded } from './codes'
 import { approxDate, confidenceLabel, cycleReviewLabel, cycleStart, review, reviewSentence, sectionLabel, shortAmount, span, yearSpans, type Column, type PlanRow, type Section } from './plan'
 import { tr } from './i18n'
 import { pro } from './extensions'
@@ -30,7 +31,7 @@ export function pages(list: Section[], totals: Record<number, number> | null, se
       lines.push({ kind: 'group', label: g.name })
       for (const r of g.rows) {
         const when = r.start && r.end ? `${approxDate(r.start, today)} → ${approxDate(r.end, today)}` : tr('dates à fixer')
-        lines.push({ kind: 'row', label: r.name, note: `${when} · ${confidenceLabel[r.confidence]}`, row: r, budget: r.budget })
+        lines.push({ kind: 'row', label: coded(r), note: `${when} · ${confidenceLabel[r.confidence]}`, row: r, budget: r.budget })
       }
     }
   }

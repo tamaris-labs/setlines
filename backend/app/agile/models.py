@@ -40,13 +40,17 @@ class SprintStatus(enum.StrEnum):
     closed = "closed"
 
 
-class Sprint(Base):
+class Sprint(Coded, Base):
     """Sprint daté d'un projet agile, ou Inter-sprint (accalmie entre deux séries)."""
 
     __tablename__ = "sprint"
+    __table_args__ = (UniqueConstraint("tenant_id", "number", name="uq_sprint_number"),)
+    __code_kind__ = "sprint"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     project_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("project.id", ondelete="CASCADE"), index=True
     )
@@ -83,14 +87,18 @@ class Sprint(Base):
     retro_summary: Mapped[str | None] = mapped_column(Text)
 
 
-class ProgramIncrement(Base):
+class ProgramIncrement(Coded, Base):
     """Incrément d'un programme à l'échelle (0.6.6) : une période datée, découpée en itérations
     par la cadence du programme (`app/agile/cadence.py`)."""
 
     __tablename__ = "program_increment"
+    __table_args__ = (UniqueConstraint("tenant_id", "number", name="uq_program_increment_number"),)
+    __code_kind__ = "increment"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     project_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("project.id", ondelete="CASCADE"), index=True
     )
@@ -219,18 +227,25 @@ class Epic(Coded, Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
-class WorkItem(Base):
+class WorkItem(Coded, Base):
     """Tâche d'une story (Scrum) ou sous-tâche d'une carte ou d'une tâche (Kanban, cycle en V).
 
     Un seul objet pour une seule façon de créer, quelle que soit la méthode (lot BB) : rattaché
     soit à une story, soit à une tâche du planning ; `parent_id` en fait une sous-tâche. Ces
     éléments ne sont pas planifiés : le Gantt montre stories, cartes et tâches, pas eux.
+
+    Code T- dans la suite des tâches du planning (1.2.1, propriétaire, 17/12 : « code T- pour les
+    tâches de story ») : un même compteur, donc jamais deux T-45 dans une organisation.
     """
 
     __tablename__ = "work_item"
+    __table_args__ = (UniqueConstraint("tenant_id", "number", name="uq_work_item_number"),)
+    __code_kind__ = "task"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible, donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     project_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("project.id", ondelete="CASCADE"), index=True
     )

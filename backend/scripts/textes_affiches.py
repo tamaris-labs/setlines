@@ -3,7 +3,8 @@
     python3 scripts/textes_affiches.py [sortie.json]
 
 Articles d'aide, premiers pas, et messages fixes des erreurs (`HTTPException(..., "texte")`, et
-les refus communs de `app/core/refusals.py` : `invalid("texte")`, `not_found("Projet")`…).
+les refus communs de `app/core/refusals.py` : `invalid("texte")`, `not_found("Projet")`…,
+et les erreurs de lecture d'un fichier d'import, `ReadError("texte")`).
 L'interface les traduit par son dictionnaire `frontend/src/lib/locales/en-server.ts` ;
 `tests/test_textes_affiches.py` vérifie qu'aucun n'y manque.
 """
@@ -57,6 +58,8 @@ REFUSALS = {
     "conflict": "{}",
     "invalid": "{}",
     "not_found": "{} introuvable",
+    # Fichier d'import illisible, montré tel quel (`app/budget/import_read.py`, 1.2.1)
+    "ReadError": "{}",
 }
 
 

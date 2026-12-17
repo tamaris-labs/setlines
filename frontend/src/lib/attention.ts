@@ -20,7 +20,11 @@ export interface HandleItem {
   tone: 'rough' | 'swell'
   /** Ligne rangée (revue du design, 0.1.18, règle 5) : un titre, deux précisions au plus, une date proche */
   title: string
+  /** Code de l'objet cité (règle des codes courts, 1.2.1) : actions, arbitrages, jalons et risques */
+  code?: string | null
   meta: string[]
+  /** Sous-projet d'un programme d'où vient la ligne, avec son code (1.2.1) */
+  project?: { code?: string | null; name: string }
   when?: string
   /** Attend une décision : « Décider » sur place */
   decide?: boolean
@@ -93,7 +97,7 @@ export function toHandle(p: ProjectDetail, browserToday: string): HandleItem[] {
     browserToday,
   )
   const below = (p.children_attention ?? []).flatMap((c) =>
-    handleOf(ofChild(c), browserToday).map((i) => ({ ...i, key: `${c.id}${i.key}`, meta: [...i.meta.slice(0, 1), c.name] })),
+    handleOf(ofChild(c), browserToday).map((i) => ({ ...i, key: `${c.id}${i.key}`, meta: i.meta.slice(0, 1), project: { code: c.code, name: c.name } })),
   )
   // Les retards d'abord, puis l'ordre des projets
   return [...own, ...below.filter((i) => i.late), ...below.filter((i) => !i.late)]
@@ -116,6 +120,7 @@ function handleOf(p: Handled, browserToday: string): HandleItem[] {
       link: tr('Gouvernance › Actions'),
       tone: 'rough',
       title: a.text,
+      code: a.code,
       meta: [a.owner ?? tr('sans porteur')],
       when: day(a.due_date, false),
       late: true,
@@ -129,6 +134,7 @@ function handleOf(p: Handled, browserToday: string): HandleItem[] {
       link: tr('Gouvernance › Arbitrages'),
       tone: r.late ? 'rough' : 'swell',
       title: plainText(r.question),
+      code: r.code,
       meta: [r.recipient],
       when: day(r.due_date, false),
       decide: true,
@@ -144,6 +150,7 @@ function handleOf(p: Handled, browserToday: string): HandleItem[] {
         link: tr('Planning'),
         tone: 'rough',
         title: m.name,
+        code: m.code,
         meta: [],
         when: day(m.overdue ? m.planned_date : m.due_date, false),
         late: true,
@@ -161,6 +168,7 @@ function handleOf(p: Handled, browserToday: string): HandleItem[] {
         link: tr('Gouvernance › Risques'),
         tone: why === 'critical' ? 'rough' : 'swell',
         title: r.label,
+        code: r.code,
         meta: [tr('criticité {criticality}', { criticality: r.criticality }), r.owner?.name ?? tr('sans porteur')],
         when: actionOverdue(r, today) ? day(r.due_date as string, false) : undefined,
         late: actionOverdue(r, today),

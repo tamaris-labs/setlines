@@ -76,6 +76,8 @@ class RelatedRef(BaseModel):
     code: str | None = None
     #: Projet de l'objet ; vide pour une demande sans projet
     project: str | None = None
+    #: Son code (P-12, 1.2.1), aux mêmes conditions
+    project_code: str | None = None
     #: Adresse de l'objet dans l'application (E33)
     url: str
     #: La personne peut retirer ce lien
@@ -104,15 +106,24 @@ class _Seen:
     writable: bool
 
 
-def _project_name(ctx: Context, project_id: uuid.UUID | None) -> str | None:
+def _project_seen(ctx: Context, project_id: uuid.UUID | None) -> Project | None:
     if project_id is None:
         return None
     # Le nom d'un projet que la personne ne lit pas reste caché (N26, A6 : demande devenue
-    # projet avant que son demandeur n'en lise les projets)
+    # projet avant que son demandeur n'en lise les projets), son code aussi (1.2.1)
     if not ctx.access(project_id).can_read:
         return None
-    p = ctx.session.get(Project, project_id)
+    return ctx.session.get(Project, project_id)
+
+
+def _project_name(ctx: Context, project_id: uuid.UUID | None) -> str | None:
+    p = _project_seen(ctx, project_id)
     return p.name if p else None
+
+
+def _project_code(ctx: Context, project_id: uuid.UUID | None) -> str | None:
+    p = _project_seen(ctx, project_id)
+    return p.code if p else None
 
 
 def _resolve(ctx: Context, kind: str, oid: uuid.UUID) -> _Seen | None:
@@ -132,6 +143,7 @@ def _resolve(ctx: Context, kind: str, oid: uuid.UUID) -> _Seen | None:
             title=f"{obj.code} {obj.title}",
             code=obj.code,
             project=_project_name(ctx, obj.project_id),
+            project_code=_project_code(ctx, obj.project_id),
             url=links.request(obj.id),
         )
         return _Seen(ref, can_edit_request(ctx, obj) or obj.requester_id == ctx.user.id)
@@ -157,6 +169,7 @@ def _resolve(ctx: Context, kind: str, oid: uuid.UUID) -> _Seen | None:
         title=title[:200],
         code=obj.code,
         project=_project_name(ctx, pid),
+        project_code=_project_code(ctx, pid),
         url=url,
     )
     return _Seen(ref, access.can_edit or access.can_update_progress)

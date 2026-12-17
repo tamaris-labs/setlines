@@ -106,8 +106,10 @@
   --sl-target-min: 24px;
   --sl-check-min: 16px;
   /* Codes courts en liste (1.2.0) : colonne de largeur fixe, « P-9 » aligné sur « DC-123 »
-     (4,2ch à la maquette, élargi aux relectures : un code de cinq ou six signes dépassait) */
-  --sl-code-width: 6ch;
+     (4,2ch à la maquette, élargi aux relectures : un code de cinq ou six signes dépassait ;
+     ramené à 5ch en 1.2.1, ergonome et direction artistique : 6ch laissait un blanc devant les
+     noms, au téléphone surtout ; un code plus long élargit sa colonne, il ne se coupe pas) */
+  --sl-code-width: 5ch;
   /* Ombre d'une carte au repos du Kanban (1.2.0 : sortie du composant, jetons seulement) */
   --sl-shadow-rest: 0 1px 2px rgb(0 0 0 / 0.04);
   /* Fondu d'une rangée qui défile (0.3.0, lot 1) */

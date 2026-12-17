@@ -36,6 +36,7 @@ from sqlalchemy import and_, exists, func, or_, select
 from app.arbitrage.arbitrage import add_months, can_simulate, can_validate, simulate
 from app.core import signals
 from app.core.auth import Context, Ctx
+from app.core.codes import format_code
 from app.core.holidays import WorkCalendar, work_calendar
 from app.models import (
     Absence,
@@ -101,6 +102,8 @@ class PersonWeeks(BaseModel):
 class ProjectWeeks(BaseModel):
     #: Projet nommé ; vide pour « Autres engagements »
     project_id: uuid.UUID | None
+    #: Code du projet nommé (1.2.1)
+    code: str | None = None
     name: str
     weeks: list[float]
 
@@ -582,18 +585,25 @@ def person_detail(
         row_ = shown.setdefault(key, [0.0] * n)
         for k, v in enumerate(values):
             row_[k] = round(row_[k] + v, 1)
-    names = (
-        dict(
-            ctx.session.execute(
-                select(Project.id, Project.name).where(Project.id.in_([p for p in shown if p]))
-            ).all()
-        )
+    found = (
+        ctx.session.execute(
+            select(Project.id, Project.name, Project.number).where(
+                Project.id.in_([p for p in shown if p])
+            )
+        ).all()
         if any(shown)
-        else {}
+        else []
     )
+    names = {pid: name for pid, name, _ in found}
+    codes = {pid: format_code("project", number) for pid, _, number in found}
     projects = sorted(
         (
-            ProjectWeeks(project_id=pid, name=names.get(pid, OTHERS) if pid else OTHERS, weeks=v)
+            ProjectWeeks(
+                project_id=pid,
+                code=codes.get(pid) if pid else None,
+                name=names.get(pid, OTHERS) if pid else OTHERS,
+                weeks=v,
+            )
             for pid, v in shown.items()
             if any(x > 0 for x in v)
         ),

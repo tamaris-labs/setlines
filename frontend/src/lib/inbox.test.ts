@@ -13,6 +13,7 @@ const n = (id: string, created_at: string, project: string | null, read = false)
   created_at,
   read,
   project_id: project ? `id-${project}` : null,
+  project_code: project ? `P-${project}` : null,
   project_name: project,
 })
 
@@ -32,6 +33,8 @@ describe('« À traiter » au téléphone, groupé par projet', () => {
       ['Voirie', ['f'], 0, false],
       [NO_PROJECT, ['a'], 1, true],
     ])
+    // Le code du projet passe à l'en-tête du groupe (règle des codes courts, 1.2.1)
+    expect(groups.map((g) => g.code)).toEqual(['P-M365', 'P-Portail', 'P-Voirie', undefined])
   })
 
   it('un projet sans nom lisible (confidentiel, devenu invisible) va avec « Sans projet », sans être nommé', () => {

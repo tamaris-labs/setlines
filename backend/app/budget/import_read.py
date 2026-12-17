@@ -157,7 +157,8 @@ def _sheet(kind: str, ws, wf, already: int) -> list[Row]:
         if all(blank(v) for v in cells.values()):
             continue
         if already + len(out) >= MAX_ROWS:
-            raise ReadError(f"Fichier trop long : {MAX_ROWS} lignes au plus")
+            # Texte fixe, traduit par l'interface (1.2.1) : MAX_ROWS = 5000
+            raise ReadError("Fichier trop long : 5 000 lignes au plus")
         percent = {k for k, i in cols.items() if i < len(raw) and is_percent(_format(raw[i]))}
         r = Row(kind, number, cells, percent=percent)
         for k, i in cols.items():

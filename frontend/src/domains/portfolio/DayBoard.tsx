@@ -3,6 +3,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 
 import { api, type ArbitrationItem, type Dashboard, type MapProject, type Weather, type WorkItem } from '../../api'
 import { cn } from '../../lib/cn'
+import { coded } from '../../lib/codes'
 import { ErrorNotice } from '../../components/ui/ErrorNotice'
 import { ToggleButton } from '../../components/ui/ToggleButton'
 import { feedCounts, sixWeeks, type FeedItem, type FeedKind, type SixWeeks } from '../../lib/dayFeed'
@@ -13,6 +14,7 @@ import { firstArrival } from '../../lib/motion'
 import { inProgress } from '../../lib/portfolioCount'
 import { projectPath } from '../../lib/router'
 import { linkButton, Button } from '../../components/ui/Button'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { WeatherIcon, weatherLabel } from '../../components/WeatherIcon'
 
 /** Section d'un bloc du tableau de bord : un titre, son nombre, un filet fin. */
@@ -147,11 +149,11 @@ export function DayFeed({
                 {/* Le titre ouvre l'élément : au téléphone, il remplace les boutons « Ouvrir » */}
                 {go ? (
                   <button type="button" onClick={go} className="sl-row-title bg-transparent p-0 text-left text-ink hover:underline">
-                    {i.title}
+                    <CodeMark code={i.code} />{i.title}
                   </button>
                 ) : (
                   <a href={i.href} className="sl-row-title text-ink no-underline hover:underline">
-                    {i.title}
+                    <CodeMark code={i.code} />{i.title}
                   </a>
                 )}
                 {i.sub && <span className="sl-row-sub">{i.sub}</span>}
@@ -238,7 +240,7 @@ export function SixWeeksRibbon({ data }: { data: SixWeeks }) {
   const seen = new Map<string, number>()
   return (
     <BoardSection title={tr('Les six prochaines semaines')}>
-      <div className="sl-weeks mt-3" role="img" aria-label={data.marks.map((m) => `${day(m.date, false)} : ${m.title}`).join(' ; ')}>
+      <div className="sl-weeks mt-3" role="img" aria-label={data.marks.map((m) => `${day(m.date, false)} : ${coded({ code: m.code, name: m.title })}`).join(' ; ')}>
         {data.weeks.map((w) => (
           <span key={w} className="sl-weeks-col">
             {day(w, false)}
@@ -248,7 +250,7 @@ export function SixWeeksRibbon({ data }: { data: SixWeeks }) {
           const slot = `${m.kind}${Math.round(m.at * 60)}`
           const n = seen.get(slot) ?? 0
           seen.set(slot, n + 1)
-          return <span key={m.key} className="sl-weeks-mark" data-kind={m.kind} data-tone={m.tone} title={`${day(m.date, false)} · ${m.title}`} style={{ left: `calc(${m.at * 100}% + ${n * 13}px)`, top: `${30 + LANE[m.kind] * 22}px` }} />
+          return <span key={m.key} className="sl-weeks-mark" data-kind={m.kind} data-tone={m.tone} title={`${day(m.date, false)} · ${coded({ code: m.code, name: m.title })}`} style={{ left: `calc(${m.at * 100}% + ${n * 13}px)`, top: `${30 + LANE[m.kind] * 22}px` }} />
         })}
       </div>
       <p className="m-0 mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[length:var(--sl-text-min)] text-muted">

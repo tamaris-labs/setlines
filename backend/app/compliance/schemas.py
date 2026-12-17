@@ -152,6 +152,7 @@ class IdsIn(BaseModel):
 
 class PortfolioProjectOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     health: Health
     #: Check-lists en manque (« AIPD, NIS 2 »)

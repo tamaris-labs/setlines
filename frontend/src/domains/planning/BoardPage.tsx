@@ -508,7 +508,7 @@ function CardView({
         {/* Au doigt, le glisser-déposer n'existe pas : appui long ou « … » ouvrent les actions */}
         <ActionsButton actions={actions} label={tr('Actions sur {name}', { name: t.name })} className="-mt-1 -mr-1" />
       </span>
-      {card.phase && <span className="text-[length:var(--sl-text-min)] text-muted">{card.phase}</span>}
+      {card.phase && <span className="text-[length:var(--sl-text-min)] text-muted"><CodeMark code={card.phaseCode} />{card.phase}</span>}
       {t.description && <span className="line-clamp-2 text-[length:var(--sl-text-small)] text-muted">{excerpt(t.description)}</span>}
       <LabelChips ids={t.labels} />
       <span className="flex flex-wrap items-center gap-1.5">

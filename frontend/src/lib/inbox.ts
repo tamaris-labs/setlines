@@ -15,6 +15,8 @@ export interface InboxGroup {
   /** Identifiant du projet, ou « none » */
   key: string
   label: string
+  /** Code du projet, en gris devant son nom (règle des codes courts, 1.2.1) */
+  code?: string | null
   items: NotificationItem[]
   unread: number
   /** Ouvert d'emblée : le groupe a au moins une notification non lue */
@@ -55,13 +57,13 @@ export function inboxByProject(items: readonly NotificationItem[]): InboxGroup[]
     if (!item.project_id || !item.project_name) none.push(item)
     else groups.set(item.project_id, [...(groups.get(item.project_id) ?? []), item])
   }
-  const make = (key: string, label: string, list: NotificationItem[]): InboxGroup => {
+  const make = (key: string, label: string, list: NotificationItem[], code?: string | null): InboxGroup => {
     const sorted = [...list].sort(byUrgency)
     const unread = sorted.filter((i) => !i.read).length
-    return { key, label, items: sorted, unread, open: unread > 0 }
+    return { key, label, code, items: sorted, unread, open: unread > 0 }
   }
   const projects = [...groups.entries()]
-    .map(([key, list]) => make(key, list[0].project_name as string, list))
+    .map(([key, list]) => make(key, list[0].project_name as string, list, list[0].project_code))
     .sort((a, b) => b.unread - a.unread || b.items[0].created_at.localeCompare(a.items[0].created_at) || a.label.localeCompare(b.label, 'fr'))
   return none.length ? [...projects, make(NO_PROJECT_KEY, NO_PROJECT, none)] : projects
 }

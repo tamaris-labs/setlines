@@ -33,6 +33,7 @@ class TimelineRow(BaseModel):
     """Un sous-projet sur la frise de son programme (0.1.16, #381)."""
 
     id: uuid.UUID
+    code: str | None = None
     name: str
     kind: str
     status: str
@@ -101,6 +102,7 @@ class AttentionAction(BaseModel):
     """Action RIDA ouverte et échue, telle que l'onglet Gouvernance la montre."""
 
     id: uuid.UUID
+    code: str | None = None
     text: str
     owner: str | None
     due_date: date
@@ -111,6 +113,7 @@ class AttentionArbitration(BaseModel):
     """Arbitrage en attente de réponse sur le projet."""
 
     id: uuid.UUID
+    code: str | None = None
     question: str
     recipient: str
     due_date: date
@@ -134,6 +137,7 @@ class ChildAttention(BaseModel):
     éléments que sa propre fiche, calculés dans les droits de la personne sur ce sous-projet."""
 
     id: uuid.UUID
+    code: str | None = None
     name: str
     status: ProjectStatus
     can_see_risks: bool

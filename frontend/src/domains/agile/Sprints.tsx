@@ -5,6 +5,7 @@ import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { askConfirm } from '../../components/ui/confirm'
 import { Card, CardHeader } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { EditableText } from '../../components/ui/Editable'
 import { RichText } from '../../components/ui/RichText'
 import { Field, Input } from '../../components/ui/Field'
@@ -67,6 +68,7 @@ export function Sprints({ data, run, scope = 'upcoming' }: { data: AgileData; ru
           {[...periods].reverse().map((sp) => (
             <li key={sp.id} {...target('sprint', sp.id)} className={cn('flex flex-col gap-1.5 border-b border-line px-5 py-3 last:border-0', sp.kind === 'lull' && 'bg-sunken/50')}>
               <span className="flex flex-wrap items-center gap-2">
+                <CodeMark code={sp.code} fixed />
                 {data.can_edit && canReschedule(sp) ? (
                   <EditableText label={tr('Nom de la période')} value={sp.name} className="font-semibold" onSave={(name) => name.trim() && run(() => api.agile.patchSprint(sp.id, { name: name.trim() }))} />
                 ) : (

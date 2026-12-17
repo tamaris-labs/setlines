@@ -58,4 +58,9 @@ describe('tâches d’une phase au téléphone (G1)', () => {
     const rows = phaseTasks(tasks, 'Déploiement', 25)
     expect(rows.map((r) => [r.state, r.progress])).toEqual([['done', 100], ['current', 60]])
   })
+  it('garde le code des phases, jalons et tâches (règle des codes courts, 1.2.1)', () => {
+    const coded = tasks.map((x) => ({ ...x, code: `T-${x.id.length}` }))
+    expect(phaseTasks(coded, 'Déploiement', 25).map((r) => r.code)).toEqual(['T-6', 'T-14'])
+    expect(planOutline(coded, 25).map((r) => r.code)).toEqual(['T-11', 'T-7'])
+  })
 })

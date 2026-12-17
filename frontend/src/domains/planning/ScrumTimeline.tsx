@@ -17,6 +17,7 @@ import { Input, Select } from '../../components/ui/Field'
 import { toast } from '../../components/ui/toast'
 import { tr, locale } from '../../lib/i18n'
 import { ProtectedMark } from '../../components/ui/ProtectedMark'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const DAY = 86_400_000
 const kindLabel: Record<string, string> = { kickoff: tr('Amorçage'), lull: tr('Inter-sprint'), sprint: tr('Sprint') }
@@ -117,7 +118,7 @@ export function ScrumTimeline({ id }: { id: string }) {
                 <span aria-hidden="true" className={r.protected ? 'text-ink' : 'text-accent'}>
                   ◆
                 </span>
-                <strong className="font-semibold">{r.name}</strong>
+                <strong className="font-semibold"><CodeMark code={r.code} />{r.name}</strong>
                 {r.protected && <ProtectedMark label={tr('contractuelle')} />}
                 <span className="ml-auto text-muted">{day(r.start_date)}</span>
               </span>
@@ -171,7 +172,7 @@ export function ScrumTimeline({ id }: { id: string }) {
                 <span aria-hidden="true" className={cn('text-[length:var(--sl-panel-title)] leading-none', r.protected ? 'text-ink' : 'text-accent')}>
                   ◆
                 </span>
-                {r.name}
+                <span><CodeMark code={r.code} />{r.name}</span>
               </span>
             ))}
           </Row>

@@ -14,9 +14,11 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.codes import Coded
 from app.core.db import Base
 from app.core.models import _now, _tenant, _uuid
 
@@ -50,13 +52,19 @@ class ArbitrationStatus(enum.StrEnum):
     withdrawn = "withdrawn"  # retirée par le demandeur
 
 
-class ArbitrationRequest(Base):
+class ArbitrationRequest(Coded, Base):
     """Décision demandée à un supérieur hors séance : question, options, recommandation, réponse."""
 
     __tablename__ = "arbitration_request"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "number", name="uq_arbitration_request_number"),
+    )
+    __code_kind__ = "arbitration"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     project_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("project.id", ondelete="CASCADE"), index=True
     )

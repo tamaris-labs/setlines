@@ -5,7 +5,7 @@ import { CARD_ITEMS, weekCards } from './mobileWeek'
 
 const week = {
   projects: [
-    { id: 'p1', name: 'Portail', weather: 'rough', before: 'swell', change: 'worse' },
+    { id: 'p1', code: 'P-1', name: 'Portail', weather: 'rough', before: 'swell', change: 'worse' },
     { id: 'p2', name: 'Réseau', weather: 'calm', before: 'swell', change: 'better' },
     { id: 'p3', name: 'Stable', weather: 'calm', before: null, change: 'same' },
   ],
@@ -13,7 +13,7 @@ const week = {
 } as unknown as WeekOut
 
 const decision = (id: string, late = false) => ({ id, question: `Question ${id}`, project: 'Portail', late }) as unknown as ArbitrationItem
-const task = (id: string, late = false) => ({ id, title: `Tâche ${id}`, project: 'Portail', late }) as unknown as WorkItem
+const task = (id: string, late = false) => ({ id, code: `T-${id}`, title: `Tâche ${id}`, project: 'Portail', late }) as unknown as WorkItem
 
 describe('Ma semaine au téléphone', () => {
   it('compose trois cartes : changé, à décider, à faire', () => {
@@ -25,6 +25,7 @@ describe('Ma semaine au téléphone', () => {
     const [changed] = weekCards({ week, arbitrations: [], todo: [] })
     expect(changed.count).toBe(2)
     expect(changed.items.map((i) => i.key)).toEqual(['p1', 'p2'])
+    expect(changed.items[0].code).toBe('P-1')
     expect(changed.tone).toBe('rough')
   })
 
@@ -50,6 +51,7 @@ describe('Ma semaine au téléphone', () => {
     expect(todo.count).toBe(6)
     expect(todo.items).toHaveLength(CARD_ITEMS)
     expect(todo.items[0].key).toBe('t5')
+    expect(todo.items[0].code).toBe('T-t5')
     expect(todo.tone).toBe('rough')
   })
 

@@ -18,6 +18,7 @@ import type { Issue } from '../../lib/apiError'
 import { Field, Input } from '../../components/ui/Field'
 import { toast } from '../../components/ui/toast'
 import { percentText, tr } from '../../lib/i18n'
+import { CodedName } from '../../components/ui/CodeMark'
 
 const ORDER: Weather[] = ['rough', 'swell', 'calm']
 
@@ -148,7 +149,7 @@ export default function SitesView() {
                   <a href={projectPath(p.id)} className="flex items-center gap-2 px-4 py-2.5 text-ink no-underline hover:bg-sunken">
                     <WeatherIcon weather={p.weather} size={16} />
                     <EntityIcon name={p.icon} className="text-muted" />
-                    <span className="min-w-0 flex-1 truncate" title={p.name}>{p.name}</span>
+                    <CodedName code={p.code} name={p.name} className="flex-1" />
                     <span className="font-data text-[length:var(--sl-text-small)] text-muted" title={weatherLabel[p.weather]}>
                       {percentText(p.progress)}
                     </span>

@@ -136,6 +136,8 @@ class MapOutlook(BaseModel):
 
 class MapProject(BaseModel):
     id: uuid.UUID
+    #: Code lisible (P-12) ; aucun pour une ligne masquée (project_rows)
+    code: str | None = None
     name: str
     masked: bool
     kind: ProjectKind
@@ -222,6 +224,7 @@ class PortfolioRisk(BaseModel):
     label: str
     project_id: uuid.UUID | None = None
     project: str | None = None
+    project_code: str | None = None
     #: « project », ou « direction » / « portfolio » pour un risque transverse
     scope: Literal["project", "direction", "portfolio"] = "project"
     target: str | None = None
@@ -265,6 +268,7 @@ class WeekProject(BaseModel):
     """Un projet lu, et sa météo comparée à la semaine dernière (passe de design 0.3.0, § 4)."""
 
     id: uuid.UUID
+    code: str | None = None
     name: str
     weather: Weather
     #: Dernière météo déclarée avant lundi ; vide sans déclaration (le projet est « inchangé »)
@@ -285,8 +289,11 @@ class WeekReason(BaseModel):
 
 class WeekDecision(BaseModel):
     id: uuid.UUID
+    #: Code lisible de la demande d'arbitrage (DA-3) et du projet (1.2.1)
+    code: str | None = None
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     question: str
     recipient: str
     #: Attendue de la personne elle-même

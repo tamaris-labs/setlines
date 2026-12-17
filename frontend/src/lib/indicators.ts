@@ -32,6 +32,8 @@ export const colorLabel: Record<ColorBy, string> = { weather: tr('Météo'), del
 
 export interface MapNode {
   key: string
+  /** Code du projet ou du portefeuille, en gris devant le nom (règle des codes courts, 1.2.1) */
+  code?: string | null
   name: string
   level: Level
   /** Projet représenté par le nœud (niveau projet) */
@@ -43,9 +45,9 @@ export interface MapNode {
 
 const UNSET = tr('Non renseigné')
 
-function node(key: string, name: string, level: Level, children: MapNode[], project?: MapProject): MapNode {
+function node(key: string, name: string, level: Level, children: MapNode[], project?: MapProject, code = project?.code): MapNode {
   const leaves = children.length ? children.flatMap((c) => c.leaves) : project ? [project] : []
-  return { key, name, level, project, children, leaves }
+  return { key, code, name, level, project, children, leaves }
 }
 
 /** Groupe une liste en conservant l'ordre d'apparition des clés. */
@@ -132,6 +134,8 @@ export function buildTree(data: MapData, lens: Lens, then: Lens | Lens[] | null 
           portfolios.get(pfId)?.name ?? tr('Hors portefeuille'),
           'portfolio',
           leavesOf(items, `pf:${pfId || 'none'}/`).sort(byName),
+          undefined,
+          portfolios.get(pfId)?.code,
         ),
       )
       return node(`unit:${unitId || 'none'}`, units.get(unitId)?.name ?? UNSET, 'group', inner.sort(byName))
@@ -311,6 +315,7 @@ export const definitions: Record<IndicatorKey, { label: string; definition: stri
 
 export interface Contributor {
   id: string
+  code?: string | null
   name: string
   /** Valeur lisible du projet pour cet indicateur */
   value: string
@@ -330,7 +335,7 @@ export function contributors(key: IndicatorKey, all: MapProject[], format: (n: n
   const hidden = all.filter((p) => p.masked)
   const pick = (list: MapProject[], value: (p: MapProject) => string, share: (p: MapProject) => number) =>
     list
-      .map((p) => ({ id: p.id, name: p.name, value: value(p), share: share(p) }))
+      .map((p) => ({ id: p.id, code: p.code, name: p.name, value: value(p), share: share(p) }))
       .sort((a, b) => b.share - a.share)
   switch (key) {
     case 'weather':

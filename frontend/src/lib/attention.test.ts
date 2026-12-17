@@ -64,13 +64,14 @@ describe('« À traiter » de la synthèse (audit A03)', () => {
   it('reprend, sur la fiche d’un programme, ce qui attend dans ses projets (0.1.18)', () => {
     const child = {
       id: 'c1',
+      code: 'P-7',
       name: 'Messagerie et agendas',
       status: 'active' as const,
       can_see_risks: true,
       milestones: [],
       risks: [],
       last_news: '2026-10-29T04:01:00Z',
-      attention: attention({ pending_arbitrations: [{ id: 'q1', question: 'Prolonger le prestataire ?', recipient: 'Sophie Garnier', due_date: '2026-10-27', late: true }] }),
+      attention: attention({ pending_arbitrations: [{ id: 'q1', code: 'AR-2', question: 'Prolonger le prestataire ?', recipient: 'Sophie Garnier', due_date: '2026-10-27', late: true }] }),
     }
     const quiet = { ...child, id: 'c2', name: 'Suite bureautique', attention: attention() }
     const p = project({ children: [{ id: 'c1' }, { id: 'c2' }] as never, children_attention: [quiet, child] })
@@ -78,7 +79,9 @@ describe('« À traiter » de la synthèse (audit A03)', () => {
     expect(items).toHaveLength(1)
     expect(items[0].what).toBe('Arbitrage en retard')
     // Le destinataire reste en tête (bouton « Décider »), le projet est nommé, la ligne ouvre sa fiche
-    expect(items[0].meta).toEqual(['Sophie Garnier', 'Messagerie et agendas'])
+    expect(items[0].meta).toEqual(['Sophie Garnier'])
+    expect(items[0].project).toEqual({ code: 'P-7', name: 'Messagerie et agendas' })
+    expect(items[0].code).toBe('AR-2')
     expect(items[0].href).toMatch(/^#\/projets\/c1\?onglet=arbitrages/)
     expect(items[0].late).toBe(true)
     // Rien n'attend : la phrase dit que les projets ont été regardés
@@ -87,19 +90,22 @@ describe('« À traiter » de la synthèse (audit A03)', () => {
 
   it('montre une action échue et ouvre Gouvernance › Actions', () => {
     const p = project({
-      attention: attention({ overdue_actions: [{ id: 'a1', text: 'Planifier les sessions de formation', owner: 'Julie Bernard', due_date: '2026-10-26', meeting_id: null }] }),
+      attention: attention({ overdue_actions: [{ id: 'a1', code: 'A-5', text: 'Planifier les sessions de formation', owner: 'Julie Bernard', due_date: '2026-10-26', meeting_id: null }] }),
     })
     const [item] = toHandle(p, '2026-10-30')
     expect(item.what).toBe('Action échue')
     expect(item.detail).toContain('échue le 26 oct.')
     expect(item.href).toMatch(/^#\/projets\/p1\?onglet=instances&action=/)
     expect(item.link).toBe('Gouvernance › Actions')
+    expect(item.code).toBe('A-5')
   })
 
   it('montre un jalon non atteint à date passée et ouvre la tâche dans le planning', () => {
-    const p = project({ milestones: [milestone({ overdue: true })] })
+    const p = project({ milestones: [milestone({ overdue: true, code: 'T-4' })] })
     const [item] = toHandle(p, '2026-10-30')
     expect(item.what).toBe('Jalon non atteint, date passée')
+    // Le code du jalon cité passe à la ligne (règle des codes courts, 1.2.1)
+    expect(item.code).toBe('T-4')
     expect(item.href).toBe('#/projets/p1/planning?tache=m1')
   })
 
@@ -143,7 +149,7 @@ describe('« À traiter » de la synthèse (audit A03)', () => {
     })
     const p = project({
       risks: [
-        risk({ id: 'c', label: 'Recours', probability: 3, impact: 4, criticality: 12, zone: 'critical', severity: 'high', owner: { id: 'u', name: 'Julie Bernard' } }),
+        risk({ id: 'c', code: 'R-3', label: 'Recours', probability: 3, impact: 4, criticality: 12, zone: 'critical', severity: 'high', owner: { id: 'u', name: 'Julie Bernard' } }),
         risk({ id: 'f', label: 'Forte, sans échéance', probability: 3, impact: 3, criticality: 9, zone: 'high', severity: 'high' }),
         risk({ id: 'o', label: 'Livraison', due_date: '2026-10-20' }),
         risk({ id: 'x', label: 'Clos', criticality: 16, zone: 'critical', closed: true }),
@@ -152,6 +158,7 @@ describe('« À traiter » de la synthèse (audit A03)', () => {
     const items = toHandle(p, '2026-10-30')
     expect(items.map((i) => i.what)).toEqual(['Risque critique', 'Action de risque échue'])
     expect(items[0].detail).toBe('Recours · criticité 12 · Julie Bernard')
+    expect(items[0].code).toBe('R-3')
     expect(items[1].detail).toContain('action échue le 20 oct.')
     expect(items[0].link).toBe('Gouvernance › Risques')
     // Sans droit sur les risques : rien

@@ -47,6 +47,8 @@ class DecisionItem(BaseModel):
 
 class ReplayRow(BaseModel):
     id: uuid.UUID | None
+    #: Code du projet (1.2.1), seulement s'il est lu
+    code: str | None = None
     name: str
     then_end: date | None
     now_end: date | None
@@ -196,6 +198,8 @@ def build_replay(ctx: Context, b: Baseline) -> ReplayOut:
     result, _, leaves_, teams, base = simulate(session, ctx.tenant.id, ctx.today, None)
     now = {str(leaf.project.id): leaf for leaf in leaves_}
 
+    codes: dict[uuid.UUID, str | None] = {}
+
     def label(pid: str) -> tuple[uuid.UUID | None, str, bool]:
         try:
             key = uuid.UUID(pid)
@@ -206,6 +210,7 @@ def build_replay(ctx: Context, b: Baseline) -> ReplayOut:
             return None, "Projet supprimé", False
         if not ctx.access(key).can_read:
             return None, HIDDEN, False
+        codes[key] = project.code
         return key, project.name, True
 
     rows: list[ReplayRow] = []
@@ -238,6 +243,7 @@ def build_replay(ctx: Context, b: Baseline) -> ReplayOut:
         rows.append(
             ReplayRow(
                 id=key,
+                code=codes.get(key) if key else None,
                 name=name,
                 then_end=then_end,
                 now_end=now_end,
@@ -254,6 +260,7 @@ def build_replay(ctx: Context, b: Baseline) -> ReplayOut:
             rows.append(
                 ReplayRow(
                     id=key,
+                    code=codes.get(key) if key else None,
                     name=name,
                     then_end=None,
                     now_end=to_dates(now[pid], result, base)[1],

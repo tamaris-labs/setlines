@@ -30,6 +30,7 @@ KEYS = ("planned", "committed", "spent", "paid")
 
 class SubBudget(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     status: ProjectStatus
     planned: float
@@ -89,7 +90,13 @@ def programme_budget(ctx: Context, programme: Project) -> ProgrammeBudgetOut:
             b = budget_out(ctx, p, a)
             budgets.append(b)
             named.append(
-                SubBudget(id=p.id, name=p.name, status=p.status, **{k: getattr(b, k) for k in KEYS})
+                SubBudget(
+                    id=p.id,
+                    code=p.code,
+                    name=p.name,
+                    status=p.status,
+                    **{k: getattr(b, k) for k in KEYS},
+                )
             )
     confidential = None
     if hidden:

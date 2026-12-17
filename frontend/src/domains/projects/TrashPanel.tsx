@@ -10,6 +10,7 @@ import { hashParam } from '../../lib/router'
 import { restoreDeleted } from '../../lib/restore'
 import { tr } from '../../lib/i18n'
 import { scrollBehavior } from '../../lib/motion'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 /** Corbeille du projet (lot CA) : ce qui a été supprimé ces 30 derniers jours, restaurable. */
 export function TrashPanel({ projectId }: { projectId: string }) {
@@ -37,7 +38,7 @@ export function TrashPanel({ projectId }: { projectId: string }) {
       {items.map((t) => (
         <div key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-5 py-2 first:border-t-0">
           <span className="min-w-0 flex-1">
-            <span className="font-medium">{t.label}</span>
+            <span className="font-medium"><CodeMark code={t.code} />{t.label}</span>
             <span className="block text-[length:var(--sl-text-small)] text-muted">
               {t.kind}
               {t.count > 1 ? tr(' et {v} élément{v2} liés', { v: t.count - 1, v2: t.count > 2 ? 's' : '' }) : ''} · {t.deleted_by}, {dateTime(t.created_at)}

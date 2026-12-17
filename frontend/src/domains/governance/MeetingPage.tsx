@@ -19,7 +19,7 @@ import { RichText } from '../../components/ui/RichText'
 import { RichTextEditor } from '../../components/ui/RichTextEditor'
 import { Segmented } from '../../components/ui/Tabs'
 import { toast } from '../../components/ui/toast'
-import { CodeMark } from '../../components/ui/CodeMark'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 import { cn } from '../../lib/cn'
 import { download, pagesToPdf, printPalette } from '../../lib/download'
 import { fileName } from '../../lib/exports'
@@ -123,7 +123,7 @@ export function MeetingPage({ id }: { id: string }) {
           séance est son projet (onglet Instances), que la route ne dit pas */}
       <ScreenHeader
         title={m.title}
-        titleNode={m.can_edit ? <EditableText label={tr('Titre de la séance')} value={m.title} onSave={(title) => title.trim().length >= 2 && run.mutate(() => api.meetings.patch(id, { title }))} /> : undefined}
+        titleNode={<CodedName code={m.code} lines={2} name={m.can_edit ? <EditableText label={tr('Titre de la séance')} value={m.title} onSave={(title) => title.trim().length >= 2 && run.mutate(() => api.meetings.patch(id, { title }))} /> : m.title} />}
         parent={{ href: `${projectPath(m.project_id)}?onglet=instances`, label: m.project }}
         step={plan.primary}
         primary={plan.primary ? toAction(plan.primary) : undefined}

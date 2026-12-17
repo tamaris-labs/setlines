@@ -4,7 +4,7 @@ import { type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { tr } from '../../lib/i18n'
 import { CodedName } from './CodeMark'
-import { CENTERED_DIALOG, DIALOG_CLOSE, DIALOG_FOOTER, SIDE_DIALOG } from './dialogClasses'
+import { CENTERED_DIALOG, DIALOG_CLOSE, DIALOG_FOOTER, DIALOG_HEAD, DIALOG_HEAD_SIDE, SIDE_DIALOG } from './dialogClasses'
 import { onToaster, useFocusOrigin } from './focusOrigin'
 
 export const Dialog = RadixDialog.Root
@@ -69,7 +69,7 @@ export function DialogContent({
       >
         {/* En-tête fixé (cahier 0.7, § 2.4) : le titre reste visible quand le contenu défile ;
             la croix, 44 px pour le doigt, est alignée sur sa première ligne */}
-        <div className={cn('sl-dialog-head sticky top-0 z-20 flex items-start gap-2 bg-surface px-5 pt-5 pb-2', flush ? 'border-b border-line' : '-mx-5 -mt-5 mb-4')}>
+        <div className={cn(DIALOG_HEAD, side && DIALOG_HEAD_SIDE, flush ? 'border-b border-line' : '-mx-5 mb-4')}>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <RadixDialog.Title className="m-0 text-[length:var(--sl-dialog-title)] leading-tight font-display-style">{code ? <CodedName code={code} name={title} lines={2} /> : title}</RadixDialog.Title>
             {description ? (

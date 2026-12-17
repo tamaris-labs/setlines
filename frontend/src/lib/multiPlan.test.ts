@@ -23,9 +23,9 @@ const project = (id: string, extra: Partial<MultiProject> = {}): MultiProject =>
 const plan: MultiPlan = {
   start: '2026-01-01',
   end: '2026-12-31',
-  projects: [project('a'), project('b', { start_date: '2026-07-01', end_date: '2026-12-31' }), project('c', { parent_id: 'a', kind: 'subproject' })],
+  projects: [project('a', { code: 'P-1' }), project('b', { start_date: '2026-07-01', end_date: '2026-12-31' }), project('c', { parent_id: 'a', kind: 'subproject' })],
   items: [
-    { id: 'pa', project_id: 'a', parent_id: null, kind: 'phase', name: 'Phase A', start_date: '2026-01-01', end_date: '2026-03-31', progress: 50, done: false },
+    { id: 'pa', code: 'T-1', project_id: 'a', parent_id: null, kind: 'phase', name: 'Phase A', start_date: '2026-01-01', end_date: '2026-03-31', progress: 50, done: false },
     { id: 'ta', project_id: 'a', parent_id: 'pa', kind: 'task', name: 'Tâche A', start_date: '2026-01-01', end_date: '2026-01-31', progress: 100, done: false },
     { id: 'ma', project_id: 'a', parent_id: null, kind: 'milestone', name: 'Jalon A', start_date: '2026-06-30', end_date: '2026-06-30', progress: 0, done: false },
   ],
@@ -49,6 +49,8 @@ describe('Gantt multi-projets', () => {
   it('déplié : phases, leurs tâches, puis le hors phase', () => {
     const rows = multiRows(plan, new Set(['a']))
     expect(rows.map((r) => r.id)).toEqual(['a', 'pa', 'ta', 'ma', 'c', 'b'])
+    // Projet et phase gardent leur code (règle des codes courts, 1.2.1)
+    expect([rows[0].code, rows[1].code]).toEqual(['P-1', 'T-1'])
     expect(rows[0].milestones).toEqual([])
   })
 

@@ -148,6 +148,7 @@ class StoryOut(BaseModel):
 
 class SprintOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     kind: SprintKind
     name: str
     goal: str | None
@@ -170,6 +171,7 @@ class FeatureRef(BaseModel):
     """Feature proposée dans la fiche d'une story (Agile à l'échelle, 0.6.7)."""
 
     id: uuid.UUID
+    code: str | None = None
     name: str
     enabler: bool
 
@@ -233,6 +235,7 @@ def sprint_out(sp: Sprint, stories: list[Story]) -> SprintOut:
     mine = [s for s in stories if s.sprint_id == sp.id]
     return SprintOut(
         id=sp.id,
+        code=sp.code,
         kind=sp.kind,
         name=sp.name,
         goal=sp.goal,
@@ -787,6 +790,7 @@ def sprints_for_plan(session, project_id) -> list[dict]:
         {
             "id": sp.id,
             "kind": sp.kind.value,
+            "code": sp.code,
             "name": sp.name,
             "start_date": sp.start_date,
             "end_date": sp.end_date,

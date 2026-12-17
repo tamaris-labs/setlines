@@ -9,6 +9,7 @@ import { plainText } from './richText'
 import { tr } from './i18n'
 import { isChase } from './workSplit'
 import { isQuiet } from './weather'
+import { coded } from './codes'
 
 const DAY = 86_400_000
 const at = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`)
@@ -21,6 +22,8 @@ export interface FeedItem {
   key: string
   kind: FeedKind
   title: string
+  /** Code de l'objet cité (règle des codes courts, 1.2.1) : arbitrage, projet, tâche, jalon */
+  code?: string | null
   sub: string
   /** Date ISO de l'échéance ; vide pour une alerte */
   when: string | null
@@ -85,7 +88,8 @@ export function dayFeed(i: FeedInput): FeedItem[] {
       key: `q${r.id}`,
       kind: 'arbitration',
       title: plainText(r.question),
-      sub: tr('{project} · demandé par {requester}', { project: r.project, requester: r.requester }),
+      code: r.code,
+      sub: tr('{project} · demandé par {requester}', { project: coded({ code: r.project_code, name: r.project }), requester: r.requester }),
       when: r.due_date,
       late: r.late,
       action: 'decide',
@@ -107,7 +111,7 @@ export function dayFeed(i: FeedInput): FeedItem[] {
       action: 'portfolio',
     })
   } else {
-    for (const w of rough) items.push({ key: `w${w.id}`, kind: 'alert', title: w.name, sub: w.reasons.map(watchReason).join(' · '), when: null, late: false, action: 'open', href: i.projectHref(w.id) })
+    for (const w of rough) items.push({ key: `w${w.id}`, kind: 'alert', title: w.name, code: w.code, sub: w.reasons.map(watchReason).join(' · '), when: null, late: false, action: 'open', href: i.projectHref(w.id) })
   }
 
   // Sans nouvelles depuis une semaine (choix du 24/11) : « Rien à signaler » en un geste daté,
@@ -115,7 +119,7 @@ export function dayFeed(i: FeedInput): FeedItem[] {
   for (const p of i.myProjects ?? []) {
     if (!p.can_declare || !isQuiet(p.quiet_days)) continue
     const sub = p.quiet_days === null ? tr('aucune météo déclarée') : tr('sans nouvelles depuis {n} jours', { n: p.quiet_days })
-    items.push({ key: `n${p.id}`, kind: 'alert', title: p.name, sub, when: null, late: false, action: 'news', href: i.projectHref(p.id), project: { id: p.id, weather: p.weather } })
+    items.push({ key: `n${p.id}`, kind: 'alert', title: p.name, code: p.code, sub, when: null, late: false, action: 'news', href: i.projectHref(p.id), project: { id: p.id, weather: p.weather } })
   }
 
   for (const t of i.work ?? []) {
@@ -126,7 +130,8 @@ export function dayFeed(i: FeedInput): FeedItem[] {
       key: `t${t.kind}${t.id}`,
       kind: 'task',
       title: t.title,
-      sub: chase && t.owner ? tr('{project} · confiée à {owner}', { project: t.project, owner: t.owner }) : t.project,
+      code: t.code,
+      sub: chase && t.owner ? tr('{project} · confiée à {owner}', { project: coded({ code: t.project_code, name: t.project }), owner: t.owner }) : coded({ code: t.project_code, name: t.project }),
       when: t.due,
       late: t.late,
       action: chase ? 'chase' : 'open',
@@ -145,7 +150,7 @@ export function dayFeed(i: FeedInput): FeedItem[] {
   ;(i.deadlines ?? []).forEach((e, n) => {
     if (daysTo(i.today, e.date) < 0 || !soon(e.date)) return
     if (e.kind === 'task' && e.link && taskLinks.has(e.link)) return
-    items.push({ key: `e${e.project_id}${n}`, kind: e.kind === 'task' ? 'task' : 'milestone', title: e.name, sub: e.project, when: e.date, late: false, action: 'open', href: e.link ?? i.projectHref(e.project_id) })
+    items.push({ key: `e${e.project_id}${n}`, kind: e.kind === 'task' ? 'task' : 'milestone', title: e.name, code: e.code, sub: coded({ code: e.project_code, name: e.project }), when: e.date, late: false, action: 'open', href: e.link ?? i.projectHref(e.project_id) })
   })
 
   // Le retard d'abord (le plus ancien en tête), puis les alertes, puis par date ; à date égale,
@@ -167,6 +172,8 @@ export interface WeekMark {
   /** Position dans les six semaines, de 0 à 1 */
   at: number
   tone: 'ink' | 'swell' | 'rough' | 'accent'
+  /** Code de l'objet (« DC-3 », « S-2 », « T-45 »), dit devant le titre dans l'infobulle */
+  code?: string | null
   title: string
   date: string
 }
@@ -180,7 +187,7 @@ export interface SixWeeks {
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10)
 
 /** Ce qui tombe dans les six semaines : un arbitrage en retard reste à gauche, au jour d'aujourd'hui. */
-export function sixWeeks(today: string, events: { key: string; kind: WeekMark['kind']; date: string; title: string; late?: boolean; protected?: boolean }[]): SixWeeks {
+export function sixWeeks(today: string, events: { key: string; kind: WeekMark['kind']; date: string; code?: string | null; title: string; late?: boolean; protected?: boolean }[]): SixWeeks {
   const start = at(today)
   const span = 42 * DAY
   const marks = events
@@ -190,6 +197,7 @@ export function sixWeeks(today: string, events: { key: string; kind: WeekMark['k
       kind: e.kind,
       at: Math.min(1, Math.max(0, (at(e.date) - start) / span)),
       tone: e.late ? 'rough' : e.kind === 'meeting' ? 'accent' : e.kind === 'arbitration' || e.protected ? 'swell' : 'ink',
+      code: e.code,
       title: e.title,
       date: e.date,
     }))

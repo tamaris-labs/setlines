@@ -19,6 +19,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.codes import Coded
 from app.core.db import Base
 from app.core.models import _now, _tenant, _uuid
 
@@ -229,11 +230,15 @@ class Theme(Base):
     icon: Mapped[str | None] = mapped_column(String(40))
 
 
-class Portfolio(Base):
+class Portfolio(Coded, Base):
     __tablename__ = "portfolio"
+    __table_args__ = (UniqueConstraint("tenant_id", "number", name="uq_portfolio_number"),)
+    __code_kind__ = "portfolio"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     org_unit_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("org_unit.id"))
     name: Mapped[str] = mapped_column(String(200))
     fiscal_year: Mapped[int] = mapped_column(Integer)

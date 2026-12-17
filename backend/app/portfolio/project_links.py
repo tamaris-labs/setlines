@@ -28,6 +28,7 @@ router = APIRouter(prefix="/api", tags=["dépendances"])
 class LinkedProject(BaseModel):
     id: uuid.UUID  # identifiant de la dépendance
     project_id: uuid.UUID | None  # vide : projet non visible
+    code: str | None = None  # aux mêmes conditions (1.2.1)
     name: str
     start_date: date | None = None
     end_date: date | None = None
@@ -62,6 +63,7 @@ def _linked(ctx: Context, dep: ProjectDependency, other_id: uuid.UUID) -> Linked
     return LinkedProject(
         id=dep.id,
         project_id=other.id,
+        code=other.code,
         name=other.name,
         start_date=other.start_date,
         end_date=other.end_date,

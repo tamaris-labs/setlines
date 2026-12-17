@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { DIALOG_CLOSE, DIALOG_FOOTER, SIDE_DIALOG } from '../components/ui/dialogClasses'
+import { DIALOG_CLOSE, DIALOG_FOOTER, DIALOG_HEAD_SIDE } from '../components/ui/dialogClasses'
 import assistantPanel from '../components/AssistantPanel.tsx?raw'
 import complianceBlock from '../domains/projects/ComplianceBlock.tsx?raw'
 import formShell from '../components/ui/FormShell.tsx?raw'
@@ -16,7 +16,7 @@ import requestForm from '../domains/requests/RequestForm.tsx?raw'
  */
 describe('fiche plein écran au téléphone', () => {
   it('marge de l’encoche en haut, de la barre du système en bas', () => {
-    expect(SIDE_DIALOG).toContain('var(--sl-safe-top)')
+    expect(DIALOG_HEAD_SIDE).toContain('var(--sl-safe-top)')
     expect(DIALOG_FOOTER).toContain('var(--sl-safe-bottom)')
     // FormShell : l'en-tête des deux variantes plein écran, le pied l'avait déjà
     expect(formShell.match(/pt-\[calc\(var\(--sl-dialog-pad\)\+var\(--sl-safe-top\)\)\]/g)).toHaveLength(2)

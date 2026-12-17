@@ -7,6 +7,8 @@ import { Badge } from '../../components/ui/Badge'
 import { ToggleButton } from '../../components/ui/Button'
 import { HelpHint } from '../../components/ui/Card'
 import { Card } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
+import { coded } from '../../lib/codes'
 import { Segmented } from '../../components/ui/Tabs'
 import { toast } from '../../components/ui/toast'
 import { cn } from '../../lib/cn'
@@ -161,7 +163,7 @@ function Row({ row, cols, today, depth = 0 }: { row: PlanRow; cols: Column[]; to
   const then = row.then?.start_date && row.then.end_date ? span(row.then.start_date, row.then.end_date, cols) : null
   const slip = row.then?.end_date && row.end ? Math.round((Date.parse(row.end) - Date.parse(row.then.end_date)) / (7 * 864e5)) : 0
   const when = row.start && row.end ? `${approxDate(row.start, today)} → ${approxDate(row.end, today)}` : tr('dates à fixer')
-  const title = [row.name, when, confidenceLabel[row.confidence], row.weather ? weatherLabel[row.weather] : null, row.manager].filter(Boolean).join(' · ')
+  const title = [coded(row), when, confidenceLabel[row.confidence], row.weather ? weatherLabel[row.weather] : null, row.manager].filter(Boolean).join(' · ')
   return (
     <>
       <div className="grid items-center border-t border-line py-1" data-plan-row="">
@@ -177,7 +179,7 @@ function Row({ row, cols, today, depth = 0 }: { row: PlanRow; cols: Column[]; to
           <span className="flex min-w-0 flex-col">
             {row.href ? (
               <a href={row.href} className="truncate text-ink no-underline hover:text-accent" title={title}>
-                {row.name}
+                <CodeMark code={row.code} />{row.name}
               </a>
             ) : (
               <span className="truncate text-muted" title={title}>
@@ -250,7 +252,7 @@ function SectionBlock({ section, cols, today, sector }: { section: Section; cols
       </div>
       {section.groups.map((g) => (
         <div key={g.name} className="flex flex-col">
-          <p className="m-0 pt-2 text-[length:var(--sl-text-min)] font-semibold tracking-wide text-muted uppercase">{g.name}</p>
+          <p className="m-0 pt-2 text-[length:var(--sl-text-min)] font-semibold tracking-wide text-muted uppercase"><CodeMark code={g.code} />{g.name}</p>
           {g.rows.map((r) => (
             <Row key={r.id} row={r} cols={cols} today={today} />
           ))}
@@ -472,7 +474,7 @@ export function PlanPage() {
                         {coverage.missing.map((m) => (
                           <li key={m.id}>
                             <a href={`#/projets/${m.id}`} className="text-ink no-underline hover:text-accent">
-                              {m.name}
+                              <CodeMark code={m.code} />{m.name}
                             </a>{' '}
                             : {m.ventilated ? tr('{shortAmount} ventilés sur {shortAmount2}', { shortAmount: shortAmount(m.ventilated), shortAmount2: shortAmount(m.envelope) }) : tr('{shortAmount}, rien de ventilé', { shortAmount: shortAmount(m.envelope) })}
                           </li>

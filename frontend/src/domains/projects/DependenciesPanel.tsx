@@ -10,6 +10,7 @@ import { Input, Select } from '../../components/ui/Field'
 import { askConfirm } from '../../components/ui/confirm'
 import { notifyWithUndo, toast } from '../../components/ui/toast'
 import { tr } from '../../lib/i18n'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 function flat(rows: Project[]): Project[] {
   return rows.flatMap((p) => [p, ...flat(p.children ?? [])])
@@ -21,7 +22,7 @@ function Row({ link, onRemove, busy }: { link: LinkedProject; onRemove?: () => v
       <span className="flex min-w-0 flex-col">
         {link.project_id ? (
           <a href={projectPath(link.project_id)} className="truncate font-medium text-ink">
-            {link.name}
+            <CodeMark code={link.code} />{link.name}
           </a>
         ) : (
           <span className="text-muted">{link.name}</span>

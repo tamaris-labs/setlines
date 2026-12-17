@@ -1075,7 +1075,6 @@ export const EN: Record<string, string> = {
   "Les retours envoyés depuis l’application : suivez-les ici, copiez-les ou transmettez-les à l’éditeur.": "Feedback sent from the app: follow it here, copy it or pass it to the publisher.",
   "Les retours restent dans l’application.": "Feedback stays in the app.",
   "Copier le lien": "Copy link",
-  "Copier le code {code}": "Copy code {code}",
   "Copier les codes": "Copy the codes",
   "Copier tous les retours à traiter": "Copy all feedback to process",
   "Copiez-le maintenant : il ne sera plus affiché. Gardez-le pour vous, comme un mot de passe.": "Copy it now: it will not be shown again. Keep it to yourself, like a password.",

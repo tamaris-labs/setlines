@@ -25,7 +25,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.auth import Context, Ctx
-from app.core.codes import TABLE_KINDS, next_number
+from app.core.codes import TABLE_ATTRS, TABLE_KINDS, format_code, next_number
 from app.core.db import Base
 from app.models import TrashItem
 from app.planning.schedule import sync_project
@@ -162,9 +162,10 @@ def restore(session: Session, item: TrashItem) -> None:
                 ).first()
                 if exists is None:
                     values = _typed(table, row)
-                    # Élément mis à la corbeille avant les codes lisibles (0.8.4) : numéro neuf
-                    if "number" in table.c and values.get("number") is None and name in TABLE_KINDS:
-                        values["number"] = next_number(session.connection(), item.tenant_id, name)
+                    # Élément mis à la corbeille avant son code lisible (0.8.4, 1.2.1) : numéro neuf
+                    attr = TABLE_ATTRS.get(name, "number")
+                    if attr in table.c and values.get(attr) is None and name in TABLE_KINDS:
+                        values[attr] = next_number(session.connection(), item.tenant_id, name)
                     session.execute(insert(table).values(**values))
                 pending.discard(row["id"])
             rows = [r for r in rows if r not in ready]
@@ -187,6 +188,8 @@ def purge(session: Session, tenant_id: uuid.UUID) -> None:
 class TrashOut(BaseModel):
     id: uuid.UUID
     kind: str
+    #: Code de l'élément supprimé (T-45, S-3…), lu dans la ligne figée (1.2.1)
+    code: str | None = None
     label: str
     deleted_by: str
     created_at: datetime
@@ -203,10 +206,24 @@ KIND_LABEL = {
 }
 
 
+def _code(t: TrashItem) -> str | None:
+    """Code de la racine supprimée, d'après son numéro figé ; aucun pour plusieurs racines, ou
+    une ligne figée avant les codes."""
+    root = t.payload.get("root") or {}
+    table, ids = root.get("table"), root.get("ids") or []
+    if table not in TABLE_KINDS or len(ids) != 1:
+        return None
+    attr = TABLE_ATTRS.get(table, "number")
+    row = next((r for r in t.payload["rows"].get(table, []) if r.get("id") == ids[0]), None)
+    number = row.get(attr) if row else None
+    return format_code(TABLE_KINDS[table], number) if isinstance(number, int) else None
+
+
 def _out(t: TrashItem) -> TrashOut:
     return TrashOut(
         id=t.id,
         kind=KIND_LABEL.get(t.kind, t.kind),
+        code=_code(t),
         label=t.label,
         deleted_by=t.deleted_by,
         created_at=t.created_at,

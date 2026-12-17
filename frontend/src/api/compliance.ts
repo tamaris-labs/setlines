@@ -91,6 +91,7 @@ export interface ComplianceSettings {
 
 export interface PortfolioComplianceRow {
   id: string
+  code?: string | null
   name: string
   health: ComplianceHealth
   templates: string[]

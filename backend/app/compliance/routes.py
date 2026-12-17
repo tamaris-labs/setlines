@@ -277,6 +277,7 @@ def portfolio_rows(ctx: Context, templates=None) -> PortfolioComplianceOut:
         out.append(
             PortfolioProjectOut(
                 id=p.id,
+                code=p.code,
                 name=p.name,
                 health=state.health,
                 templates=[c.name for c in state.checklists if c.missing_required],

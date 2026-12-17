@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button'
 import { tr } from '../../lib/i18n'
 import { ProtectedMark } from '../../components/ui/ProtectedMark'
 import { cardBox } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const stateLabel: Record<OutlineState, string> = { done: tr('terminé'), late: tr('en retard'), current: tr('en cours'), future: tr('à venir') }
 const stateTone: Record<OutlineState, string> = { done: 'text-calm', late: 'font-semibold text-rough', current: 'text-accent', future: 'text-muted' }
@@ -36,7 +37,7 @@ export function PlanOutline({ tasks, done, origin, today, onGantt, risks, onOpen
       {next && (
         <p className={`m-0 ${cardBox} px-4 py-3`}>
           <span className="text-muted">{tr('Prochain jalon :')}</span>{' '}
-          <strong className="font-semibold">{next.name}</strong> · {date(next.start)}
+          <CodeMark code={next.code} /><strong className="font-semibold">{next.name}</strong> · {date(next.start)}
           {next.state === 'late' && <span className="font-semibold text-rough"> {tr('· non atteint, date passée')}</span>}
           {next.margin !== null && <span className={cn(next.margin < 0 ? 'text-rough' : 'text-muted')}> · {next.margin < 0 ? tr('dépasse de {v} j sa date protégée', { v: -next.margin }) : tr('{margin} j de marge', { margin: next.margin })}</span>}
         </p>
@@ -94,7 +95,7 @@ function OutlineLine({ r, date, risks, mark }: { r: OutlineRow; date: (d: number
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn('line-clamp-2', r.kind === 'phase' && 'font-semibold')}>
-          {r.name}{r.protected && <ProtectedMark className="ml-2 align-middle" label={tr('Protégé')} />}
+          <CodeMark code={r.code} fixed />{r.name}{r.protected && <ProtectedMark className="ml-2 align-middle" label={tr('Protégé')} />}
         </span>
         <span className="text-[length:var(--sl-text-min)] text-muted">
           {r.kind === 'milestone' ? date(r.start) : `${date(r.start)} → ${date(r.end - (r.kind === 'task' ? 1 : 0))} · ${pct(r.progress)}`}

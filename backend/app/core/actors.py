@@ -39,6 +39,9 @@ def _grants(
             RoleAssignment.tenant_id == tenant_id,
             RoleAssignment.user_id.in_(ids) | TeamMember.user_id.is_not(None),
         )
+        # Ordre fixe (1.2.1) : sans lui, une personne lue seule ou avec d'autres recevait ses rôles
+        # dans un ordre différent, et le résumé de son profil nommait un autre périmètre
+        .order_by(RoleAssignment.id)
     )
     out: dict[uuid.UUID, list[Grant]] = {i: [] for i in ids}
     seen: set[tuple[uuid.UUID, uuid.UUID]] = set()

@@ -9,14 +9,14 @@ from pydantic import BaseModel
 
 from app.collaboration.work import LIGHT
 from app.core.auth import Ctx
-from app.core.schemas import NamedRef
+from app.core.schemas import CodedRef
 from app.portfolio.benefits import BenefitOut, _of_project, _readable_project, benefit_out
 
 router = APIRouter(prefix="/api", tags=["bénéfices"])
 
 
 class ProgrammeBenefit(BaseModel):
-    project: NamedRef
+    project: CodedRef
     benefit: BenefitOut
 
 
@@ -41,7 +41,9 @@ def programme_benefits(project_id: uuid.UUID, ctx: Ctx) -> ProgrammeBenefits:
         if not access.can_read:
             continue  # ligne masquée d'un projet confidentiel : ses bénéfices restent à part
         rows += [
-            ProgrammeBenefit(project=NamedRef(id=p.id, name=p.name), benefit=benefit_out(b, access))
+            ProgrammeBenefit(
+                project=CodedRef(id=p.id, name=p.name, code=p.code), benefit=benefit_out(b, access)
+            )
             for b in _of_project(ctx, p.id)
         ]
     return ProgrammeBenefits(

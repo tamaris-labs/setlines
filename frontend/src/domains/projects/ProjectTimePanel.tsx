@@ -6,6 +6,7 @@ import { daysLabel, timeDenied, timeDeniedMessage } from '../../lib/timesheet'
 import { linkButton } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { tr } from '../../lib/i18n'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 /**
  * Temps passés du projet (lot U) : par tâche, prévu contre passé, et le coût valorisé au taux
@@ -78,7 +79,7 @@ export function ProjectTimePanel({ projectId }: { projectId: string }) {
                 return (
                   <tr key={r.task_id} className="border-t border-line">
                     <td className="px-5 py-2">
-                      {r.task}
+                      <CodeMark code={r.task_code} />{r.task}
                       {r.exceptional_days ? <span className="block text-[length:var(--sl-text-min)] text-muted">{tr('dont exceptionnel : {daysLabel}', { daysLabel: daysLabel(r.exceptional_days) })}</span> : null}
                     </td>
                     <td className="px-2 py-2 text-right font-data text-muted">{r.planned_days !== null ? daysLabel(r.planned_days) : '—'}</td>

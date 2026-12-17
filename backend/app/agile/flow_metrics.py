@@ -124,7 +124,8 @@ def kanban_flow(project_id: uuid.UUID, ctx: Ctx) -> dict:
             # Une date de début future (planning) ne donne pas un âge négatif (retour du 30 octobre)
             if since > today:
                 since = changes[0][0] if changes else today
-            aging.append({"id": str(t.id), "name": t.name, "days": max(0, (today - since).days)})
+            age = max(0, (today - since).days)
+            aging.append({"id": str(t.id), "code": t.code, "name": t.name, "days": age})
     weeks = []
     for k in range(WEEKS, 0, -1):
         a, b = today - timedelta(days=7 * k), today - timedelta(days=7 * (k - 1))
@@ -207,6 +208,7 @@ def v_metrics(project_id: uuid.UUID, ctx: Ctx) -> dict:
             milestones.append(
                 {
                     "id": str(m.id),
+                    "code": m.code,
                     "name": m.name,
                     "protected": m.protected,
                     "due": m.due_date.isoformat() if m.due_date else None,

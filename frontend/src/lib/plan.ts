@@ -142,6 +142,8 @@ export type GroupBy = 'theme' | 'portfolio'
 
 export interface PlanRow {
   id: string
+  /** Code « P-12 » d'un projet ; aucun pour un projet masqué ni un préprojet (son code est dans le nom) */
+  code?: string | null
   name: string
   kind: 'project' | 'preproject'
   href: string | null
@@ -165,6 +167,8 @@ export interface PlanRow {
 
 export interface Group {
   name: string
+  /** Code du portefeuille (PF-3, 1.2.1), quand les projets se rangent par portefeuille */
+  code?: string | null
   rows: PlanRow[]
 }
 
@@ -209,6 +213,7 @@ function projectRow(p: Project, view: PlanView): PlanRow {
   if (budget && !Object.keys(budget).length && children.length) budget = sumYears(summed.map((c) => c.budget)) ?? budget
   return {
     id: p.id,
+    code: p.code,
     name: p.name,
     kind: 'project',
     href: p.masked ? null : `#/projets/${p.id}`,
@@ -254,15 +259,17 @@ function preprojectRow(r: Preproject): PlanRow {
 const groupName = (p: { themes?: { name: string; is_primary: boolean }[]; portfolio?: { name: string } | null }, by: GroupBy) =>
   by === 'portfolio' ? (p.portfolio?.name ?? tr('Sans portefeuille')) : ((p.themes ?? []).find((t) => t.is_primary)?.name ?? p.themes?.[0]?.name ?? tr('Sans axe'))
 
-function grouped<T>(items: T[], name: (t: T) => string, row: (t: T) => PlanRow): Group[] {
+function grouped<T>(items: T[], name: (t: T) => string, row: (t: T) => PlanRow, code?: (t: T) => string | null | undefined): Group[] {
   const map = new Map<string, PlanRow[]>()
+  const codes = new Map<string, string | null | undefined>()
   for (const item of items) {
     const n = name(item)
     map.set(n, [...(map.get(n) ?? []), row(item)])
+    if (code) codes.set(n, code(item))
   }
   return [...map.entries()]
     .sort(([a], [b]) => (a.startsWith('Sans ') ? 1 : b.startsWith('Sans ') ? -1 : a.localeCompare(b, 'fr')))
-    .map(([name, rows]) => ({ name, rows: rows.sort((x, y) => (x.start ?? '9999').localeCompare(y.start ?? '9999')) }))
+    .map(([name, rows]) => ({ name, code: codes.get(name), rows: rows.sort((x, y) => (x.start ?? '9999').localeCompare(y.start ?? '9999')) }))
 }
 
 /** Les étages du plan : phares, structurants, puis (au choix) hors plan et préprojets. */
@@ -288,7 +295,7 @@ export function sections(view: PlanView, opts: { groupBy: GroupBy; outside: bool
   const out: Section[] = []
   const keys: PlanTier[] = ['flagship', 'structural']
   for (const key of [...keys, ...(opts.outside ? (['outside'] as const) : [])]) {
-    const groups = grouped(placed[key], (p) => groupName(p, opts.groupBy), (p) => projectRow(p, view))
+    const groups = grouped(placed[key], (p) => groupName(p, opts.groupBy), (p) => projectRow(p, view), (p) => (opts.groupBy === 'portfolio' ? p.portfolio?.code : null))
     // Un projet en préparation garde sa ligne mais n'entre dans aucun total (règle D-22 ; 0.2.1, C3)
     if (groups.length) out.push({ key, groups, totals: sumYears(groups.flatMap((g) => g.rows.filter((r) => r.status !== 'draft').map((r) => r.budget))) })
   }
@@ -333,7 +340,7 @@ export interface Coverage {
   ventilated: number
   envelope: number
   /** Lignes dont l'enveloppe dépasse la somme ventilée */
-  missing: { id: string; name: string; ventilated: number; envelope: number }[]
+  missing: { id: string; code?: string | null; name: string; ventilated: number; envelope: number }[]
 }
 
 const yearSum = (b: Record<number, number> | null) => Object.values(b ?? {}).reduce((s, v) => s + v, 0)
@@ -342,7 +349,7 @@ export function planCoverage(list: Section[], confidential?: PlanView['confident
   const rows = list.filter((s) => s.key === 'flagship' || s.key === 'structural').flatMap((s) => s.groups.flatMap((g) => g.rows)).filter((r) => r.status !== 'draft')
   if (rows.some((r) => r.budget === null)) return null
   const missing = rows
-    .map((r) => ({ id: r.id, name: r.name, ventilated: yearSum(r.budget), envelope: r.total ?? 0 }))
+    .map((r) => ({ id: r.id, code: r.code, name: r.name, ventilated: yearSum(r.budget), envelope: r.total ?? 0 }))
     .filter((r) => r.envelope - r.ventilated > 1)
   return {
     ventilated: rows.reduce((s, r) => s + yearSum(r.budget), 0) + yearSum(confidential?.budget_by_year ?? null),

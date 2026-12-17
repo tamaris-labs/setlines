@@ -9,6 +9,7 @@ import { day, pct } from '../../lib/format'
 import { monthsShort, tr } from '../../lib/i18n'
 import { monthLabels, monthTicks, placeOn, timelineRange, type TimelineRow } from '../../lib/programmeTimeline'
 import { planPath } from '../../lib/router'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const NAME_W = 'grid-cols-[minmax(8rem,14rem)_minmax(0,1fr)]'
 
@@ -84,7 +85,7 @@ export function ProgrammeTimeline({ id }: { id: string }) {
             {data.rows.map((row) => (
               <div key={row.id} className={`grid ${NAME_W} items-center`}>
                 <a href={planPath(row.id)} className="truncate pr-3 text-ink no-underline hover:text-accent">
-                  {row.name}
+                  <CodeMark code={row.code} />{row.name}
                 </a>
                 <Bar row={row} range={range} />
               </div>

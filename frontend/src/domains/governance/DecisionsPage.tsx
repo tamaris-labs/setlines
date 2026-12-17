@@ -10,6 +10,7 @@ import { cn } from '../../lib/cn'
 import { dateTime, day, pct } from '../../lib/format'
 import { hashParam, projectPath } from '../../lib/router'
 import { tr, locale } from '../../lib/i18n'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const verdictLabel: Record<ReplayRow['verdict'], string> = {
   held: tr('tenu'),
@@ -170,7 +171,7 @@ function ReplayView({ r }: { r: Replay }) {
                 key: 'name',
                 header: tr('Projet'),
                 primary: true,
-                cell: (row: ReplayRow) => <span className={cn(row.verdict === 'hidden' && 'text-muted')}>{row.id ? <a href={projectPath(row.id)}>{row.name}</a> : row.name}</span>,
+                cell: (row: ReplayRow) => <span className={cn(row.verdict === 'hidden' && 'text-muted')}>{row.id ? <a href={projectPath(row.id)}><CodeMark code={row.code} />{row.name}</a> : row.name}</span>,
               },
               { key: 'then', header: tr('Prévu alors'), align: 'end', cell: (row) => <span className="font-data text-muted">{row.then_end ? day(row.then_end) : '—'}</span> },
               { key: 'now', header: tr('Aujourd’hui'), align: 'end', cell: (row) => <span className="font-data">{row.now_end ? day(row.now_end) : '—'}</span> },
@@ -197,7 +198,7 @@ function ReplayView({ r }: { r: Replay }) {
                   .filter((row) => row.verdict === 'held')
                   .map((row) => (
                     <li key={row.id ?? row.name}>
-                      {row.id ? <a href={projectPath(row.id)}>{row.name}</a> : row.name} <span className="text-muted">{row.now_end ? day(row.now_end) : ''}</span>
+                      {row.id ? <a href={projectPath(row.id)}><CodeMark code={row.code} />{row.name}</a> : row.name} <span className="text-muted">{row.now_end ? day(row.now_end) : ''}</span>
                     </li>
                   ))}
               </ul>

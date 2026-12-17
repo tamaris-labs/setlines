@@ -26,6 +26,7 @@ router = APIRouter(prefix="/api", tags=["sites"])
 
 class SiteProject(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     weather: WeatherName
     progress: int
@@ -113,6 +114,7 @@ def sites_out(ctx: Context, settings) -> SitesOut:
             seen.append(
                 SiteProject(
                     id=p.id,
+                    code=p.code,
                     name=p.name,
                     weather=p.weather.value,
                     progress=p.progress or 0,

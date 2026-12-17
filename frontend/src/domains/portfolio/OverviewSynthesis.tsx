@@ -1,5 +1,7 @@
 import type { MapData, MapProject, Weather } from '../../api'
 import { WeatherIcon, weatherLabel } from '../../components/WeatherIcon'
+import { CodeMark } from '../../components/ui/CodeMark'
+import { coded } from '../../lib/codes'
 import { LockIcon } from './PortfolioPage'
 import { buildTree, consolidate, type MapNode } from '../../lib/indicators'
 import { synthesis, timeline, type TimelineRow } from '../../lib/overview'
@@ -318,7 +320,7 @@ function Timeline({ rows, today }: { rows: TimelineRow[]; today: string }) {
                   {r.masked ? (
                     <span className="truncate text-muted">{tr('Projet confidentiel')}</span>
                   ) : (
-                    <a href={projectPath(r.id)} className="truncate font-medium text-ink no-underline hover:text-accent hover:underline" title={r.name}>{r.name}</a>
+                    <a href={projectPath(r.id)} className="truncate font-medium text-ink no-underline hover:text-accent hover:underline" title={coded(r)}><CodeMark code={r.code} />{r.name}</a>
                   )}
                   {r.protectedRisk ? <span role="img" aria-label={tr('date protégée menacée')} title={tr('date protégée menacée')} className="size-2.5 rotate-45 bg-rough" /> : <span />}
                 </span>

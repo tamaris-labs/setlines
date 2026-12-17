@@ -34,6 +34,8 @@ export function progressFor(stage: BoardStage, progress: number): number {
 export interface Card {
   task: PlanTask
   phase: string | null
+  /** Code de la phase (« T-3 »), en gris devant son nom */
+  phaseCode?: string | null
   team: string | null
   company: string | null
   /** Personne affectée (compte) */
@@ -51,13 +53,14 @@ export interface Lane {
 export function lanes(plan: Plan, today: string, phaseId: string | null = null): Lane[] {
   const columns = plan.board_columns.length ? plan.board_columns : DEFAULT_COLUMNS
   const names = new Map([...plan.teams, ...plan.companies].map((x) => [x.id, x.name]))
-  const phases = new Map(plan.tasks.filter((t) => t.kind === 'phase').map((t) => [t.id, t.name]))
+  const phases = new Map(plan.tasks.filter((t) => t.kind === 'phase').map((t) => [t.id, t]))
   const people = new Map((plan.people ?? []).map((x) => [x.id, x.name]))
   const cards = plan.tasks
     .filter((t) => t.kind === 'task' && (!phaseId || t.parent_id === phaseId))
     .map<Card>((t) => ({
       task: t,
-      phase: t.parent_id ? (phases.get(t.parent_id) ?? null) : null,
+      phase: t.parent_id ? (phases.get(t.parent_id)?.name ?? null) : null,
+      phaseCode: t.parent_id ? phases.get(t.parent_id)?.code : null,
       team: t.team_id ? (names.get(t.team_id) ?? null) : null,
       company: t.company_id ? (names.get(t.company_id) ?? null) : t.vendor ? tr('Prestataire') : null,
       person: t.assignee_id ? (people.get(t.assignee_id) ?? null) : null,

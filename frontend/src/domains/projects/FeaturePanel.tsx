@@ -22,6 +22,7 @@ import { crewPeople } from '../../lib/crew'
 import { day } from '../../lib/format'
 import { tr } from '../../lib/i18n'
 import { priorityLabel, storiesLabel } from '../../lib/increment'
+import { CodeMark } from '../../components/ui/CodeMark'
 
 const STATUS: Record<string, string> = { todo: 'À faire', doing: 'En cours', done: 'Terminée' }
 const NOTES: { key: keyof PriorityNotes; label: string }[] = [
@@ -219,7 +220,7 @@ export function FeaturePanel({
                   {stories.map((s) => (
                     <li key={s.id} className="flex justify-between gap-2 border-b border-line py-1.5">
                       <span>
-                        {s.title}
+                        <CodeMark code={s.code} />{s.title}
                         <span className="block text-[length:var(--sl-text-min)] text-muted">{s.team}</span>
                       </span>
                       <span className="text-muted">{tr(STATUS[s.status])}</span>

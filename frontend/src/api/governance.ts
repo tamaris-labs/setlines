@@ -24,6 +24,8 @@ export interface CalendarSetting {
 
 export interface CommitteeRow {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   title: string
   held_on: string
   location: string | null
@@ -68,6 +70,8 @@ export interface CommitteeLine {
 
 export interface CommitteeOut {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   title: string
   held_on: string
   location: string | null
@@ -81,7 +85,7 @@ export interface CommitteeOut {
   /** Dossier figé à la clôture (N5) : sa date ; vide tant qu'il se calcule à la lecture */
   frozen_on?: string | null
   /** Décisions du comité inscrites aux registres des projets lus (N5) */
-  decisions?: { id: string; code?: string | null; project_id: string; project: string; text: string; author?: string | null; decided_on?: string | null }[]
+  decisions?: { id: string; code?: string | null; project_id: string; project: string; project_code?: string | null; text: string; author?: string | null; decided_on?: string | null }[]
   /** Projets du dossier en manque de conformité, confidentiels comptés sans nom (0.5.3) */
   compliance?: { missing: number; blocked: number } | null
   /** Instance dont le comité est une séance (0.5.3) */
@@ -99,8 +103,11 @@ export interface AgendaItem {
 
 export interface MeetingRow {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   project_id: string
   project: string
+  project_code?: string | null
   kind: MeetingKind
   kind_label: string
   title: string
@@ -150,7 +157,7 @@ export interface Support {
     end_date: string | null
   }
   budget: { planned: number; committed: number } | null
-  milestones: { name: string; planned: string; due: string; protected: boolean; late: boolean; done: boolean }[]
+  milestones: { code?: string | null; name: string; planned: string; due: string; protected: boolean; late: boolean; done: boolean }[]
   /** criticality, zone et state : supports préparés depuis la rc.10 (absents des anciens supports figés) */
   risks: { label: string; severity: string; action: string | null; due_date: string | null; criticality?: number; zone?: RiskZone; state?: RiskState }[] | null
   /** weather et progress vides pour un sous-projet confidentiel masqué */

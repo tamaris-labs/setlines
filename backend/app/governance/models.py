@@ -37,13 +37,17 @@ class MeetingStatus(enum.StrEnum):
     closed = "closed"  # compte rendu validé et diffusé : plus rien ne change
 
 
-class Meeting(Base):
+class Meeting(Coded, Base):
     """Séance d'une instance, rattachée à un projet ou à un programme."""
 
     __tablename__ = "meeting"
+    __table_args__ = (UniqueConstraint("tenant_id", "number", name="uq_meeting_number"),)
+    __code_kind__ = "meeting"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     project_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("project.id", ondelete="CASCADE"), index=True
     )
@@ -250,16 +254,20 @@ class GoverningBody(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
-class Committee(Base):
+class Committee(Coded, Base):
     """Comité de portefeuille (E4, 0.1.10) : une instance hors projet qui passe en revue plusieurs
     projets à une date. Le dossier (E16) se calcule à la lecture, avec les droits de qui le lit
     (`app.governance.committee`) ; le comité ne garde que sa date, ses projets et son compte
     rendu."""
 
     __tablename__ = "committee"
+    __table_args__ = (UniqueConstraint("tenant_id", "number", name="uq_committee_number"),)
+    __code_kind__ = "committee"
 
     id: Mapped[uuid.UUID] = _uuid()
     tenant_id: Mapped[uuid.UUID] = _tenant()
+    #: Numéro du code lisible (1.2.1), donné à l'écriture en base : app/core/codes.py
+    number: Mapped[int] = mapped_column(Integer)
     title: Mapped[str] = mapped_column(String(200))
     held_on: Mapped[date] = mapped_column(Date, index=True)
     location: Mapped[str | None] = mapped_column(String(200))

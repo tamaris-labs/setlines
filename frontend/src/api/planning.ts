@@ -120,7 +120,7 @@ export interface Plan {
   dependencies: PlanDependency[]
   access: Access
   board_columns: BoardColumn[]
-  sprints: { id: string; kind: SprintKind; name: string; start_date: string; end_date: string; status: SprintStatus }[]
+  sprints: { id: string; kind: SprintKind; code?: string | null; name: string; start_date: string; end_date: string; status: SprintStatus }[]
   teams: NamedRef[]
   companies: NamedRef[]
   /** Personnes affectées aux tâches montrées */
@@ -226,6 +226,7 @@ export interface PlanTemplateOut {
 /** Gantt multi-projets (0.4.1) : élément d'un projet, tel que la vue le dessine */
 export interface MultiItem {
   id: string
+  code?: string | null
   project_id: string
   parent_id: string | null
   kind: 'phase' | 'task' | 'milestone'
@@ -238,6 +239,7 @@ export interface MultiItem {
 
 export interface MultiProject {
   id: string
+  code?: string | null
   name: string
   parent_id: string | null
   kind: 'project' | 'program' | 'subproject'

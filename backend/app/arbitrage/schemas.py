@@ -159,7 +159,10 @@ class PeakSummary(TypedDict):
 
 class PeakDependency(TypedDict):
     project: str
+    #: Codes des deux projets (1.2.1), vides pour un projet que la personne ne lit pas
+    project_code: NotRequired[str | None]
     after: str
+    after_code: NotRequired[str | None]
     reason: Literal["blocked", "overlap", "cycle", "undetermined"]
     text: str
 

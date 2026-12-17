@@ -33,7 +33,7 @@ from app.core.auth import Context, Ctx
 from app.core.described import one_of, shaped
 from app.core.i18n import plural
 from app.core.refusals import Refusal
-from app.core.schemas import NamedRef
+from app.core.schemas import CodedRef
 from app.models import (
     Adoption,
     Benefit,
@@ -174,6 +174,7 @@ class BenefitPatch(BaseModel):
 
 class BenefitOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     label: str
     indicator: str | None
     unit: str | None
@@ -236,7 +237,7 @@ class BenefitsSummary(BaseModel):
     benefits: int
     benefits_measured: int
     benefits_reached: int
-    to_measure: Annotated[list[dict], shaped(list[NamedRef])]
+    to_measure: Annotated[list[dict], shaped(list[CodedRef])]
 
 
 # --- Restitution ---
@@ -248,6 +249,7 @@ def benefit_out(b: Benefit, a: Access | None = None, results: bool = True) -> Be
     hide = financial(b) and a is not None and not a.can_see_amounts
     out = BenefitOut(
         id=b.id,
+        code=b.code,
         label=b.label,
         indicator=b.indicator,
         unit=b.unit,
@@ -548,7 +550,11 @@ def benefits_summary(ctx: Ctx) -> BenefitsSummary:
             )
         ):
             by_project[b.project_id].append(b)
-    return BenefitsSummary(**summarize([(p.id, p.name, by_project[p.id]) for p in closed]))
+    out = summarize([(p.id, p.name, by_project[p.id]) for p in closed])
+    codes = {p.id: p.code for p in closed}
+    for row in out["to_measure"]:
+        row["code"] = codes.get(row["id"])
+    return BenefitsSummary(**out)
 
 
 # --- Retour sur investissement (lot RB, rc.21) ---
@@ -589,6 +595,7 @@ class RoiOut(BaseModel):
 
 class RoiRow(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     cost_planned: float
     annual_gain: float
@@ -780,6 +787,7 @@ def roi_summary(ctx: Ctx) -> RoiSummary:
             rows.append(
                 RoiRow(
                     id=p.id,
+                    code=p.code,
                     name=p.name,
                     cost_planned=r.cost_planned or 0,
                     annual_gain=r.annual_gain,

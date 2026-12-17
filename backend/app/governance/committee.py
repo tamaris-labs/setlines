@@ -17,7 +17,6 @@ from collections.abc import Callable
 from datetime import date, datetime
 
 from fastapi import APIRouter, HTTPException, Response, status
-from openpyxl import Workbook
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -26,7 +25,7 @@ from app.compliance.committee import CommitteeCompliance, CompliancePointLine, a
 from app.core.auth import Context, Ctx, now
 from app.core.described import WeatherName
 from app.core.richtext import plain
-from app.governance.pending import PendingDecision, pending_text
+from app.governance.pending import PendingDecision
 from app.governance.programme import progress_of, shared_figures
 from app.models import (
     ArbitrationRequest,
@@ -161,14 +160,15 @@ class Taken(BaseModel):
     code: str | None = None  # code court de la décision, « DC-12 » (1.2.0)
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     text: str
-    #: Qui l'a inscrite et à quelle date (saisie en séance : le jour de la saisie, 0.5.2)
-    author: str | None = None
+    author: str | None = None  # qui l'a inscrite ; date : en séance, celle de la saisie (0.5.2)
     decided_on: date | None = None
 
 
 class CommitteeRow(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     title: str
     held_on: date
     location: str | None
@@ -224,6 +224,7 @@ class Totals(BaseModel):
 
 class CommitteeOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     title: str
     held_on: date
     location: str | None
@@ -673,6 +674,7 @@ def committee_out(ctx: Context, row: Committee) -> CommitteeOut:
 
     return CommitteeOut(
         id=row.id,
+        code=row.code,
         title=row.title,
         held_on=row.held_on,
         location=row.location,
@@ -715,6 +717,7 @@ def list_committees(ctx: Ctx) -> list[CommitteeRow]:
     return [
         CommitteeRow(
             id=r.id,
+            code=r.code,
             title=r.title,
             held_on=r.held_on,
             location=r.location,
@@ -841,116 +844,3 @@ REASON = {
     "pending": "Décision attendue",
     "chosen": "Choisi par le pilote",
 }
-
-
-def dossier_workbook(out: CommitteeOut, today: date) -> Workbook:
-    from app.arbitrage.workbooks import (
-        DATE,
-        EUROS,
-        HEADER_ROW,
-        PERCENT,
-        _filter,
-        _formats,
-        _table,
-        _title,
-    )
-
-    book = Workbook()
-    sheet = book.active
-    sheet.title = "Dossier"
-    place = f" · {out.location}" if out.location else ""
-    _title(
-        sheet,
-        out.title,
-        f"Comité du {out.held_on.strftime('%d/%m/%Y')}{place} · {len(out.lines)} projets · "
-        f"édité le {today.strftime('%d/%m/%Y')}",
-    )
-    headers = [
-        "Code",
-        "Projet",
-        "Direction",
-        "État",
-        "Météo",
-        "Avancement",
-        "Début",
-        "Fin prévue",
-        "Écart au plan validé (sem., + = retard)",
-        "Recul depuis le lancement (sem.)",
-        "Date protégée menacée",
-        "Budget prévu",
-        "Engagé",
-        "Facturé",
-        "Demandé au comité (décisions attendues)",
-        "Pourquoi inscrit",
-        "Fin au rythme constaté",
-        "Pire risque ouvert",
-    ]
-    _table(sheet, headers, [9, 34, 22, 14, 12, 11, 12, 12, 11, 13, 12, 14, 14, 14, 60, 34, 14, 40])
-    # Imprimable tel quel : A4 paysage, une page de large, en-tête répété (audit pilote, M3)
-    sheet.page_setup.orientation = "landscape"
-    sheet.page_setup.paperSize = sheet.PAPERSIZE_A4
-    sheet.page_setup.fitToWidth = 1
-    sheet.page_setup.fitToHeight = 0
-    sheet.sheet_properties.pageSetUpPr.fitToPage = True
-    sheet.print_title_rows = f"{HEADER_ROW}:{HEADER_ROW}"
-    row = HEADER_ROW + 1
-    for line in out.lines:
-        values = [
-            line.code,
-            line.name,
-            line.org_unit,
-            STATUS.get(line.status or "", line.status),
-            WEATHER.get(line.weather or "", line.weather),
-            None if line.progress is None else line.progress / 100,
-            line.start_date,
-            line.end_date,
-            line.delta_weeks,
-            line.slip_weeks,
-            "oui" if line.protected_risk else None,
-            line.budget_planned,
-            line.budget_committed,
-            line.budget_spent,
-            " · ".join(
-                f"{pending_text(p)} ({'échue le' if p.due_date < today else 'le'} "
-                f"{p.due_date.strftime('%d/%m')}, décision de {p.recipient})"
-                for p in line.pending
-            )
-            or None,
-            ", ".join(REASON.get(r, r) for r in line.reasons) or None,
-            line.forecast_end,
-            line.worst_risk,
-        ]
-        for col, value in enumerate(values, start=1):
-            sheet.cell(row, col, value)
-        money = {12: EUROS, 13: EUROS, 14: EUROS}
-        _formats(sheet, row, {6: PERCENT, 7: DATE, 8: DATE, **money, 17: DATE})
-        row += 1
-    # Filtre posé sur les seules lignes de projets : un tri ne mêle pas le total aux projets
-    # (audit 0.1.18, contrôleur A10)
-    _filter(sheet, len(headers))
-    if out.totals.budget_planned is not None:
-        label = "Total (partiel)" if out.totals.partial else "Total"
-        sheet.cell(row, 2, label)  # sous « Projet » : la colonne 1 porte le code (0.8.4)
-        sheet.cell(row, 12, out.totals.budget_planned)
-        sheet.cell(row, 13, out.totals.budget_committed)
-        sheet.cell(row, 14, out.totals.budget_spent)
-        _formats(sheet, row, {12: EUROS, 13: EUROS, 14: EUROS})
-    if out.notes:
-        notes = book.create_sheet("Compte rendu")
-        notes.column_dimensions["A"].width = 120
-        for i, text in enumerate(plain(out.notes).splitlines() or [out.notes], start=1):
-            notes.cell(i, 1, text)
-    return book
-
-
-@router.get("/{committee_id}/dossier.xlsx")
-def dossier_xlsx(committee_id: uuid.UUID, ctx: Ctx) -> Response:
-    from app.arbitrage.workbooks import slug, to_bytes
-    from app.core.exports import _file, trace
-
-    _require_read(ctx)
-    out = committee_out(ctx, _get(ctx, committee_id))
-    content = to_bytes(dossier_workbook(out, ctx.today))
-    trace(ctx, "committee-xlsx")
-    ctx.session.flush()
-    return _file(content, f"comite-{slug(out.title) or 'portefeuille'}-{out.held_on.isoformat()}")

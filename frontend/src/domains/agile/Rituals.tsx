@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { api, type AgileData, type PokerState, type SprintItem } from '../../api'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
+import { CodedName } from '../../components/ui/CodeMark'
 import { askConfirm } from '../../components/ui/confirm'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EditableText } from '../../components/ui/Editable'
@@ -238,7 +239,7 @@ function Poker({ data, onAccepted }: { data: AgileData; onAccepted: (d: AgileDat
   return (
     <Card className="flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="m-0 text-[length:var(--sl-card-title)] font-display-style">{r.story}</h2>
+        <h2 className="m-0 text-[length:var(--sl-card-title)] font-display-style"><CodedName code={data.stories.find((s) => s.id === r.story_id)?.code} name={r.story} lines={2} /></h2>
         <Badge tone={r.status === 'open' ? 'accent' : 'calm'}>{r.status === 'open' ? tr('Votes en cours') : tr('Cartes retournées')}</Badge>
       </div>
       <ul className="m-0 flex list-none flex-wrap gap-3 p-0" aria-label={tr('Participants')}>

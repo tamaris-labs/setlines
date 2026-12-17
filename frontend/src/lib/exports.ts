@@ -3,6 +3,7 @@
  * tableau en CSV. Module pur : il reçoit les données et la palette, il rend du texte.
  */
 import type { Plan, PlanTask } from '../api'
+import { coded } from './codes'
 import { lang, monthsShort, tr } from './i18n'
 
 export interface Palette {
@@ -113,7 +114,9 @@ export function ganttSvg(plan: Plan, opts: { today: string; palette: Palette; ex
   rows.forEach(({ task: t, depth }, i) => {
     const y = top + i * rowH
     if (i % 2 === 1) out.push(`<rect x="${margin}" y="${y.toFixed(1)}" width="${x1 - margin}" height="${rowH.toFixed(1)}" fill="${p.sunken}" opacity="0.45"/>`)
-    const name = t.name.length > 60 ? `${t.name.slice(0, 58)}…` : t.name
+    // Code devant le nom (« T-45 Recette ») ; la ligne garde sa longueur, c'est le nom qui se coupe
+    const full = coded(t)
+    const name = full.length > 60 ? `${full.slice(0, 58)}…` : full
     text(margin + 6 + depth * 14, y + rowH / 2 + font * 0.35, name, `font-size="${font.toFixed(1)}" fill="${p.ink}"${t.kind === 'phase' ? ' font-weight="600"' : ''}`)
     const sx = x(ms(t.start_date))
     const ex = x(ms(t.end_date) + DAY)

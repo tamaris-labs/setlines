@@ -8,6 +8,7 @@ import { Field } from './ui/Field'
 import { FormShell } from './ui/FormShell'
 import type { Issue } from '../lib/apiError'
 import { toast } from './ui/toast'
+import { coded } from '../lib/codes'
 
 /**
  * Changer de destinataire d'un arbitrage en attente (0.6.1, étude personnes défaillantes § 5 C1) :
@@ -32,7 +33,7 @@ export function ReassignDialog({ r, onClose }: { r: ArbitrationItem; onClose: ()
       variant="center"
       onClose={onClose}
       title={tr('Changer de destinataire')}
-      description={tr('{project} : l’arbitrage attendu de {recipient} garde son fil et son échéance.', { project: r.project, recipient: r.recipient })}
+      description={tr('{project} : l’arbitrage attendu de {recipient} garde son fil et son échéance.', { project: coded({ code: r.project_code, name: r.project }), recipient: r.recipient })}
       validate={check}
       onSubmit={send}
       submitLabel={tr('Changer de destinataire')}

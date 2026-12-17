@@ -355,8 +355,10 @@ def log_time(body: TimeIn, ctx: Ctx) -> TaskTimeOut:
 class WeekRow(BaseModel):
     task_id: uuid.UUID
     task: str
+    task_code: str | None = None
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     required: bool
     #: Date ISO → demi-journées
     cells: dict[str, int]
@@ -372,6 +374,7 @@ class WeekRow(BaseModel):
 class WeekState(BaseModel):
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     #: draft (à envoyer), submitted (envoyée), approved (validée) ou returned (renvoyée)
     status: Annotated[str, one_of("draft", "submitted", "approved", "returned")]
     reason: str | None = None
@@ -451,8 +454,10 @@ def my_week(ctx: Ctx, start: date | None = None) -> WeekOut:
             WeekRow(
                 task_id=task.id,
                 task=task.name,
+                task_code=task.code,
                 project_id=project.id,
                 project=project.name,
+                project_code=project.code,
                 required=bool(project.time_required),
                 cells={e.day.isoformat(): e.half_days for e in entries if e.task_id == task.id},
                 validation=bool(project.time_validation),
@@ -484,6 +489,7 @@ def my_week(ctx: Ctx, start: date | None = None) -> WeekOut:
         WeekState(
             project_id=r.project_id,
             project=r.project,
+            project_code=r.project_code,
             status=getattr(states.get(r.project_id), "status", "draft"),
             reason=getattr(states.get(r.project_id), "reason", None),
         )
@@ -507,6 +513,7 @@ def my_week(ctx: Ctx, start: date | None = None) -> WeekOut:
 class ProjectTimeRow(BaseModel):
     task_id: uuid.UUID
     task: str
+    task_code: str | None = None
     planned_days: float | None
     spent_days: float
     progress: int
@@ -598,6 +605,7 @@ def project_time(project_id: uuid.UUID, ctx: Ctx) -> ProjectTimeOut:
             ProjectTimeRow(
                 task_id=task.id,
                 task=task.name,
+                task_code=task.code,
                 planned_days=task.effort,
                 spent_days=sum(days(e.half_days) for e in mine),
                 progress=task.progress or 0,

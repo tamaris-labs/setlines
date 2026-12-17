@@ -14,6 +14,7 @@ import { AddToProgramme } from './AddToProgramme'
 import { ProjectCodeCard } from '../../components/ProjectCodeCard'
 import { changeAsk, changeWeight } from '../../lib/coherence'
 import { Badge } from '../../components/ui/Badge'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Button, SectionAction } from '../../components/ui/Button'
 import { MyTasksPanel } from './MyTasksPanel'
@@ -147,6 +148,7 @@ function MilestoneRow({ m, actions, access }: { m: Milestone; actions: ReturnTyp
         className="h-4 w-4 accent-[var(--sl-accent)]"
       />
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+        <CodeMark code={m.code} />
         <EditableText
           label={tr('Nom du jalon')}
           value={m.name}
@@ -254,8 +256,8 @@ function ToHandle({ project: p }: { project: ProjectDetail }) {
             <strong className={cn('text-[length:var(--sl-text-small)] font-semibold', i.tone === 'rough' ? 'text-rough' : 'text-swell')}>{i.what}</strong>
             {i.when && <span className={cn('whitespace-nowrap font-data text-[length:var(--sl-text-small)]', i.late ? 'font-semibold text-rough' : 'text-muted')}>{i.when}</span>}
           </span>
-          <span className="font-medium">{i.title}</span>
-          {i.meta.length > 0 && <span className="text-[length:var(--sl-text-small)] text-muted">{i.meta.join(' · ')}</span>}
+          <CodedName code={i.code} name={i.title} fixed lines={2} className="font-medium" />
+          {(i.meta.length > 0 || i.project) && <span className="text-[length:var(--sl-text-small)] text-muted">{i.meta.join(' · ')}{i.project && <>{i.meta.length > 0 && ' · '}<CodeMark code={i.project.code} />{i.project.name}</>}</span>}
         </a>
       ))}
     </Panel>
@@ -660,7 +662,7 @@ export function ProjectPage({ id }: { id: string }) {
               </div>
             ) : (
             <a key={c.id} href={projectPath(c.id)} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto_120px] border-t border-line px-5 py-2.5 text-ink no-underline first:border-t-0 hover:bg-sunken/60">
-              <span className="truncate font-medium max-sm:col-span-2" title={c.name}>{c.name}</span>
+              <span className="min-w-0 font-medium max-sm:col-span-2" title={c.name}><CodedName code={c.code} name={c.name} fixed /></span>
               {c.status === 'draft' ? <span className="text-swell">{tr('En préparation')}</span> : c.weather ? <WeatherBadge weather={c.weather} /> : <span />}
               <span className="text-right font-data text-muted">
                 {c.progress} % · {euros(c.budget_planned)}

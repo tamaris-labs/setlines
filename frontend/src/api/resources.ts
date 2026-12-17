@@ -48,6 +48,7 @@ export interface TeamTask {
 /** Qui sollicite les équipes (0.1.8) : plan d'arbitrage sur 6 mois, projets lisibles seulement */
 export interface DemandProject {
   id: string
+  code?: string | null
   name: string
   days: number
   cost: number | null
@@ -142,8 +143,10 @@ export interface TaskTime {
 export interface TimeWeekRow {
   task_id: string
   task: string
+  task_code?: string | null
   project_id: string
   project: string
+  project_code?: string | null
   required: boolean
   cells: Record<string, number>
   /** Projet à temps validés et semaine envoyée ou validée : la ligne ne change plus (0.4.3) */
@@ -160,6 +163,7 @@ export type WeekStatus = 'draft' | 'submitted' | 'approved' | 'returned'
 export interface WeekState {
   project_id: string
   project: string
+  project_code?: string | null
   status: WeekStatus
   reason?: string | null
 }
@@ -183,10 +187,11 @@ export interface Approval {
   id: string
   project_id: string
   project: string
+  project_code?: string | null
   person: string
   week: string
   days: number
-  lines: { task: string; cells: Record<string, number> }[]
+  lines: { task: string; task_code?: string | null; cells: Record<string, number> }[]
   submitted_at?: string | null
   /** Semaine du valideur lui-même (0.5.0) : permise, signalée */
   own?: boolean
@@ -196,6 +201,7 @@ export interface Approval {
 export interface MissingWeek {
   project_id: string
   project: string
+  project_code?: string | null
   week: string
   people: string[]
 }
@@ -262,7 +268,7 @@ export interface AbsenceImport {
 }
 
 export interface ProjectTime {
-  rows: { task_id: string; task: string; planned_days: number | null; spent_days: number; progress: number; cost: number | null; exceptional_days?: number }[]
+  rows: { task_id: string; task: string; task_code?: string | null; planned_days: number | null; spent_days: number; progress: number; cost: number | null; exceptional_days?: number }[]
   spent_days: number
   by_team: { team: string; days: number }[]
   cost: number | null
@@ -309,6 +315,7 @@ export interface PersonWeeks {
 /** Charge d'un projet de la personne ; `project_id` vide : « Autres engagements », sans nom */
 export interface ProjectWeeks {
   project_id: string | null
+  code?: string | null
   name: string
   weeks: number[]
 }

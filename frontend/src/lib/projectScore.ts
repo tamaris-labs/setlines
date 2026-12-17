@@ -48,15 +48,16 @@ export const PANORAMA_MIN = 3
 
 export interface Rated {
   id: string
+  code?: string | null
   name: string
   score: number
   previous: number | null
 }
 
 /** Projets en cours notés, du mieux noté au moins bien noté. */
-export function ranked(projects: { id: string; name: string; status: string; masked?: boolean; score?: number | null; score_previous?: number | null }[]): Rated[] {
+export function ranked(projects: { id: string; code?: string | null; name: string; status: string; masked?: boolean; score?: number | null; score_previous?: number | null }[]): Rated[] {
   return projects
     .filter((p) => !p.masked && (p.status === 'active' || p.status === 'suspended') && typeof p.score === 'number')
-    .map((p) => ({ id: p.id, name: p.name, score: p.score as number, previous: p.score_previous ?? null }))
+    .map((p) => ({ id: p.id, code: p.code, name: p.name, score: p.score as number, previous: p.score_previous ?? null }))
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
 }

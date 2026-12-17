@@ -16,6 +16,8 @@ import { changeText, sinceLastWeek } from './week'
 
 export interface WeekCardItem {
   key: string
+  /** Code de l'objet cité, en gris devant son nom (règle des codes courts, 1.2.1) */
+  code?: string | null
   label: string
   hint?: string
   href: string
@@ -59,7 +61,7 @@ export function weekCards({
         .slice(0, CARD_ITEMS)
         // Couleur de la mer du projet, jamais celle du sens du changement (revue des parcours 0.9.2) :
         // un projet passé de grosse mer à houle reste ambre
-        .map((p) => ({ key: p.id, label: p.name, hint: `${weatherLabel[p.weather]} · ${changeText(p)}`, href: projectPath(p.id), tone: p.weather })),
+        .map((p) => ({ key: p.id, code: p.code, label: p.name, hint: `${weatherLabel[p.weather]} · ${changeText(p)}`, href: projectPath(p.id), tone: p.weather })),
     },
     {
       key: 'decide',
@@ -67,7 +69,7 @@ export function weekCards({
       count: arbitrations.length,
       summary: arbitrations.length ? decisionsDueLabel(arbitrations.length) : tr('Aucune décision ne vous attend.'),
       tone: arbitrations.some((r) => r.late) ? 'rough' : undefined,
-      items: arbitrations.slice(0, CARD_ITEMS).map((r) => ({ key: r.id, label: plainText(r.question), hint: r.project, href: arbitrationPath(r.project_id, r.id), tone: r.late ? 'rough' : undefined })),
+      items: arbitrations.slice(0, CARD_ITEMS).map((r) => ({ key: r.id, code: r.code, label: plainText(r.question), hint: r.project, href: arbitrationPath(r.project_id, r.id), tone: r.late ? 'rough' : undefined })),
     },
     {
       key: 'do',
@@ -78,7 +80,7 @@ export function weekCards({
       items: [...todo]
         .sort((a, b) => Number(b.late) - Number(a.late))
         .slice(0, CARD_ITEMS)
-        .map((w) => ({ key: w.id, label: w.title, hint: w.project, href: w.link || projectPath(w.project_id), tone: w.late ? 'rough' : undefined })),
+        .map((w) => ({ key: w.id, code: w.code, label: w.title, hint: w.project, href: w.link || projectPath(w.project_id), tone: w.late ? 'rough' : undefined })),
     },
   ]
 }

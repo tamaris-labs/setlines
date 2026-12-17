@@ -70,6 +70,7 @@ class ScaleIn(BaseModel):
 
 class IncrementOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     start_date: date
     end_date: date
@@ -100,6 +101,7 @@ class CellOut(BaseModel):
 
 class TeamOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     method: str
     manager: str | None
@@ -352,7 +354,9 @@ def _next_milestones(ctx: Context, ids: list[uuid.UUID], today: date) -> dict[uu
 
 
 def _team(c: Project, off: bool) -> TeamOut:
-    return TeamOut(id=c.id, name=c.name, method=c.method.value, manager=c.manager, off_cadence=off)
+    return TeamOut(
+        id=c.id, code=c.code, name=c.name, method=c.method.value, manager=c.manager, off_cadence=off
+    )
 
 
 def scale_out(ctx: Context, programme: Project, wanted: uuid.UUID | None = None) -> ScaleOut:

@@ -10,6 +10,7 @@ import type { ProjectDetail } from '../../api'
 import { portfolioApi, type Benefit } from '../../api/portfolio'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { day } from '../../lib/format'
 import { tr } from '../../lib/i18n'
 import { projectPath } from '../../lib/router'
@@ -63,9 +64,9 @@ function ProgrammeBenefitsCard({ project: p }: { project: ProjectDetail }) {
         {shown.map((r) => (
           <li key={r.benefit.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 border-t border-line px-5 py-2.5 first:border-t-0">
             <span className="min-w-0">
-              <span className="block">{r.benefit.label}</span>
+              <span className="block"><CodeMark code={r.benefit.code} />{r.benefit.label}</span>
               <span className="block text-[length:var(--sl-text-small)] text-muted">
-                {r.project.id === p.id ? tr('Programme') : <a href={projectPath(r.project.id)} className="sl-link">{r.project.name}</a>}
+                {r.project.id === p.id ? tr('Programme') : <a href={projectPath(r.project.id)} className="sl-link"><CodeMark code={r.project.code} />{r.project.name}</a>}
               </span>
             </span>
             <span className="text-right">

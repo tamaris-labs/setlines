@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api, type Weather, type WeekDecision, type WeekOut, type WeekProject } from '../../api'
 import { WeatherIcon, weatherLabel } from '../../components/WeatherIcon'
 import { Button, linkButton } from '../../components/ui/Button'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { cn } from '../../lib/cn'
 import { day, localToday } from '../../lib/format'
 import { labelColon, tr } from '../../lib/i18n'
@@ -139,7 +140,7 @@ export function WeekProjectList({ projects }: { projects: WeekProject[] }) {
           >
             <WeatherIcon weather={p.weather} size={18} />
             <span className="min-w-0">
-              <span className="block font-medium [overflow-wrap:anywhere]">{p.name}</span>
+              <span className="block font-medium [overflow-wrap:anywhere]"><CodeMark code={p.code} />{p.name}</span>
               {p.portfolio && <span className="block text-[length:var(--sl-text-min)] text-muted">{p.portfolio}</span>}
             </span>
             <span className={cn('col-start-2 text-[length:var(--sl-text-small)] lg:col-start-3 lg:text-right', p.change === 'worse' ? 'font-semibold text-rough' : p.change === 'better' ? 'text-calm' : 'text-muted')}>
@@ -179,9 +180,9 @@ export function DecisionList({ decisions, more }: { decisions: WeekDecision[]; m
       {decisions.map((d) => (
         <li key={d.id} className="border-b border-line">
           <a href={projectPath(d.project_id)} className="flex min-h-[var(--sl-row-h)] flex-col justify-center gap-0.5 py-2.5 text-ink no-underline hover:bg-sunken">
-            <span className="font-medium [overflow-wrap:anywhere]">{d.question}</span>
+            <span className="font-medium [overflow-wrap:anywhere]"><CodeMark code={d.code} />{d.question}</span>
             <span className="text-[length:var(--sl-text-min)] text-muted">
-              {d.project} · <span className={d.late ? 'font-semibold text-rough' : undefined}>{d.late ? tr('en retard depuis le {date}', { date: day(d.due_date, false) }) : tr('pour le {date}', { date: day(d.due_date, false) })}</span>
+              <CodeMark code={d.project_code} />{d.project} · <span className={d.late ? 'font-semibold text-rough' : undefined}>{d.late ? tr('en retard depuis le {date}', { date: day(d.due_date, false) }) : tr('pour le {date}', { date: day(d.due_date, false) })}</span>
               {d.mine ? '' : ` · ${d.recipient}`}
             </span>
           </a>
@@ -203,7 +204,7 @@ function RoughList({ w }: { w: WeekOut }) {
         <li key={p.id} className="border-b border-line">
           <a href={projectPath(p.id)} className="grid min-h-[var(--sl-row-h)] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 py-2.5 text-ink no-underline hover:bg-sunken lg:grid-cols-[auto_minmax(0,1fr)_auto]">
             <WeatherIcon weather="rough" size={18} />
-            <span className="font-medium [overflow-wrap:anywhere]">{p.name}</span>
+            <span className="min-w-0 font-medium [overflow-wrap:anywhere]"><CodeMark code={p.code} />{p.name}</span>
             <span className="col-start-2 text-[length:var(--sl-text-small)] text-muted lg:col-start-3">{roughAge(p.rough_since, today) ?? weatherLabel.rough}</span>
           </a>
         </li>
@@ -231,9 +232,9 @@ export function WeekBoard({ w, sector, onPrepare }: { w: WeekOut; sector: Sector
       {urgent && (
         <div className={`flex flex-col gap-2 ${cardBox} p-4`}>
           <p className="m-0 text-[length:var(--sl-text-min)] font-semibold tracking-wide text-muted uppercase">{tr('Décision la plus urgente')}</p>
-          <p className="m-0 font-medium [overflow-wrap:anywhere]">{urgent.question}</p>
+          <p className="m-0 font-medium [overflow-wrap:anywhere]"><CodeMark code={urgent.code} />{urgent.question}</p>
           <p className="m-0 text-muted">
-            {urgent.project} ·{' '}
+            <CodeMark code={urgent.project_code} />{urgent.project} ·{' '}
             <span className={urgent.late ? 'font-semibold text-rough' : undefined}>
               {urgent.late ? tr('en retard depuis le {date}', { date: day(urgent.due_date, false) }) : tr('pour le {date}', { date: day(urgent.due_date, false) })}
             </span>

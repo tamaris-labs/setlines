@@ -381,6 +381,7 @@ def options(ctx: Ctx) -> LineupOptions:
         return [NamedRef(id=x.id, name=x.name) for x in rows]
 
     units = {u.id: u for u in session.scalars(select(OrgUnit).where(OrgUnit.tenant_id == t))}
+    refs: dict = {u.id: NamedRef(id=u.id, name=u.name) for u in units.values()}
     portfolios = session.scalars(
         select(Portfolio).where(Portfolio.tenant_id == t).order_by(Portfolio.name)
     )
@@ -390,9 +391,8 @@ def options(ctx: Ctx) -> LineupOptions:
             PortfolioRef(
                 id=p.id,
                 name=p.name,
-                org_unit=NamedRef(id=p.org_unit_id, name=units[p.org_unit_id].name)
-                if p.org_unit_id in units
-                else None,
+                org_unit=refs.get(p.org_unit_id),
+                code=p.code,
             )
             for p in portfolios
         ],

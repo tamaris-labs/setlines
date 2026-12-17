@@ -285,9 +285,12 @@ class ExchangeOut(BaseModel):
     kind: str
     target_id: uuid.UUID
     title: str
+    #: Code de l'élément (T-45, S-3, D-12…) et de son projet, aux mêmes conditions (1.2.1)
+    code: str | None = None
     #: Projet de l'élément, nommé seulement s'il est lisible
     project_id: uuid.UUID | None
     project_name: str | None
+    project_code: str | None = None
     link: str
     last_at: datetime | None
     last_author: str | None
@@ -392,8 +395,10 @@ def my_exchanges(ctx: Ctx) -> list[ExchangeOut]:
                 kind=kind,
                 target_id=t.id,
                 title=_title(t),
+                code=t.code,
                 project_id=project.id if project else None,
                 project_name=project.name if project else None,
+                project_code=project.code if project else None,
                 link=links.thread(kind, t.link),
                 last_at=last_at,
                 last_author=author,

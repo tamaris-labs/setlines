@@ -118,6 +118,7 @@ export interface Milestone {
 export interface TrashEntry {
   id: string
   kind: string
+  code?: string | null
   label: string
   deleted_by: string
   created_at: string
@@ -185,6 +186,7 @@ export interface ProjectDetail extends Project {
 /** Un sous-projet vu depuis la fiche de son programme : de quoi appliquer les règles de sa propre fiche. */
 export interface ChildAttention {
   id: string
+  code?: string | null
   name: string
   status: Project['status']
   can_see_risks: boolean
@@ -200,8 +202,8 @@ export interface ProjectAttention {
   /** Date du jour de l'organisation, celle des contrôles */
   today: string
   checked: AttentionCheck[]
-  overdue_actions: { id: string; text: string; owner: string | null; due_date: string; meeting_id: string | null }[]
-  pending_arbitrations: { id: string; question: string; recipient: string; due_date: string; late: boolean }[]
+  overdue_actions: { id: string; code?: string | null; text: string; owner: string | null; due_date: string; meeting_id: string | null }[]
+  pending_arbitrations: { id: string; code?: string | null; question: string; recipient: string; due_date: string; late: boolean }[]
 }
 
 export type ProjectPatch = Partial<
@@ -330,6 +332,7 @@ export type FindingLevel = 'error' | 'warning' | 'info'
 export interface QualityReport {
   projects: {
     id: string
+    code?: string | null
     name: string
     score: number
     can_edit: boolean
@@ -346,6 +349,7 @@ export interface RelatedRef {
   id: string
   title: string
   project?: string | null
+  project_code?: string | null
   /** Adresse de l'objet dans l'application (E33) */
   url: string
   can_unlink?: boolean
@@ -360,6 +364,7 @@ export interface CodeHit {
   code: string
   title: string
   project?: string | null
+  project_code?: string | null
   url: string
 }
 

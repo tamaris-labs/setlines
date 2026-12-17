@@ -156,8 +156,10 @@ class RecordingOut(BaseModel):
 
 class MeetingRow(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     kind: MeetingKind
     kind_label: str
     title: str
@@ -341,6 +343,7 @@ def support_full_raw(session, project: Project, meeting: Meeting | None, today: 
         "budget": {"planned": program["planned"], "committed": program["committed"]},
         "milestones": [
             {
+                "code": m.code,
                 "name": f"{prefix} · {m.name}" if prefix else m.name,
                 "planned": m.planned_date.isoformat(),
                 "due": m.due_date.isoformat(),
@@ -509,25 +512,22 @@ def action_out(ctx: Context, a: Action) -> ActionOut:
     )
 
 
-def _counts(ctx: Context, meeting: Meeting) -> tuple[int, int]:
-    d = ctx.session.scalars(select(Decision.id).where(Decision.meeting_id == meeting.id)).all()
-    a = ctx.session.scalars(select(Action.id).where(Action.meeting_id == meeting.id)).all()
-    return len(d), len(a)
-
-
 def meeting_row(ctx: Context, m: Meeting, project: Project) -> MeetingRow:
-    d, a = _counts(ctx, m)
+    d = ctx.session.scalars(select(Decision.id).where(Decision.meeting_id == m.id)).all()
+    a = ctx.session.scalars(select(Action.id).where(Action.meeting_id == m.id)).all()
     return MeetingRow(
         id=m.id,
+        code=m.code,
         project_id=m.project_id,
         project=project.name,
+        project_code=project.code,
         kind=m.kind,
         kind_label=t_(lang_of(), KIND_LABEL[m.kind]),
         title=m.title,
         scheduled_at=m.scheduled_at,
         status=m.status,
-        decisions=d,
-        actions=a,
+        decisions=len(d),
+        actions=len(a),
     )
 
 

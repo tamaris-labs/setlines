@@ -131,6 +131,7 @@ class FeatureOut(BaseModel):
 
 class FeatureStoryOut(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     title: str
     team: str
     team_id: uuid.UUID
@@ -363,7 +364,7 @@ def features_for_story(ctx: Context, project: Project) -> list[FeatureRef]:
     if not scale_on(ctx):
         return []
     return [
-        FeatureRef(id=f.id, name=f.name, enabler=f.enabler)
+        FeatureRef(id=f.id, code=f.code, name=f.name, enabler=f.enabler)
         for f in ctx.session.scalars(
             select(Feature)
             .where(Feature.tenant_id == ctx.tenant.id, Feature.project_id == parent.id)
@@ -496,6 +497,7 @@ def read_feature(feature_id: uuid.UUID, ctx: Ctx) -> FeatureDetailOut:
         stories=[
             FeatureStoryOut(
                 id=s.id,
+                code=s.code,
                 title=s.title,
                 team=visible[s.project_id].name,
                 team_id=s.project_id,

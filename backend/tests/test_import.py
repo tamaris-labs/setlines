@@ -3,6 +3,7 @@
 import io
 import json
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -249,6 +250,54 @@ def test_import_says_when_an_owner_has_no_role_on_the_project(client):
     notes = [c["note"] for c in done.json()["corrected"]]
     assert any(n.startswith("Nadia Haddad n'a pas de rôle sur le projet") for n in notes), notes
     assert not any("extérieur" in n for n in notes)
+
+
+def test_report_follows_the_screen_language(client):
+    """Revue de code de la 1.2.0 (1.2.1) : le compte rendu ligne à ligne de l'import de planning
+    suit la langue de l'écran ; noms et valeurs du fichier restent tels quels."""
+    content = (
+        "Tâche;Début;Fin;Avancement;Prédécesseurs;Équipe\n"
+        "Recette;32/13/2027;20/03/2027;;;\n"
+        "Bascule;01/03/2027;05/03/2027;150;x?;Inconnue\n"
+        "Clôture;10/03/2027;12/03/2027;;;Durée\n"
+        ";01/03/2027;;;;\n"
+    ).encode()
+    preview = client.post("/api/import/preview", files={"file": ("p.csv", io.BytesIO(content))})
+    mapping = preview.json()["mapping"]
+
+    def report(lang):
+        return client.post(
+            "/api/import",
+            files={"file": ("p.csv", io.BytesIO(content))},
+            data={
+                "mapping": json.dumps(mapping),
+                "target": json.dumps(
+                    {"project": {"name": "Essai langue", "portfolio_id": portfolio(client)}}
+                ),
+                "dry_run": "true",
+            },
+            headers={"X-Setline-Lang": lang},
+        ).json()
+
+    en, fr = report("en"), report("fr")
+    notes = [c["note"] for c in en["corrected"]]
+    assert "Start unreadable (32/13/2027)" in notes, notes
+    assert "progress 150 brought back between 0 and 100" in notes, notes
+    assert "unreadable predecessor (x?), links ignored" in notes, notes
+    assert "team “Inconnue” unknown, left empty" in notes, notes
+    # Un nom saisi qui ressemble à un libellé connu garde sa forme (relecture de la 1.2.1)
+    assert "team “Durée” unknown, left empty" in notes, notes
+    assert [r["reason"] for r in en["rejected"]] == ["name missing"]
+    assert "Début illisible (32/13/2027)" in [c["note"] for c in fr["corrected"]]
+    assert not any("illisible" in n or "ramené" in n for n in notes), notes
+
+
+def test_budget_row_limit_matches_its_message():
+    """Le texte fixe « 5 000 lignes au plus » (relevé des textes, 1.2.1) suit `MAX_ROWS`."""
+    from app.budget import import_read
+
+    text = (Path(import_read.__file__)).read_text(encoding="utf-8")
+    assert f"Fichier trop long : {import_read.MAX_ROWS:,} lignes au plus".replace(",", " ") in text
 
 
 def test_target_fields_follow_the_screen_language(client):

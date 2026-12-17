@@ -8,6 +8,7 @@ import { tr } from '../../lib/i18n'
 import { projectPath } from '../../lib/router'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { FoldList } from '../../components/ui/Fold'
+import { CodedName } from '../../components/ui/CodeMark'
 
 // Cartes du tableau de bord sur les bénéfices, sorties de `components/BenefitsPanel` (0.7.4, A3.5)
 const small = 'text-[length:var(--sl-text-small)]'
@@ -29,7 +30,7 @@ export function RoiSummaryCard() {
           row={(p) => (
             <li key={p.id} className="border-b border-line last:border-0">
               <a href={projectPath(p.id)} className="flex min-h-row flex-wrap items-center justify-between gap-x-3 px-5 py-2 text-ink no-underline hover:bg-sunken">
-                <span className="min-w-0 truncate" title={p.name}>{p.name}</span>
+                <CodedName code={p.code} name={p.name} />
                 <span className={cn(small, 'font-data text-muted')}>
                   {p.payback_years_planned != null || p.cost_planned > 0 ? paybackText(p.payback_years_planned) : tr('{amount} par an', { amount: euros(p.annual_gain) })}
                 </span>
@@ -63,7 +64,7 @@ export function BenefitsSummaryCard() {
             row={(p) => (
               <li key={p.id} className="border-b border-line last:border-0">
                 <a href={projectPath(p.id)} className="flex min-h-row items-center px-5 py-2 text-ink no-underline hover:bg-sunken">
-                  <span className="truncate" title={p.name}>{p.name}</span>
+                  <CodedName code={p.code} name={p.name} />
                 </a>
               </li>
             )}

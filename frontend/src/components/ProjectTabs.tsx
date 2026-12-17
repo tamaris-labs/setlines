@@ -12,7 +12,7 @@ import { EntityIcon } from './Marks'
 import { FavoriteStar } from './ui/FavoriteStar'
 import { tr } from '../lib/i18n'
 import { methodName } from '../lib/method'
-import { CodedName, CodeMark, CopyCode } from './ui/CodeMark'
+import { CodedName, CodeMark } from './ui/CodeMark'
 
 export type ProjectTab = 'synthese' | 'increments' | 'planning' | 'travail' | 'budget' | 'gouvernance' | 'echanges' | 'parametres'
 
@@ -153,7 +153,6 @@ export function ProjectSubHead({
               </span>
             </>
           )}
-          {active === 'synthese' && <CopyCode code={project?.code} />}
           <FavoriteStar projectId={id} view={active} label={`${label} · ${name ?? tr('Projet')}`} />
         </nav>
         {/* La météo reste sous les yeux (en-tête collant), hors du fil d'Ariane ; la méthode descend

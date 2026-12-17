@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { api, type Project } from '../../api'
 import { Card } from '../../components/ui/Card'
+import { CodedName } from '../../components/ui/CodeMark'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { WeatherBadge } from '../../components/WeatherIcon'
 import { accountLabel, roleLabel } from '../../lib/access'
@@ -44,8 +45,8 @@ export function ExternalHome() {
         {mine.map((p) => (
           <Card key={p.id} className="flex flex-col gap-2 p-4">
             <div className="flex items-start justify-between gap-2">
-              <a href={projectPath(p.id)} className="text-[length:var(--sl-panel-title)] font-semibold text-ink no-underline hover:text-accent">
-                {p.name}
+              <a href={projectPath(p.id)} className="min-w-0 text-[length:var(--sl-panel-title)] font-semibold text-ink no-underline hover:text-accent">
+                <CodedName code={p.code} name={p.name} lines={2} />
               </a>
               {p.weather && <WeatherBadge weather={p.weather} />}
             </div>

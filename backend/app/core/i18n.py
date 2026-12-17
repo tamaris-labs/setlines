@@ -60,6 +60,21 @@ EN: dict[str, str] = {
     "Prédécesseurs": "Predecessors",
     "Début réel": "Actual start",
     "Fin réelle": "Actual end",
+    # Compte rendu de l'import de planning, ligne par ligne (1.2.1, revue de code de la 1.2.0)
+    "nom manquant": "name missing",
+    "aucune date (début ou fin)": "no date (start or end)",
+    "{field} illisible ({value})": "{field} unreadable ({value})",
+    "prédécesseur illisible ({error}), liens ignorés": "unreadable predecessor ({error}), links ignored",
+    "avancement {progress} ramené entre 0 et 100": "progress {progress} brought back between 0 and 100",
+    "regroupement de niveau {level} retiré, ses tâches rejoignent la phase": "level {level} grouping removed, its tasks join the phase",
+    "début déduit : fin moins 5 jours ouvrés": "start deduced: end minus 5 working days",
+    "fin déduite : début plus 5 jours ouvrés": "end deduced: start plus 5 working days",
+    "fin avant le début : fin ramenée au début": "end before start: end brought back to the start",
+    "équipe « {team} » inconnue, laissée vide": "team “{team}” unknown, left empty",
+    "prédécesseur {ref} introuvable, lien ignoré": "predecessor {ref} not found, link ignored",
+    "décalée au {day} pour respecter ses prédécesseurs": "moved to {day} to respect its predecessors",
+    "lien depuis « {name} » ignoré : il créait une boucle": "link from “{name}” ignored: it created a loop",
+    "{name} n'a pas de rôle sur le projet : il lit ses tâches sans pouvoir les mettre à jour ; donnez-lui un rôle dans Équipe et droits": "{name} has no role on the project: they can read their tasks but not update them; give them a role in Team and rights",
     # Export des temps (1.0.6, constat 1.0.3)
     "Personne": "Person",
     "Tâche": "Task",
@@ -392,11 +407,13 @@ def _patterns() -> list[tuple[re.Pattern, str, str]]:
     return [(p, en, fr) for p, en, fr, _ in out]
 
 
-def translate(text: str | None, lang: str | None) -> str | None:
+def translate(text: str | None, lang: str | None, keep: tuple[str, ...] = ()) -> str | None:
     """Un texte composé en français (d'après un modèle d'`EN`), dans la langue voulue.
 
     Les valeurs reconnues (un statut, un sujet) se traduisent à leur tour ; un nom propre ou un
-    texte libre reste tel quel. Un texte qu'aucun modèle ne reconnaît reste en français."""
+    texte libre reste tel quel. Un texte qu'aucun modèle ne reconnaît reste en français. Les
+    valeurs nommées dans `keep` ne se traduisent jamais : un nom saisi (une équipe « Durée »)
+    garde sa forme même s'il ressemble à un libellé connu (relecture de la 1.2.1)."""
     if text is None or lang != "en":
         return text
     if text in EN:
@@ -405,7 +422,7 @@ def translate(text: str | None, lang: str | None) -> str | None:
         m = pattern.match(text)
         if m:
             values = {
-                k: EN.get(v) or (translate(v, lang) if " " in v else v)
+                k: v if k in keep else EN.get(v) or (translate(v, lang) if " " in v else v)
                 for k, v in m.groupdict().items()
             }
             return en.format(**values)

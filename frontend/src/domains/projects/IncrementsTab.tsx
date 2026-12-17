@@ -14,6 +14,7 @@ import { useState } from 'react'
 import type { ProjectDetail } from '../../api'
 import { agileApi, type IterationOut, type ScaleOut, type TeamOut } from '../../api/agile'
 import { Button } from '../../components/ui/Button'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { Loading } from '../../components/ui/Skeleton'
 import { Tab, TabContent, TabList, Tabs } from '../../components/ui/Tabs'
 import { toast } from '../../components/ui/toast'
@@ -74,7 +75,7 @@ export function IncrementsTab({ project: p }: { project: ProjectDetail }) {
     <div className={cn('flex items-center gap-2', mobile && 'justify-between')}>
       <Button size="icon" aria-label={tr('Incrément précédent')} disabled={!prev} onClick={() => prev && setIncrementId(prev.id)}>‹</Button>
       <div aria-live="polite" className={cn(mobile ? 'text-center' : 'flex flex-wrap items-baseline gap-x-3')}>
-        <h2 className="m-0 text-[length:var(--sl-panel-title)] font-semibold">{tr('Incrément {name}', { name: inc.name })}</h2>
+        <h2 className="m-0 text-[length:var(--sl-panel-title)] font-semibold"><CodeMark code={inc.code} />{tr('Incrément {name}', { name: inc.name })}</h2>
         <span className="text-[length:var(--sl-text-small)] text-muted">{tr('{start} → {end}', { start: day(inc.start_date, false), end: day(inc.end_date, false) })}</span>
       </div>
       <Button size="icon" aria-label={tr('Incrément suivant')} disabled={!next} onClick={() => next && setIncrementId(next.id)}>›</Button>
@@ -119,7 +120,7 @@ export function IncrementsTab({ project: p }: { project: ProjectDetail }) {
           <h3 id="scale-off-cadence" tabIndex={-1} className="m-0 text-[length:var(--sl-text-small)] font-semibold">{tr('Hors cadence')}</h3>
           {(s.off_cadence ?? []).map((t) => (
             <span key={t.id}>
-              <a href={projectPath(t.id)} className="sl-link inline-flex min-h-[var(--sl-target-min)] items-center">{t.name}</a>{' '}
+              <a href={projectPath(t.id)} className="sl-link inline-flex min-h-[var(--sl-target-min)] items-center"><CodeMark code={t.code} />{t.name}</a>{' '}
               <span className="text-muted">
                 · {teamMethod(t.method)}
                 {` · ${t.method === 'scrum' || t.method === 'kanban' ? tr('retiré de la cadence') : tr('avance par ses jalons')}`}

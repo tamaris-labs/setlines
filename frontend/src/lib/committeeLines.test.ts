@@ -18,6 +18,10 @@ describe('dossier de comité', () => {
     ]
     expect(decisionsText(lines, (d) => d)).toBe('- Toiture : Valider le devis (le 2026-11-20, décision de Sophie)')
   })
+  it('met le code du projet devant son nom (1.2.1)', () => {
+    const lines = [{ code: 'P-12', name: 'Toiture', hidden: false, masked: false, pending: [{ question: 'Valider le devis', due_date: '2026-11-20', recipient: '' }] }]
+    expect(decisionsText(lines, (d) => d)).toBe('- P-12 Toiture : Valider le devis (le 2026-11-20)')
+  })
   it('nomme chaque raison d’inscription', () => {
     expect(reasonLabel('rough')).toBe('Grosse mer')
     expect(reasonLabel('chosen')).toBe('Choisi par le pilote')

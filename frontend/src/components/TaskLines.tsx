@@ -6,6 +6,7 @@ import { cn } from '../lib/cn'
 import { parseLines, type Line } from '../lib/lines'
 import { useMe } from '../lib/session'
 import { Button } from './ui/Button'
+import { CodeMark } from './ui/CodeMark'
 import { Initials } from './ui/Initials'
 import { askConfirm } from './ui/confirm'
 import { toast } from './ui/toast'
@@ -117,7 +118,7 @@ export function TaskLines({
         className="accent-[var(--sl-accent)]"
       />
       <span tabIndex={canUpdate ? 0 : -1} onKeyDown={(e) => onRowKey(e, w)} className={cn('min-w-0 flex-1 truncate rounded-ui-xs outline-offset-2', w.status === 'done' && 'text-muted line-through')}>
-        {w.title}
+        <CodeMark code={w.code} />{w.title}
       </span>
       {estimates && (
         <input

@@ -11,8 +11,10 @@ import { leadText, projectLead } from '../../lib/projectLead'
 import { plainText } from '../../lib/richText'
 import { meetingPath, projectPath } from '../../lib/router'
 import { useMe } from '../../lib/session'
+import { HandleSub } from '../../components/HandleSub'
 import { ProjectLifeline, LifelineSteps } from '../../components/ProjectLifeline'
 import { linkButton } from '../../components/ui/Button'
+import { CodedName } from '../../components/ui/CodeMark'
 import { ErrorNotice } from '../../components/ui/ErrorNotice'
 import { WeatherIcon } from '../../components/WeatherIcon'
 
@@ -39,7 +41,7 @@ function lifeEvents(p: ProjectDetail, decisions: { text: string; on: string | nu
   const events: LifeEvent[] = p.milestones.map((m) => ({
     key: `m${m.id}`,
     kind: 'milestone',
-    label: m.name,
+    code: m.code, label: m.name,
     date: m.due_date,
     tone: m.done ? 'done' : m.overdue || m.late ? 'rough' : 'ink',
   }))
@@ -75,8 +77,8 @@ function HandleRow({ item, mine }: { item: HandleItem; mine: boolean }) {
     <div className="sl-row sl-row-mid">
       <div className="flex min-w-0 flex-col">
         <span className={cn('text-[length:var(--sl-text-small)] font-semibold', item.tone === 'rough' ? 'text-rough' : 'text-swell')}>{item.what}</span>
-        <span className="sl-row-title">{item.title}</span>
-        {(item.meta.length > 0 || item.when) && <span className="sl-row-sub">{[...item.meta, item.when].filter(Boolean).join(' · ')}</span>}
+        <CodedName code={item.code} name={item.title} fixed lines={2} className="sl-row-title" />
+        <HandleSub item={item} />
       </div>
       <a href={item.href} title={item.link} className={linkButton('secondary', 'sm')}>
         {mine ? tr('Décider') : tr('Ouvrir')}
@@ -202,7 +204,7 @@ export function ProjectOverview({
               {coming.map((m) => (
                 <a key={m.id} href={meetingPath(m.id)} className="sl-row text-ink no-underline hover:bg-sunken/60">
                   <span className="flex min-w-0 flex-col">
-                    <span className="sl-row-title">{m.title}</span>
+                    <CodedName code={m.code} name={m.title} fixed className="sl-row-title" />
                     <span className="sl-row-sub">{m.title.startsWith(m.kind_label) ? tr('séance') : m.kind_label /* traduit par le serveur (0.2.1, L3) */}</span>
                   </span>
                   <span className="whitespace-nowrap font-data">{day(m.scheduled_at, false)} · {m.scheduled_at.slice(11, 16)}</span>
@@ -213,7 +215,7 @@ export function ProjectOverview({
                 return (
                   <div key={m.id} className="sl-row">
                     <span className="flex min-w-0 flex-col">
-                      <span className="sl-row-title">{m.name}</span>
+                      <CodedName code={m.code} name={m.name} fixed className="sl-row-title" />
                       <span className="sl-row-sub">{m.protected ? tr('jalon · date protégée') : tr('jalon')}</span>
                     </span>
                     <span className="whitespace-nowrap text-right font-data">
@@ -247,7 +249,7 @@ export function ProjectOverview({
               {shownBenefits.map((b) => (
                 <div key={b.id} className={cn('sl-row', money && 'border-t!')}>
                   <span className="flex min-w-0 flex-col">
-                    <span className="sl-row-title">{b.label}</span>
+                    <CodedName code={b.code} name={b.label} fixed className="sl-row-title" />
                     {b.indicator && <span className="sl-row-sub">{b.indicator}</span>}
                   </span>
                   {!b.amounts_hidden && b.target !== null && (

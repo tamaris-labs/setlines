@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { api, type WorkItem } from '../../api'
 import { day, pct } from '../../lib/format'
 import { Button } from '../../components/ui/Button'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { Dialog, DialogContent } from '../../components/ui/Dialog'
 import { toast } from '../../components/ui/toast'
 import { tr } from '../../lib/i18n'
@@ -67,7 +68,7 @@ function TaskRow({ task, busy, onSave }: { task: WorkItem; busy: boolean; onSave
   return (
     <li className="flex flex-col gap-2 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-semibold">{task.title}</span>
+        <span className="min-w-0 font-semibold"><CodeMark code={task.code} />{task.title}</span>
         <span className={task.late ? 'text-rough' : 'text-muted'}>
           {task.due ? `${task.late ? tr('en retard · ') : ''}fin ${day(task.due)}` : ''}
           {task.via !== 'vous' ? ` · ${task.via}` : ''}

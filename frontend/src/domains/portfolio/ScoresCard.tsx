@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { api, type Project } from '../../api'
 import { Card } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { tr } from '../../lib/i18n'
 import { useHidden } from '../../lib/modules'
 import { inProgress } from '../../lib/portfolioCount'
@@ -35,7 +36,7 @@ export function ScoresCard({ ids }: { ids: string[] }) {
             {rated.slice(0, 5).map((r) => (
               <li key={r.id} className="flex items-center gap-3 border-t border-line py-2 first:border-t-0">
                 <span className="flex min-w-0 grow flex-col gap-1">
-                  <a href={projectPath(r.id)} className="min-w-0 text-ink no-underline hover:underline">{r.name}</a>
+                  <a href={projectPath(r.id)} className="min-w-0 text-ink no-underline hover:underline"><CodeMark code={r.code} />{r.name}</a>
                   {r.previous !== null && r.previous !== r.score && (
                     <span className="text-[length:var(--sl-text-small)] text-muted">{r.score < r.previous ? tr('en baisse de {n}', { n: r.previous - r.score }) : tr('en hausse de {n}', { n: r.score - r.previous })}</span>
                   )}

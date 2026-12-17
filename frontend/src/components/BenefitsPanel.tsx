@@ -28,6 +28,7 @@ import {
 } from '../lib/benefits'
 import type { Issue } from '../lib/apiError'
 import { cn } from '../lib/cn'
+import { CodeMark } from './ui/CodeMark'
 import { day, euros } from '../lib/format'
 import { projectPath } from '../lib/router'
 import { Badge } from './ui/Badge'
@@ -80,7 +81,7 @@ function BenefitRow({ b, results, onOpen }: { b: Benefit; results: boolean; onOp
   const body = (
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="font-medium break-words">{b.label}</span>
+        <span className="font-medium break-words"><CodeMark code={b.code} />{b.label}</span>
         <span className={cn(small, 'text-muted break-words')}>
           {b.nature ? `${natureLabel[b.nature]} · ` : ''}
           {b.indicator ? `${b.indicator} · ` : ''}
@@ -182,6 +183,7 @@ function BenefitEditor({
       open={open}
       onClose={onClose}
       title={benefit ? benefit.label : tr('Nouveau bénéfice attendu')}
+      code={benefit?.code}
       description={benefit ? undefined : tr('Ce que le projet doit rapporter, et comment on le saura.')}
       validate={check}
       onSubmit={() => (benefit ? onPatch({ ...expected!, ...result! }) : onCreate(expected!))}

@@ -7,6 +7,7 @@ import { forecastBasis } from '../../lib/projection'
 import { Chart, FRAME, short } from '../agile/AgilePage'
 import { Card } from '../../components/ui/Card'
 import { locale, tr } from '../../lib/i18n'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 
 const flowColors = { todo: 'var(--sl-line-strong)', doing: 'var(--sl-swell)', done: 'var(--sl-calm)' }
 
@@ -74,7 +75,7 @@ export function KanbanAnalysis({ projectId }: { projectId: string }) {
         {!f.aging.length && <p className="m-0 text-muted">{tr('Aucune carte en cours.')}</p>}
         {f.aging.map((a) => (
           <div key={a.id} className="flex items-center gap-3">
-            <span className="w-64 truncate" title={a.name}>{a.name}</span>
+            <CodedName code={a.code} name={a.name} className="w-64" />
             <span className="h-2 flex-1 overflow-hidden rounded-full bg-sunken">
               <span className={a.days > (f.flow_times.cycle.p85 ?? 30) ? 'block h-full bg-rough' : 'block h-full bg-swell'} style={{ width: `${Math.min(100, (100 * a.days) / Math.max(30, f.aging[0].days))}%` }} />
             </span>
@@ -135,7 +136,7 @@ export function VAnalysis({ projectId }: { projectId: string }) {
                 <span key={m.id} className="flex items-center gap-1.5">
                   <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: colors[i % colors.length] }} />
                   {/* Premier et dernier relevé en texte (RGAA 1.6, 0.9.1) : le glissement se lit sans le tracé */}
-                  {m.name} · {m.points[0].planned !== m.points[m.points.length - 1].planned ? `${day(m.points[0].planned)} → ` : ''}{day(m.points[m.points.length - 1].planned)}
+                  <CodeMark code={m.code} />{m.name} · {m.points[0].planned !== m.points[m.points.length - 1].planned ? `${day(m.points[0].planned)} → ` : ''}{day(m.points[m.points.length - 1].planned)}
                 </span>
               ))}
             </figcaption>

@@ -9,6 +9,8 @@ export type OutlineState = 'done' | 'late' | 'current' | 'future'
 
 export interface OutlineRow {
   id: string
+  /** Code de la tâche (règle des codes courts, 1.2.1) */
+  code?: string
   name: string
   kind: 'phase' | 'milestone' | 'task'
   /** Jours depuis l'origine du planning */
@@ -32,6 +34,7 @@ export function planOutline(tasks: Task[], today: number, done: Set<string> = ne
       const state: OutlineState = reached ? 'done' : finish < today ? 'late' : t.start <= today ? 'current' : 'future'
       return {
         id: t.id,
+        code: t.code,
         name: t.name,
         kind: t.isPhase ? 'phase' : 'milestone',
         start: t.start,
@@ -62,7 +65,7 @@ export function phaseTasks(tasks: Task[], phaseId: string, today: number, done: 
       const progress = t.progress ?? 0
       const reached = progress >= 100 || done.has(t.id)
       const state: OutlineState = reached ? 'done' : finish < today ? 'late' : t.start <= today ? 'current' : 'future'
-      return { id: t.id, name: t.name, kind: 'task', start: t.start, end: finish, progress, state, protected: false, margin: null }
+      return { id: t.id, code: t.code, name: t.name, kind: 'task', start: t.start, end: finish, progress, state, protected: false, margin: null }
     })
     .sort((a, b) => a.start - b.start || a.name.localeCompare(b.name))
 }

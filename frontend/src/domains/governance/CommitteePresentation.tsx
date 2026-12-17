@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 import { api, type CommitteeLine, type CommitteeOut } from '../../api'
 import { Button } from '../../components/ui/Button'
-import { CodeMark } from '../../components/ui/CodeMark'
+import { CodedName, CodeMark } from '../../components/ui/CodeMark'
 import { cn } from '../../lib/cn'
 import { opening, presentable } from '../../lib/committeeOpening'
 import { AnswerInSession } from './AnswerInSession'
@@ -136,7 +136,7 @@ export function CommitteePresentation({ committee: c, open, onClose }: { committ
           <div className="mx-auto flex min-h-full w-full max-w-[100rem] flex-col gap-8 px-[4vw] py-8 max-sm:gap-4 max-sm:px-4 max-sm:py-3">
             <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3 text-muted max-sm:items-center">
               <RadixDialog.Title className="m-0 text-[1em] font-normal">
-                <span className="max-sm:hidden">{c.title} · </span>
+                <span className="max-sm:hidden"><CodeMark code={c.code} />{c.title} · </span>
                 {day(c.held_on)}
                 <span className="sm:hidden"> · {page === 0 ? tr('Ouverture') : tr('Projet {n} sur {total}', { n: page, total: lines.length })}</span>
               </RadixDialog.Title>
@@ -163,7 +163,7 @@ export function CommitteePresentation({ committee: c, open, onClose }: { committ
 
             {page === 0 ? (
               <main className="flex flex-1 flex-col gap-8 max-sm:gap-4">
-                <h1 className="m-0 text-[2.4em] leading-tight font-display-style max-sm:text-[length:var(--sl-mobile-title)]">{c.title}</h1>
+                <h1 className="m-0 text-[2.4em] leading-tight font-display-style max-sm:text-[length:var(--sl-mobile-title)]"><CodedName code={c.code} name={c.title} lines={2} /></h1>
                 <dl className="sl-presentation-figures m-0 flex flex-wrap gap-x-[6vw] gap-y-4">
                   <Figure value={String(o.presented)} label={o.presented > 1 ? tr('projets présentés') : tr('projet présenté')} />
                   {c.totals.budget_planned !== null && c.totals.budget_committed !== null && <Figure value={euros(c.totals.budget_committed)} label={tr('engagés sur {planned} prévus', { planned: euros(c.totals.budget_planned) })} />}
@@ -201,7 +201,7 @@ export function CommitteePresentation({ committee: c, open, onClose }: { committ
                       {o.agenda.map((x, i) => (
                         <li key={x.id} className="flex flex-wrap justify-between gap-x-4">
                           <strong className="font-semibold">
-                            {i + 1}. {x.name}
+                            {i + 1}. <CodeMark code={x.code} />{x.name}
                           </strong>
                           <span className={x.weather ? toneText[x.weather] : 'text-muted'}>{agendaNote(x)}</span>
                         </li>
@@ -216,7 +216,7 @@ export function CommitteePresentation({ committee: c, open, onClose }: { committ
             ) : l ? (
               <main className="flex flex-1 flex-col gap-8 max-sm:gap-4">
                 <div className="flex flex-col gap-3">
-                  <h1 className="m-0 text-[2.4em] leading-tight font-display-style max-sm:text-[length:var(--sl-mobile-title)]">{l.name}</h1>
+                  <h1 className="m-0 text-[2.4em] leading-tight font-display-style max-sm:text-[length:var(--sl-mobile-title)]"><CodedName code={l.code} name={l.name} lines={2} /></h1>
                   <p className="sl-lead max-w-none text-[1.5em]! max-sm:text-[1em]!">
                     {/* Le libellé n'est pas lu sur un paragraphe (aria-prohibited-attr) : texte réservé aux lecteurs d'écran, le reste est visuel */}
                     <span className="sr-only">{leadText(lead)}</span>
@@ -304,7 +304,7 @@ export function CommitteePresentation({ committee: c, open, onClose }: { committ
                         }}
                       >
                         <h2 className="m-0 border-b border-line pb-2 text-[1.1em] font-display-style max-sm:hidden">{tr('Noter une décision')}</h2>
-                        <p className="m-0 font-semibold sm:hidden">{l.name}</p>
+                        <p className="m-0 font-semibold sm:hidden"><CodeMark code={l.code} />{l.name}</p>
                         <label htmlFor={field}>{tr('Décision du comité, datée du jour, inscrite au registre du projet')}</label>
                         <textarea
                           id={field}

@@ -66,7 +66,7 @@ export function MyProjectsTable({ projects }: { projects: Dashboard['my_projects
       cell: (p) =>
         p.next_milestone ? (
           <span>
-            {p.next_milestone.name} <span className="text-muted">· {day(p.next_milestone.date, false)}</span>
+            <CodeMark code={p.next_milestone.code} />{p.next_milestone.name} <span className="text-muted">· {day(p.next_milestone.date, false)}</span>
           </span>
         ) : (
           <span className="text-muted">—</span>

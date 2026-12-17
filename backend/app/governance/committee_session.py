@@ -45,6 +45,7 @@ def taken(ctx: Context, row: Committee) -> list[Taken]:
                 code=d.code,
                 project_id=d.project_id,
                 project=project.name,
+                project_code=project.code,
                 text=d.text,
                 author=d.author,
                 decided_on=d.decided_on,

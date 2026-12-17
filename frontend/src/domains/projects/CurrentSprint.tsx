@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { api } from '../../api'
 import { Card } from '../../components/ui/Card'
+import { CodeMark } from '../../components/ui/CodeMark'
 import { sprintSummary } from '../../lib/currentSprint'
 import { localToday } from '../../lib/format'
 import { tr } from '../../lib/i18n'
@@ -17,7 +18,7 @@ export function CurrentSprint({ projectId }: { projectId: string }) {
   return (
     <Card role="region" aria-label={tr('Sprint en cours')} className="flex flex-col gap-2 p-4">
       <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <strong className="font-semibold">{tr('{name}, en cours', { name: sprint.name })}</strong>
+        <strong className="font-semibold"><CodeMark code={sprint.code} />{tr('{name}, en cours', { name: sprint.name })}</strong>
         <span className="text-muted">{s.daysLeft > 1 ? tr('{n} jours restants', { n: s.daysLeft }) : s.daysLeft === 1 ? tr('Dernier jour') : tr('Fin dépassée : à clore')}</span>
         <a href={agilePath(projectId)} className="ml-auto text-accent hover:underline">{tr('Ouvrir le sprint')}</a>
       </span>

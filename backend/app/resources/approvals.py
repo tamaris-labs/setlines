@@ -260,6 +260,7 @@ def prefill_week(body: WeekIn, ctx: Ctx) -> PrefillOut:
 
 class ApprovalLine(BaseModel):
     task: str
+    task_code: str | None = None
     #: Date ISO → demi-journées
     cells: dict[str, int]
 
@@ -268,6 +269,7 @@ class ApprovalOut(BaseModel):
     id: uuid.UUID
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     person: str
     week: date
     days: float
@@ -283,6 +285,7 @@ class MissingOut(BaseModel):
 
     project_id: uuid.UUID
     project: str
+    project_code: str | None = None
     week: date
     people: list[str]
 
@@ -314,6 +317,7 @@ def _item(ctx, state: TimesheetWeek, project: Project) -> ApprovalOut:
         )
     ).all()
     tasks = {t.id: t.name for t in project.tasks}
+    codes = {t.id: t.code for t in project.tasks}
     lines: dict[uuid.UUID, dict[str, int]] = {}
     for e in entries:
         lines.setdefault(e.task_id, {})[e.day.isoformat()] = e.half_days
@@ -321,11 +325,12 @@ def _item(ctx, state: TimesheetWeek, project: Project) -> ApprovalOut:
         id=state.id,
         project_id=project.id,
         project=project.name,
+        project_code=project.code,
         person=state.person_name,
         week=state.week,
         days=sum(e.half_days for e in entries) / 2,
         lines=[
-            ApprovalLine(task=tasks.get(k, "?"), cells=v)
+            ApprovalLine(task=tasks.get(k, "?"), task_code=codes.get(k), cells=v)
             for k, v in sorted(lines.items(), key=lambda kv: tasks.get(kv[0], ""))
         ],
         submitted_at=state.submitted_at,
@@ -359,6 +364,7 @@ def _missing(ctx, projects: dict[uuid.UUID, Project]) -> list[MissingOut]:
         MissingOut(
             project_id=project_id,
             project=projects[project_id].name,
+            project_code=projects[project_id].code,
             week=week,
             people=sorted(names[u] for u in users if u in names),
         )

@@ -101,6 +101,9 @@ Produit par `backend/scripts/codes_erreur.py` depuis le registre gelé `backend/
 | `budget.reserved_leads_administration` | Réservé aux pilotes et à l'administration | Reserved for leads and administration |
 | `budget.year_duplicate` | Un exercice apparaît deux fois | A financial year appears twice |
 | `budget_import.empty` | Le fichier ne contient aucune ligne | The file contains no rows |
+| `budget_import.no_sheet` | Aucune feuille « Lignes », « Commandes » ou « Factures » : partez du modèle | No “Lignes”, “Commandes” or “Factures” sheet: start from the template |
+| `budget_import.too_long` | Fichier trop long : 5 000 lignes au plus | File too long: 5,000 rows at most |
+| `budget_import.workbook_too_large` | Classeur trop volumineux une fois ouvert | Workbook too large once opened |
 | `budget_import.xlsx_expected` | Déposez un fichier Excel (.xlsx) | Drop an Excel file (.xlsx) |
 | `budget_line.not_found` | Ligne de budget introuvable | Budget line not found |
 | `budget_line.other_project` | Ligne de budget d'un autre projet | Budget line belongs to another project |
@@ -261,8 +264,10 @@ Produit par `backend/scripts/codes_erreur.py` depuis le registre gelé `backend/
 | `identity.passkey_registered` | Cette passkey est déjà enregistrée | This passkey is already registered |
 | `identity.reserved_signed_session` | Réservé à une session ouverte | Reserved for a signed-in session |
 | `image.format_unsupported` | Seules les images PNG, JPEG, GIF ou WebP s'insèrent dans le texte | Only PNG, JPEG, GIF or WebP images can go in the text |
+| `import.file_too_heavy` | Fichier trop lourd : 5 Mo au plus | File too large: 5 MB maximum |
 | `import.first_line_subtask` | La première ligne ne peut être une sous-tâche | The first line can’t be a subtask |
 | `import.not_found` | Import introuvable | Import not found |
+| `import.unreadable_excel` | Fichier Excel illisible : enregistrez-le au format .xlsx | Unreadable Excel file: save it in .xlsx format |
 | `increment.demo_outside` | La démonstration se tient pendant l'incrément | The demo takes place during the increment |
 | `increment.dependencies_frozen` | Cet incrément est clôturé : ses dépendances sont figées | This increment is closed: its dependencies are frozen |
 | `increment.not_found` | Incrément introuvable | Increment not found |

@@ -126,6 +126,8 @@ export interface VatSplit {
 
 export interface InvoiceItem {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   number: string
   amount: number
   vat_rate?: number
@@ -139,6 +141,8 @@ export interface InvoiceItem {
 
 export interface OrderItem {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   number: string
   label: string
   amount: number
@@ -208,7 +212,7 @@ export interface ProgrammeBudget {
   project_id: string
   unit: 'TTC' | 'HT'
   labels: Record<BudgetSection | 'unassigned', string>
-  projects: { id: string; name: string; status: string; planned: number; committed: number; spent: number; paid: number }[]
+  projects: { id: string; code?: string | null; name: string; status: string; planned: number; committed: number; spent: number; paid: number }[]
   /** Sous-projets confidentiels : comptés, jamais nommés */
   confidential: { count: number; planned: number; committed: number; spent: number } | null
   /** Sous-projets non lus : hors du cumul, qui est alors partiel */
@@ -246,6 +250,8 @@ export interface ContractAmendment {
 
 export interface ContractItem {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   reference: string
   title: string
   company: NamedRef
@@ -261,7 +267,7 @@ export interface ContractItem {
   amendments?: ContractAmendment[]
   consumed?: number
   notes?: string | null
-  projects?: { id: string; name: string; committed: number }[]
+  projects?: { id: string; code?: string | null; name: string; committed: number }[]
   others?: number
   /** Une part de l'engagé vient de projets dont la personne ne voit pas les montants */
   partial?: boolean

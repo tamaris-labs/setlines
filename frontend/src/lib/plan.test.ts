@@ -196,7 +196,7 @@ describe('couverture de la ventilation', () => {
         plan: { name: 'P', start: '2026-01-01', end: '2031-12-31', default: true, sector: 'public' },
         today: '2026-10-26',
         projects: [
-          project({ id: 'a', name: 'Pistes', plan_tier: 'flagship', budget_planned: 380_000 }),
+          project({ id: 'a', code: 'P-7', name: 'Pistes', plan_tier: 'flagship', budget_planned: 380_000 }),
           project({ id: 'b', name: 'M365', plan_tier: 'structural', budget_planned: 100_000 }),
         ],
         details: {
@@ -212,6 +212,9 @@ describe('couverture de la ventilation', () => {
     expect(c?.ventilated).toBe(150_000)
     expect(c?.envelope).toBe(530_000)
     expect(c?.missing.map((m) => m.name)).toEqual(['Pistes'])
+    // Le code suit la ligne jusqu'à l'écran (1.2.1)
+    expect(base[0].groups[0].rows[0].code).toBe('P-7')
+    expect(c?.missing[0].code).toBe('P-7')
   })
 })
 

@@ -28,6 +28,7 @@ from pydantic import BaseModel
 from sqlalchemy import or_, select
 
 from app.core.auth import Context, Ctx
+from app.core.codes import format_code
 from app.core.described import WeatherName, one_of
 from app.models import (
     Method,
@@ -53,6 +54,8 @@ class MultiItem(BaseModel):
     """Phase, tâche ou jalon d'un projet, tel que la vue le dessine."""
 
     id: uuid.UUID
+    #: Code lisible (T-12), devant le nom (1.2.1)
+    code: str | None = None
     project_id: uuid.UUID
     parent_id: uuid.UUID | None = None
     kind: Annotated[str, one_of("phase", "task", "milestone")]
@@ -65,6 +68,7 @@ class MultiItem(BaseModel):
 
 class MultiProject(BaseModel):
     id: uuid.UUID
+    code: str | None = None
     name: str
     #: Programme parent, s'il est lu lui aussi (sinon le projet se range au premier niveau)
     parent_id: uuid.UUID | None = None
@@ -142,6 +146,7 @@ def multi_plan(
     rows = ctx.session.execute(
         select(
             Project.id,
+            Project.number,
             Project.name,
             Project.parent_id,
             Project.kind,
@@ -170,6 +175,7 @@ def multi_plan(
     items = ctx.session.execute(
         select(
             Task.id,
+            Task.number,
             Task.project_id,
             Task.parent_id,
             Task.kind,
@@ -209,6 +215,7 @@ def multi_plan(
     projects = [
         MultiProject(
             id=r.id,
+            code=format_code("project", r.number),
             name=r.name,
             parent_id=r.parent_id if r.parent_id in ids else None,
             kind=getattr(r.kind, "value", r.kind),
@@ -231,6 +238,7 @@ def multi_plan(
         items=[
             MultiItem(
                 id=i.id,
+                code=format_code("task", i.number),
                 project_id=i.project_id,
                 parent_id=i.parent_id,
                 kind=getattr(i.kind, "value", i.kind),

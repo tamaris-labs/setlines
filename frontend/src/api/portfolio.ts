@@ -45,6 +45,7 @@ export interface PortfolioRisk {
   label: string
   project_id: string | null
   project: string | null
+  project_code?: string | null
   scope?: 'project' | CrossRiskScope
   target?: string | null
   owner: string | null
@@ -84,6 +85,7 @@ export interface RiskMatrix {
 export interface LinkedProject {
   id: string
   project_id: string | null
+  code?: string | null
   name: string
   start_date: string | null
   end_date: string | null
@@ -122,6 +124,7 @@ export interface PortfolioSummary {
 
 export interface MapProject {
   id: string
+  code?: string | null
   name: string
   masked: boolean
   kind: string
@@ -179,7 +182,7 @@ export interface DecisionContextProjects {
 export interface MapData {
   tenant: string
   org_units: { id: string; name: string; parent_id: string | null }[]
-  portfolios: { id: string; name: string; org_unit_id: string | null }[]
+  portfolios: { id: string; code?: string | null; name: string; org_unit_id: string | null }[]
   themes: { id: string; name: string }[]
   types: { id: string; name: string }[]
   teams?: { id: string; name: string }[]
@@ -206,7 +209,7 @@ export interface Dashboard {
     weather: Weather
     progress: number
     role: Role | null
-    next_milestone: { name: string; date: string } | null
+    next_milestone: { code?: string | null; name: string; date: string } | null
     late_tasks: number
     /** Jours depuis la dernière météo, ou le lancement ; aucun si ni l'une ni l'autre */
     quiet_days: number | null
@@ -214,8 +217,8 @@ export interface Dashboard {
     can_declare: boolean
     open_risks: number | null
   }[]
-  deadlines: { date: string; kind: 'milestone' | 'task'; name: string; project_id: string; project: string; protected: boolean; link?: string }[]
-  watch: { id: string; name: string; weather: Weather; reasons: string[] }[]
+  deadlines: { date: string; kind: 'milestone' | 'task'; code?: string | null; name: string; project_id: string; project: string; project_code?: string | null; protected: boolean; link?: string }[]
+  watch: { id: string; code?: string | null; name: string; weather: Weather; reasons: string[] }[]
   teams: { id: string; name: string; months: { month: string; load: number; capacity: number | null }[] }[] | null
   counts: { scope: number; rough: number; swell: number; protected_risk: number; portfolio?: number; masked?: number; hidden?: number; preparing?: number; closed?: number }
   /** Projets du périmètre à date protégée menacée : identifiants seulement (lien vers l'atelier) */
@@ -229,6 +232,7 @@ export interface Dashboard {
 /** Un projet et sa météo comparée à la semaine dernière (passe de design 0.3.0, § 4) */
 export interface WeekProject {
   id: string
+  code?: string | null
   name: string
   weather: Weather
   /** Dernière météo déclarée avant lundi ; vide : le projet est « inchangé » */
@@ -247,8 +251,11 @@ export interface WeekReason {
 
 export interface WeekDecision {
   id: string
+  /** Codes de la demande d'arbitrage (DA-3) et du projet (1.2.1) */
+  code?: string | null
   project_id: string
   project: string
+  project_code?: string | null
   question: string
   recipient: string
   /** Attendue de la personne elle-même */
@@ -294,7 +301,7 @@ export interface PendingArbitrations {
   pending: number
   late: number
   /** Les douze premiers, les plus en retard d'abord */
-  items: { id: string; project_id: string; project: string; question: string; recipient: string; due_date: string; late: boolean }[]
+  items: { id: string; code?: string | null; project_id: string; project: string; project_code?: string | null; question: string; recipient: string; due_date: string; late: boolean }[]
 }
 
 export interface PriorityItem {
@@ -323,6 +330,8 @@ export interface Priorities {
 
 export interface Benefit {
   id: string
+  /** Code lisible (1.2.1) */
+  code?: string | null
   label: string
   indicator: string | null
   unit: string | null
@@ -385,7 +394,7 @@ export interface RoiSettings {
 }
 
 export interface RoiSummary {
-  projects: { id: string; name: string; cost_planned: number; annual_gain: number; roi_planned: number | null; payback_years_planned: number | null; roi_actual: number | null }[]
+  projects: { id: string; code?: string | null; name: string; cost_planned: number; annual_gain: number; roi_planned: number | null; payback_years_planned: number | null; roi_actual: number | null }[]
   non_financial_only: number
   amounts_hidden: number
 }
@@ -425,7 +434,7 @@ export interface ProjectBenefits {
 
 /** Bénéfices consolidés d'un programme (0.6.6) : les siens et ceux de ses projets lisibles, en lecture */
 export interface ProgrammeBenefits {
-  rows: { project: { id: string; name: string }; benefit: Benefit }[]
+  rows: { project: { id: string; code?: string | null; name: string }; benefit: Benefit }[]
   /** Bénéfices mesurés (une valeur relevée), et atteints */
   measured: number
   reached: number
@@ -444,13 +453,14 @@ export interface BenefitsSummary {
   benefits: number
   benefits_measured: number
   benefits_reached: number
-  to_measure: { id: string; name: string }[]
+  to_measure: { id: string; code?: string | null; name: string }[]
 }
 
 export type ExportKind = 'gantt-pdf' | 'gantt-png' | 'map-csv' | 'requests-csv' | 'projects-csv' | 'support-pdf' | 'support-pptx' | 'decisions-csv' | 'budget-csv' | 'plan-pdf' | 'plan-pptx' | 'committee-pdf'
 
 export interface SiteProject {
   id: string
+  code?: string | null
   name: string
   weather: Weather
   progress: number

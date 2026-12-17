@@ -27,6 +27,9 @@ export interface AgendaEvent {
   mine: boolean
   done: boolean
   item_id?: string | null
+  /** Codes de l'objet (T-4, SE-2…) et de son projet (1.2.1) */
+  code?: string | null
+  project_code?: string | null
 }
 
 /** Familles du filtre « type d'événement » (début et fin de sprint vont ensemble). */

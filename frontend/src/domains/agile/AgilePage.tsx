@@ -188,7 +188,7 @@ function SprintBoard({ data, sprint, run, onOpen }: { data: AgileData; sprint: S
   return (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
-        <span className="font-semibold" {...target('sprint', sprint.id)}>{sprint.name}</span>
+        <span className="font-semibold" {...target('sprint', sprint.id)}><CodeMark code={sprint.code} />{sprint.name}</span>
         {sprint.goal && <span className="text-muted">{tr('Objectif : {goal}', { goal: sprint.goal })}</span>}
         <span className="ml-auto flex items-center gap-3 text-[length:var(--sl-text-small)]">
           <span>{tr('{points_done} / {points} points finis', { points_done: sprint.points_done, points: sprint.points })}</span>
@@ -556,13 +556,13 @@ function Roadmap({ data, onOpen, run }: { data: AgileData; onOpen: (id: string) 
   const [dragged, setDragged] = useState<string | null>(null)
   const epics = useQuery({ queryKey: ['epics', data.project_id], queryFn: () => api.items.epics(data.project_id) })
   const sprints = data.sprints.filter((s) => s.kind === 'sprint').sort((a, b) => a.start_date.localeCompare(b.start_date))
-  const rows: { id: string; name: string; match: (s: StoryItem) => boolean }[] = [
-    ...(epics.data ?? []).map((e) => ({ id: e.id, name: e.name, match: (s: StoryItem) => s.epic_id === e.id })),
+  const rows: { id: string; code?: string | null; name: string; match: (s: StoryItem) => boolean }[] = [
+    ...(epics.data ?? []).map((e) => ({ id: e.id, code: e.code, name: e.name, match: (s: StoryItem) => s.epic_id === e.id })),
     { id: 'none', name: tr('Sans épic'), match: (s: StoryItem) => !s.epic_id || !(epics.data ?? []).some((e) => e.id === s.epic_id) },
   ]
-  const cols: { id: string; label: string; sub: string; current: boolean; closed: boolean; has: (s: StoryItem) => boolean }[] = [
+  const cols: { id: string; code?: string | null; label: string; sub: string; current: boolean; closed: boolean; has: (s: StoryItem) => boolean }[] = [
     ...sprints.map((sp) => ({
-      id: sp.id,
+      id: sp.id, code: sp.code,
       label: sp.name,
       sub: `${frDate(sp.start_date)} → ${frDate(sp.end_date)}`,
       current: sp.id === data.current_sprint_id,
@@ -583,7 +583,7 @@ function Roadmap({ data, onOpen, run }: { data: AgileData; onOpen: (id: string) 
             {cols.map((c) => (
               <th key={c.id} className={cn('w-52 min-w-52 border-l border-line px-2 py-2 text-left font-normal', c.current && 'bg-accent-soft')}>
                 <span className={cn('block font-semibold', c.closed && 'text-muted')}>
-                  {c.label}
+                  <CodeMark code={c.code} />{c.label}
                   {c.current ? tr(' · en cours') : ''}
                 </span>
                 <span className="text-[length:var(--sl-text-small)] text-muted">{c.sub}</span>
@@ -598,7 +598,7 @@ function Roadmap({ data, onOpen, run }: { data: AgileData; onOpen: (id: string) 
             return (
               <tr key={r.id} className="border-t border-line align-top">
                 <th className="sticky left-0 bg-surface px-3 py-2 text-left font-semibold">
-                  {r.name}
+                  <CodeMark code={r.code} />{r.name}
                   <span className="block text-[length:var(--sl-text-min)] font-normal text-muted">{tr('{pointsOf} / {pointsOf2} pts finis', { pointsOf: pointsOf(stories.filter((s) => s.status === 'done')), pointsOf2: pointsOf(stories) })}</span>
                 </th>
                 {cols.map((c) => (
@@ -630,9 +630,9 @@ function Roadmap({ data, onOpen, run }: { data: AgileData; onOpen: (id: string) 
                           onDragEnd={() => setDragged(null)}
                           onClick={() => onOpen(s.id)}
                           className={cn('truncate rounded-ui-xs border px-1.5 py-0.5 text-left hover:border-accent', tone[s.status], dragged === s.id && 'opacity-40')}
-                          title={s.title}
+                          title={s.code ? `${s.code} ${s.title}` : s.title}
                         >
-                          {s.title}
+                          <CodeMark code={s.code} />{s.title}
                           {s.points !== null && <span className="ml-1 font-data text-muted">{s.points}</span>}
                         </button>
                       ))}
