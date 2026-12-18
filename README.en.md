@@ -2,14 +2,9 @@
 
 *[Version française](README.md)*
 
-Project and portfolio management, designed first for local authorities and small teams: simple by
-default, complete when you switch it on. This repository holds the **core**, free software under
-the European Union Public Licence (EUPL 1.2).
+Project and portfolio management, designed first for local authorities and small teams: simple by default, complete when you switch it on. This repository holds the **core**, free software under the European Union Public Licence (EUPL 1.2).
 
-The interface is available in French and English. The reference documentation is in French; the
-entry documents (this file, [installation](docs/installation.en.md), [getting
-started](docs/demarrage.en.md), [contributing](CONTRIBUTING.en.md) and [security](SECURITY.en.md))
-also exist in English.
+The interface is available in French and English. The reference documentation is in French; the entry documents (this file, [installation](docs/installation.en.md), [getting started](docs/demarrage.en.md), [contributing](CONTRIBUTING.en.md) and [security](SECURITY.en.md)) also exist in English.
 
 - Website and online demo: <https://setlines.fr>
 - Download the signed installation kit: <https://setlines.fr/telecharger.html>
@@ -17,26 +12,15 @@ also exist in English.
 
 ## What Setlines does
 
-- **Projects and planning**: project sheets, Gantt chart with links and critical path, Kanban,
-  sprints, milestones, workload and assignments, time spent.
-- **Portfolio**: overview by department and by theme, weather of each project stated as the
-  state of the sea (calm, swell, rough), portfolio map, prioritisation of requests and scenarios.
-- **Budget and procurement**: budget lines, commitments, orders and invoices, at the level of
-  detail chosen for each project.
+- **Projects and planning**: project sheets, Gantt chart with links and critical path, Kanban, sprints, milestones, workload and assignments, time spent.
+- **Portfolio**: overview by department and by theme, weather of each project stated as the state of the sea (calm, swell, rough), portfolio map, prioritisation of requests and scenarios.
+- **Budget and procurement**: budget lines, commitments, orders and invoices, at the level of detail chosen for each project.
 - **Governance**: committees and steering bodies, minutes, decisions, risks, compliance.
-- **Rights by role**: a project you cannot see does not exist for you; amounts and risks are
-  hidden according to the role; a restricted view for contractors.
-- **Optional assistant**: it acts with the identity and rights of the person, with no shared
-  memory; the provider is your choice (OpenAI-compatible API, self-hosted model, or none).
-  Without the assistant, everything else works.
-- **Personal data**: export and erasure per person, organisations isolated inside the database
-  (PostgreSQL, row-level security).
+- **Rights by role**: a project you cannot see does not exist for you; amounts and risks are hidden according to the role; a restricted view for contractors.
+- **Optional assistant**: it acts with the identity and rights of the person, with no shared memory; the provider is your choice (OpenAI-compatible API, self-hosted model, or none). Without the assistant, everything else works.
+- **Personal data**: export and erasure per person, organisations isolated inside the database (PostgreSQL, row-level security).
 
-A **Pro version** adds features for large
-organisations (Microsoft 365 and Google Drive storage, link with the code repository and Jira,
-SCIM provisioning, webhooks, scheduled reports, PowerPoint export...). It is not in this
-repository: its kit and licence are provided by the publisher. To get it or try it:
-[setlines.fr, Contact page](https://setlines.fr/en/contact.html?objet=commercial).
+A **Pro version** adds features for large organisations (Microsoft 365 and Google Drive storage, link with the code repository and Jira, SCIM provisioning, webhooks, scheduled reports, PowerPoint export...). It is not in this repository: its kit and licence are provided by the publisher. To get it or try it: [setlines.fr, Contact page](https://setlines.fr/en/contact.html?objet=commercial).
 
 ## Try it locally
 
@@ -47,22 +31,13 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The application is served at <http://localhost:8080>. On first start, the API applies the
-migrations and loads demonstration organisations (fictitious data); the sign-in page lets you
-pick a profile.
+The application is served at <http://localhost:8080>. On first start, the API applies the migrations and loads demonstration organisations (fictitious data); the sign-in page lets you pick a profile.
 
 ## Install it for an organisation
 
-The signed installation kit (images, compose file, HTTPS, encrypted backups, updates) can be
-downloaded without an account: see [`docs/installation.en.md`](docs/installation.en.md), then
-[`docs/demarrage.en.md`](docs/demarrage.en.md) to get going with the tool in 30 minutes. In
-French only for now: preparing the server ([`docs/preparer-serveur.md`](docs/preparer-serveur.md)),
-GDPR ([`docs/rgpd.md`](docs/rgpd.md)) and the file for the security officer
-([`docs/dossier-securite.md`](docs/dossier-securite.md)).
+The signed installation kit (images, compose file, HTTPS, encrypted backups, updates) can be downloaded without an account: see [`docs/installation.en.md`](docs/installation.en.md), then [`docs/demarrage.en.md`](docs/demarrage.en.md) to get going with the tool in 30 minutes. In French only for now: preparing the server ([`docs/preparer-serveur.md`](docs/preparer-serveur.md)), GDPR ([`docs/rgpd.md`](docs/rgpd.md)) and the file for the security officer ([`docs/dossier-securite.md`](docs/dossier-securite.md)).
 
-The operating scripts of `deploy/` have English names since 1.1.4 (`restore-instance.sh`,
-`copy-backups.sh`, `clamav/start.sh`, `kit/sign-kit.sh`); the former French names remain as
-relays until 1.1.6 at least. Each script answers `--help`, in English.
+The operating scripts of `deploy/` have English names since 1.1.4 (`restore-instance.sh`, `copy-backups.sh`, `clamav/start.sh`, `kit/sign-kit.sh`); the former French names remain as relays until 1.1.6 at least. Each script answers `--help`, in English.
 
 ## Develop
 
@@ -99,8 +74,6 @@ No public issue: write to contact@setlines.fr (see [`SECURITY.en.md`](SECURITY.e
 
 ## Licence and name
 
-The core is distributed under the EUPL 1.2 ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)).
-Contributions are accepted under the contributor agreement ([`CLA.md`](CLA.md)), which allows
-the publisher to also offer the software under a commercial licence.
+The core is distributed under the EUPL 1.2 ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)). Contributions are accepted under the contributor agreement ([`CLA.md`](CLA.md)), which allows the publisher to also offer the software under a commercial licence.
 
 "Setlines" is a working name, which may change; it is not granted by the software licence.
