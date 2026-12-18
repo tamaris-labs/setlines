@@ -23,10 +23,9 @@ Préparer la machine (droits Docker, ports, nom, heure), et la fiche à remettre
 
 ### Dimensionner selon le nombre de personnes
 
-Mesures de la 1.0.5 (audit de performances et d'architecture de l'éditeur),
-sur 2, 4 et 6 cœurs, ramenées à un serveur virtuel deux fois plus lent par cœur que la machine de
-mesure, et rapprochées de la mesure sur un VPS de la 0.1.16 (4 vCPU : 150 personnes actives sous
-0,5 s). Une personne **active** travaille dans l'outil : un écran ou une saisie toutes les 20 à 40
+Mesures de l'éditeur sur 2, 4 et 6 cœurs, ramenées à un serveur virtuel deux fois plus lent par
+cœur que la machine de mesure, et rapprochées d'une mesure sur un VPS (4 vCPU : 150 personnes
+actives sous 0,5 s). Une personne **active** travaille dans l'outil : un écran ou une saisie toutes les 20 à 40
 secondes. Une personne **très active** enchaîne sans pause, toutes les 3 à 10 secondes, comme en
 comité quand chacun ouvre le même écran. En général, 10 à 20 % des inscrits sont actifs au même
 moment.
@@ -34,7 +33,7 @@ moment.
 | Personnes actives en même temps | ou très actives | Inscrits, ordre de grandeur | Serveur | Réglage |
 |---|---|---|---|---|
 | jusqu'à 100 | 50 | 500 à 1 000 | 2 vCPU, 4 Go | aucun |
-| jusqu'à 200 (150 mesurées sur un VPS en 0.1.16) | 75 | 1 000 à 2 000 | 4 vCPU, 8 Go | aucun |
+| jusqu'à 200 (150 mesurées sur un VPS) | 75 | 1 000 à 2 000 | 4 vCPU, 8 Go | aucun |
 | jusqu'à 300 | 100 | 1 500 à 3 000 | 6 vCPU, 8 à 12 Go | aucun |
 | jusqu'à 400 (projection, non mesuré) | 130 | 2 000 à 4 000 | 8 vCPU, 16 Go | aucun |
 
@@ -52,9 +51,7 @@ d'abord, c'est l'arrivée de tout le monde dans la même minute, puis le temps r
 - **Cache de la base** (`SETLINE_PG_SHARED_BUFFERS`, 128 Mo par défaut) : un quart de la mémoire
   laissée à la base, dès que la base dépasse quelques centaines de Mo ; inutile avant.
 - **Taille du portefeuille** : les vues de portefeuille relisent toutes les tâches de
-  l'organisation. En 0.1.15, avec 1 300 tâches de plus, 150 personnes actives passaient de 0,45 s à
-  1,3 s au p95, sans erreur. La 0.1.16 les allège (50 personnes très actives sur 2 600 tâches : p95
-  0,49 s, p99 1,7 s au lieu de 4,1 s).
+  l'organisation : 50 personnes très actives sur 2 600 tâches restent à 0,49 s au p95.
 - **Plusieurs instances sur un même serveur** : additionner leurs personnes actives.
 - **Suivre** : `docker compose logs --no-log-prefix --since 1h web | python3 perfs.py` donne la
   médiane, le p95, l'Apdex (satisfaction de 0 à 1 ; 0,94 et plus : excellent ; 0,85 : bon) et les
@@ -87,7 +84,7 @@ la version du dépôt (bouton « Télécharger le kit » de setlines.fr), ou vou
 l'éditeur. **Ne prenez pas les archives « Source code »** de cette page : ce sont les sources,
 sans les images, et leur `deploy/kit/installer.sh` refuse de s'installer (« SHA256SUMS absent »).
 
-Depuis le serveur, s'il a accès à Internet (remplacez `VERSION`, par exemple `1.1.9`) :
+Depuis le serveur, s'il a accès à Internet (remplacez `VERSION`, par exemple `1.2.1`) :
 
 ```bash
 wget https://github.com/tamaris-labs/setlines/releases/download/vVERSION/setline-kit-VERSION.zip \
@@ -109,9 +106,14 @@ Sans `unzip` sur le serveur : `sudo apt install unzip`, ou bien
 L'**installation guidée** vérifie la signature et l'intégrité du kit, le copie dans
 `/srv/setline-kit`, charge les images, puis pose ses questions (l'exemple est montré avant chaque
 saisie) : essai ou production, l'adresse, le certificat HTTPS, l'administrateur et l'organisation,
-le courriel. Elle écrit `.env` avec les secrets générés, démarre Setlines, contrôle que le
-certificat est servi au bon nom, et donne l'adresse à ouvrir. Les étapes 3 et 4 ci-dessous
-détaillent ce qu'elle règle ; il n'y a rien à faire à la main.
+le courriel. Elle écrit `.env` avec les secrets générés, démarre Setlines (pas de
+`docker compose up -d` à lancer), contrôle que le certificat est servi au bon nom, et donne
+l'adresse à ouvrir.
+
+**Une fois l'adresse donnée, Setlines tourne** : passez directement à la
+[première connexion](#5-première-connexion), puis à la prise en main,
+[`demarrage.md`](demarrage.md). Les étapes 3 et 4 détaillent ce que l'installation a réglé, pour
+la comprendre ou la refaire à la main ; il n'y a rien à y faire.
 
 Messages au démarrage de l'installation, et leur vraie cause :
 
@@ -167,13 +169,13 @@ en commentaire, et une valeur d'exemple laissée bloque le démarrage) :
   sans courriel, `SETLINE_LINKS_IN_LOG=true`. Un mot de passe copié depuis un fichier ou un poste
   Windows peut garder un retour chariot final, invisible : l'envoi échoue alors
   (`SMTPAuthenticationError` dans le journal de l'API). Retirez-le, puis relancez l'API :
-  `sed -i "s/\r'\$/'/; s/\r\$//" .env && docker compose up -d api` (essai réel du kit, 1.1.9) ;
+  `sed -i "s/\r'\$/'/; s/\r\$//" .env && docker compose up -d api` ;
 - `SETLINE_BACKUP_PATH` : le dossier des sauvegardes, hors du dossier du kit
   (`/srv/setline-sauvegardes` par défaut), pour qu'il survive aux mises à jour.
 
 **Microsoft 365 (OAuth 2.0)** : Microsoft refuse l'envoi par identifiant et mot de passe
 (SMTP AUTH) à partir de fin décembre 2026. Setlines s'y présente alors avec un jeton
-d'application (0.6.0) :
+d'application :
 
 1. dans le centre d'administration Entra, **inscrire une application** (« Inscriptions
    d'applications », un seul locataire) ; noter l'identifiant du locataire et celui de
@@ -224,7 +226,7 @@ au démarrage de l'interface. Aucun autre domaine tiers n'est jamais autorisé.
 
 ### Comptes de la base
 
-Trois comptes PostgreSQL, chacun limité à son usage (rc.26) :
+Trois comptes PostgreSQL, chacun limité à son usage :
 
 | Compte | Mot de passe | Sert à |
 |---|---|---|
@@ -255,6 +257,10 @@ Sans eux, une restauration sur un autre serveur perd les secrets enregistrés (c
 les sauvegardes chiffrées sont illisibles.
 
 ## 4. Démarrer
+
+**Avec le kit**, l'installation guidée a déjà démarré Setlines : rien à lancer, passez à
+l'[étape 5](#5-première-connexion). La commande ci-dessous sert à l'installation à la main, et à
+prendre en compte un `.env` modifié (depuis `/srv/setline-kit`) :
 
 ```bash
 docker compose up -d
@@ -356,7 +362,8 @@ courriel. Sans SMTP, il est dans le journal (depuis le dossier du kit, `/srv/set
 docker compose logs api | grep "auth/verify?token="
 ```
 
-Le guide [`demarrage.md`](demarrage.md) prend le relais.
+**Setlines est installé.** La suite, paramétrer l'organisation et inviter les premières
+personnes, est dans le guide de prise en main : [`demarrage.md`](demarrage.md).
 
 ## 6. Sauvegardes
 
@@ -364,11 +371,11 @@ Le service `backup` sauvegarde chaque nuit, à `BACKUP_HOUR` (2 h par défaut), 
 documents déposés, dans `SETLINE_BACKUP_PATH`. Les archives sont gardées `BACKUP_KEEP_DAYS`
 jours (30 par défaut) et toujours chiffrées avec `BACKUP_PASSPHRASE` (AES-256) : sans cette
 phrase, le service refuse de sauvegarder et l'écrit dans son journal. **Copiez ce dossier hors du
-serveur** : le kit le fait lui-même depuis la 1.0.7 (ci-dessous), ou votre outil de sauvegarde
+serveur** : le kit le fait lui-même (ci-dessous), ou votre outil de sauvegarde
 habituel. Pour un essai jetable seulement, `BACKUP_ALLOW_PLAINTEXT=true` autorise des archives en
 clair (jamais copiées hors du serveur).
 
-**Copie hors du serveur (1.0.7).** L'installation demande où copier les archives : un seau **S3**
+**Copie hors du serveur.** L'installation demande où copier les archives : un seau **S3**
 (OVH, Scaleway, AWS, MinIO sur site…, en https), un serveur **SFTP**, ou aucune copie. Après chaque
 sauvegarde réussie, le service `backup` y copie les archives chiffrées (`setline-*.tar.enc`, jamais
 une archive en clair) par rclone, sans réécrire celles déjà copiées, et retire là-bas celles de plus
@@ -389,7 +396,7 @@ nombre d'archives, erreur) s'écrit dans `etat/copie.json` du dossier des sauveg
 remonte à la console, qui signale une copie jamais faite, en retard de plus de 26 h ou en échec. Pour
 la régler après coup : les variables ci-dessus dans `.env`, puis `docker compose up -d backup`.
 
-Depuis la 1.0.6, l'archive s'écrit en flux (sans copie intermédiaire des documents ni archive en
+L'archive s'écrit en flux (sans copie intermédiaire des documents ni archive en
 clair sur le disque) : il faut à peu près deux fois la taille de la base plus celle des documents
 de place libre dans `SETLINE_BACKUP_PATH`. Sinon, la sauvegarde est refusée sans rien écrire, avec
 la place qui manque dans le journal du service. Les archives des versions précédentes restent
@@ -431,16 +438,9 @@ La CI joue ce parcours à chaque changement du kit, jusqu'à la connexion d'un a
 son second facteur. Testez une restauration au moins une fois par an, sur un serveur de recette :
 une sauvegarde jamais restaurée n'est pas une sauvegarde.
 
-Une archive d'une version antérieure se restaure sur une version plus récente (depuis la
-0.1.4) : la base est vidée puis rechargée en une seule transaction, et l'application la remet au
-schéma de sa version au démarrage. Avant la 0.1.4, une contrainte ajoutée depuis l'archive
-bloquait la restauration. Elle s'arrêtait alors sans rien modifier.
-
-Recette chronométrée de l'éditeur, sans rien envoyer à personne (0.1.4) :
-la dernière archive de l'essai, prise sur la copie hors du VPS, est restaurée avec le kit publié
-dans un projet Docker à part sur un poste, puis effacée. Le 9 novembre 2026 : archive de la nuit
-(schéma 0.1.1) sur le kit 0.1.3, **3 min 40 s** dont la saisie de la phrase. Les nombres
-d'organisations, de projets et de personnes sont identiques à ceux de l'essai en ligne.
+Une archive d'une version antérieure se restaure sur une version plus récente : la base est
+vidée puis rechargée en une seule transaction, et l'application la remet au schéma de sa version
+au démarrage. Comptez quelques minutes pour une base d'essai.
 
 ## 7. Mettre à jour
 
@@ -456,13 +456,10 @@ place sans toucher à `.env` ni aux sauvegardes, charge les images, redémarre, 
 servie, et revient en arrière si quelque chose échoue. Elle n'a besoin ni d'Internet ni de la
 console. Les nouveautés et points d'attention sont dans `VERSIONS.md`, joint au kit.
 
-Depuis la 0.2.2 ou avant, l'agent installé ne connaît pas encore cette commande : prenez celui du
-nouveau zip (`LISEZMOI.md`, « Mettre à jour »).
-
 Les évolutions de la base s'appliquent toutes seules au démarrage de l'API. Pour revenir en
 arrière à la main, restaurez la sauvegarde faite avant la mise à jour, avec la version précédente.
 
-**Socle ou version Pro** (0.6.0) : deux kits par version, signés de la même clé.
+**Socle ou version Pro** : deux kits par version, signés de la même clé.
 `setline-kit-<version>.zip` est le socle, sous licence EUPL ; `setline-kit-pro-<version>.zip`
 ajoute les fonctions Pro, qui s'ouvrent par une licence déposée dans Réglages › Fonctions. Le kit
 Pro et sa licence ne sont pas sur la page publique : l'éditeur les remet
@@ -473,7 +470,7 @@ Passer du socle à la Pro : sauvegarde d'abord (obligatoire), puis la même comm
 ne change. Revenir au socle : uniquement en restaurant la sauvegarde faite avant le passage, avec
 le kit du socle de la même version (les tables Pro ne se retirent pas à la main).
 
-**Passer à la Pro depuis la console** (1.0.6), pour une instance suivie par la console de la
+**Passer à la Pro depuis la console**, pour une instance suivie par la console de la
 plateforme :
 
 1. émettre la licence pour l'adresse de l'instance (Prospects › Licences Pro), ou vérifier qu'elle
@@ -518,7 +515,7 @@ Les notes de chaque version sont publiées sur GitHub.
 La supervision peut interroger `/api/health` : `{"status":"ok","database":"ok"}` quand tout va
 bien.
 
-Depuis la 0.8.1, l'API écrit **une ligne JSON par requête** : identifiant, méthode, route sans
+L'API écrit **une ligne JSON par requête** : identifiant, méthode, route sans
 ses valeurs (`/api/projects/{project_id}`), statut, code d'erreur stable, durée en ms et
 organisation, sans personne, adresse IP ni contenu. Chaque réponse porte l'en-tête
 `X-Request-ID`, que le corps d'une erreur 500 reprend : une personne qui signale une erreur
@@ -582,7 +579,7 @@ hébergeurs cloud). Un annuaire ou un modèle d'IA sur le réseau interne reste 
 (`SETLINE_OUTBOUND_ALLOW_PRIVATE=true`, réglage par défaut) ; un serveur qui héberge plusieurs
 organisations le passe à `false`.
 Destinations qu'une organisation peut ajouter depuis l'application, à ouvrir au pare-feu si elle
-s'en sert : le dépôt de code (GitLab, GitHub, Gitea) et, en Pro depuis la 0.6.3, le site Jira
+s'en sert : le dépôt de code (GitLab, GitHub, Gitea) et, en Pro, le site Jira
 (`<site>.atlassian.net` ou le Jira Server ou Data Center interne, en HTTPS, appels en lecture
 seule). Le bouton « Tester » du réglage dit si le site répond depuis le serveur.
 
@@ -594,7 +591,7 @@ il verrait passer les mots de passe. Trois chemins, tous en OpenID Connect :
    unique de Setlines ; l'émetteur est `https://<serveur-adfs>/adfs`. Recopier l'identifiant et le
    secret dans Setlines, puis cocher « Ce fournisseur garantit les adresses de courriel » si ADFS n'envoie pas
    « email_verified ».
-   Trois réglages côté ADFS (1.0.2) : une règle de revendication qui envoie l'adresse de courriel
+   Trois réglages côté ADFS : une règle de revendication qui envoie l'adresse de courriel
    (attribut LDAP « E-Mail-Addresses » vers « email », ou l'UPN si c'est l'adresse de la personne) ;
    une règle « groupes » seulement si Setlines doit lire les groupes ; et, si le certificat d'ADFS
    vient de l'autorité interne de l'organisation, son certificat racine (`.pem` ou `.crt`) dans le
@@ -606,7 +603,7 @@ il verrait passer les mots de passe. Trois chemins, tous en OpenID Connect :
 3. **Synchronisation vers Entra ID** (Entra Connect), quand l'organisation a déjà Microsoft 365 :
    Setlines se branche alors sur Entra ID.
 
-**Stockage des fichiers dans Nextcloud, ownCloud ou un serveur WebDAV (1.0.2, 1.0.7).** Chaque organisation choisit où vivent les
+**Stockage des fichiers dans Nextcloud, ownCloud ou un serveur WebDAV.** Chaque organisation choisit où vivent les
 fichiers de ses projets : dans Setlines, ou dans son Nextcloud. Setlines lit et écrit le dossier de
 chaque projet au nom de la personne connectée (OAuth 2.0), jamais avec un compte de service :
 chacun n'y voit que ce que Nextcloud lui permet de voir, et rien n'est recopié.
@@ -624,20 +621,20 @@ Nextcloud dont le certificat vient d'une autorité interne demande son certifica
 `autorites/`, comme ADFS. Un départ (compte désactivé ou effacé) retire aussitôt les jetons de la
 personne. Un **partage réseau Samba** se relie aussi à un projet : son chemin est gardé et copié en
 un clic ; avec Active Directory, il peut aussi s'ouvrir dans le panneau au nom de chaque personne
-(1.0.8, ci-dessous).
+(ci-dessous).
 
-**ownCloud (1.0.7)** : même parcours, vérifié avec ownCloud Server 10.15. Dans ownCloud,
+**ownCloud** : même parcours, vérifié avec ownCloud Server 10.15. Dans ownCloud,
 *Paramètres › Administration › Sécurité*, application OAuth 2 : ajouter un client avec la même
 adresse de retour, puis choisir « ownCloud » dans *Réglages › Stockage*.
 
-**Serveur WebDAV (1.0.7)** : pour un NAS ou un serveur de fichiers sans OAuth. Choisir « WebDAV »
+**Serveur WebDAV** : pour un NAS ou un serveur de fichiers sans OAuth. Choisir « WebDAV »
 et indiquer l'adresse WebDAV du dossier commun, en HTTPS (`https://nas.exemple.fr/webdav/Projets`).
 Il n'y a pas de client à déclarer : chacun entre, dans *Mes sessions*, son identifiant et un **mot de
 passe d'application** propre à Setlines (à créer sur le serveur quand il le permet). Setlines le
 vérifie, le garde chiffré, ne le montre jamais et ne l'écrit pas au journal ; un mot de passe refusé
 plus tard délie le compte. Seuls les dossiers sous l'adresse déclarée se relient.
 
-**SharePoint et OneDrive (édition Pro, 1.0.3).** Même parcours que Nextcloud, par Microsoft Graph,
+**SharePoint et OneDrive (édition Pro).** Même parcours que Nextcloud, par Microsoft Graph,
 si la licence ouvre « Fichiers des projets dans SharePoint et OneDrive » :
 
 1. Dans Entra ID, *Inscriptions d'applications* : une application dédiée « Setlines », adresse de
@@ -655,7 +652,7 @@ Seuls `login.microsoftonline.com`, `graph.microsoft.com` et, pour un fichier de 
 hôtes SharePoint de l'organisation sont appelés. Sans la licence, la source est ignorée sans rien
 effacer et les fichiers vivent dans Setlines ; tout revient avec la licence.
 
-**Google Drive (édition Pro, 1.0.7).** Même parcours, par l'API Google Drive, si la licence ouvre
+**Google Drive (édition Pro).** Même parcours, par l'API Google Drive, si la licence ouvre
 « Fichiers des projets dans Google Drive ». Jamais de compte de service : chacun agit avec son propre
 compte Google Workspace.
 
@@ -673,7 +670,7 @@ Seuls `accounts.google.com`, `oauth2.googleapis.com` et `www.googleapis.com` son
 de plus de 5 Mo est envoyé par session de reprise ; un nom déjà présent est refusé (Drive accepterait
 un doublon). Sans la licence, comme pour Microsoft 365, la source est ignorée sans rien effacer.
 
-**Partage réseau au nom de chaque personne (1.0.8, Active Directory).** Le partage Windows relié
+**Partage réseau au nom de chaque personne (Active Directory).** Le partage Windows relié
 à un projet (`\\serveur\partage\dossier`) s'ouvre alors dans le panneau Fichiers : chacun y lit,
 télécharge et dépose avec **ses propres droits Windows**. Setlines n'a aucun compte qui lit les
 partages : à chaque ouverture, le navigateur présente le ticket Kerberos de la personne, et le
@@ -723,7 +720,7 @@ fichiers lus ou déposés ne sont ni gardés ni copiés par Setlines ; seul le d
 journal du projet. Vérifié avec Samba 4.19 en contrôleur de domaine ; un Windows Server reste la
 référence de cette procédure.
 
-**Assistants extérieurs (OAuth, 0.3.3).** Setlines est lui-même le serveur d'autorisation des
+**Assistants extérieurs (OAuth).** Setlines est lui-même le serveur d'autorisation des
 assistants (Claude, ChatGPT, Copilot, Open WebUI, LibreChat) : la connexion unique ne sert qu'à
 connecter la personne, comme d'habitude. Guide : [brancher un assistant](brancher-un-assistant.md).
 Trois points d'installation :

@@ -21,10 +21,9 @@ Preparing the machine (Docker rights, ports, name, time), and the sheet to hand 
 
 ### Sizing by number of people
 
-Measurements from 1.0.5 (the vendor's performance and architecture audit),
-on 2, 4 and 6 cores, scaled to a virtual server twice as slow per core as the measuring machine,
-and compared with the measurement on a 0.1.16 VPS (4 vCPU: 150 active people under
-0.5 s). An **active** person works in the tool: a screen or an entry every 20 to 40
+Vendor measurements on 2, 4 and 6 cores, scaled to a virtual server twice as slow per core as
+the measuring machine, and compared with a measurement on a VPS (4 vCPU: 150 active people
+under 0.5 s). An **active** person works in the tool: a screen or an entry every 20 to 40
 seconds. A **very active** person goes on without a pause, every 3 to 10 seconds, as in
 a committee when everyone opens the same screen. In general, 10 to 20% of registered users are active at the same
 time.
@@ -32,7 +31,7 @@ time.
 | People active at the same time | or very active | Registered users, order of magnitude | Server | Tuning |
 |---|---|---|---|---|
 | up to 100 | 50 | 500 to 1,000 | 2 vCPU, 4 GB | none |
-| up to 200 (150 measured on a VPS in 0.1.16) | 75 | 1,000 to 2,000 | 4 vCPU, 8 GB | none |
+| up to 200 (150 measured on a VPS) | 75 | 1,000 to 2,000 | 4 vCPU, 8 GB | none |
 | up to 300 | 100 | 1,500 to 3,000 | 6 vCPU, 8 to 12 GB | none |
 | up to 400 (projection, not measured) | 130 | 2,000 to 4,000 | 8 vCPU, 16 GB | none |
 
@@ -50,9 +49,7 @@ first is everyone arriving within the same minute, after which the response time
 - **Database cache** (`SETLINE_PG_SHARED_BUFFERS`, 128 MB by default): a quarter of the memory
   left to the database, as soon as the database exceeds a few hundred MB; pointless before.
 - **Portfolio size**: the portfolio views re-read all the tasks of the
-  organisation. In 0.1.15, with 1,300 more tasks, 150 active people went from 0.45 s to
-  1.3 s at p95, without errors. 0.1.16 lightens them (50 very active people on 2,600 tasks: p95
-  0.49 s, p99 1.7 s instead of 4.1 s).
+  organisation: 50 very active people on 2,600 tasks stay at 0.49 s at p95.
 - **Several instances on the same server**: add up their active people.
 - **Monitoring**: `docker compose logs --no-log-prefix --since 1h web | python3 perfs.py` gives the
   median, the p95, the Apdex (satisfaction from 0 to 1; 0.94 and above: excellent; 0.85: good) and the
@@ -85,7 +82,7 @@ repository ("Download the kit" button on setlines.fr), or get it from the publis
 the "Source code" archives** of that page: they hold the sources without the images, and their
 `deploy/kit/installer.sh` refuses to install ("SHA256SUMS absent").
 
-From the server, if it has Internet access (replace `VERSION`, for example `1.1.9`):
+From the server, if it has Internet access (replace `VERSION`, for example `1.2.1`):
 
 ```bash
 wget https://github.com/tamaris-labs/setlines/releases/download/vVERSION/setline-kit-VERSION.zip \
@@ -107,9 +104,14 @@ Without `unzip` on the server: `sudo apt install unzip`, or
 The **guided installation** checks the kit's signature and integrity, copies it to
 `/srv/setline-kit`, loads the images, then asks its questions (the example is shown before each
 entry): trial or production, the address, the HTTPS certificate, the administrator and the organisation,
-the email. It writes `.env` with the generated secrets, starts Setlines, checks that the
-certificate is served under the right name, and gives the address to open. Steps 3 and 4 below
-detail what it sets; there is nothing to do by hand.
+the email. It writes `.env` with the generated secrets, starts Setlines (no
+`docker compose up -d` to run), checks that the certificate is served under the right name, and
+gives the address to open.
+
+**Once the address is given, Setlines is running**: go straight to the
+[first sign-in](#5-first-sign-in), then to getting started,
+[`demarrage.en.md`](demarrage.en.md). Steps 3 and 4 detail what the installation set, to
+understand it or redo it by hand; there is nothing to do there.
 
 Messages at the start of the installation, and their real cause:
 
@@ -165,13 +167,13 @@ in a comment, and an example value left in place blocks startup):
   without email, `SETLINE_LINKS_IN_LOG=true`. A password copied from a Windows file or workstation
   may keep an invisible trailing carriage return: sending then fails
   (`SMTPAuthenticationError` in the API log). Remove it, then restart the API:
-  `sed -i "s/\r'\$/'/; s/\r\$//" .env && docker compose up -d api` (real kit trial, 1.1.9);
+  `sed -i "s/\r'\$/'/; s/\r\$//" .env && docker compose up -d api`;
 - `SETLINE_BACKUP_PATH`: the backup folder, outside the kit folder
   (`/srv/setline-sauvegardes` by default), so that it survives updates.
 
 **Microsoft 365 (OAuth 2.0)**: Microsoft refuses sending by username and password
 (SMTP AUTH) from the end of December 2026. Setlines then presents itself with an application
-token (0.6.0):
+token:
 
 1. in the Entra admin centre, **register an application** ("App
    registrations", single tenant); note the tenant ID and the application ID,
@@ -222,7 +224,7 @@ when the interface starts. No other third-party domain is ever allowed.
 
 ### Database accounts
 
-Three PostgreSQL accounts, each limited to its purpose (rc.26):
+Three PostgreSQL accounts, each limited to its purpose:
 
 | Account | Password | Used for |
 |---|---|---|
@@ -253,6 +255,10 @@ Without them, a restore on another server loses the stored secrets (AI key, SSO)
 the encrypted backups are unreadable.
 
 ## 4. Starting
+
+**With the kit**, the guided installation has already started Setlines: nothing to run, go to
+[step 5](#5-first-sign-in). The command below is for a manual installation, and to apply a
+changed `.env` (from `/srv/setline-kit`):
 
 ```bash
 docker compose up -d
@@ -354,7 +360,8 @@ email. Without SMTP, it is in the log (from the kit folder, `/srv/setline-kit`, 
 docker compose logs api | grep "auth/verify?token="
 ```
 
-The [`demarrage.en.md`](demarrage.en.md) guide takes over.
+**Setlines is installed.** What comes next, setting up the organisation and inviting the first
+people, is in the getting-started guide: [`demarrage.en.md`](demarrage.en.md).
 
 ## 6. Backups
 
@@ -362,11 +369,11 @@ The `backup` service backs up every night, at `BACKUP_HOUR` (2 a.m. by default),
 uploaded documents, into `SETLINE_BACKUP_PATH`. Archives are kept `BACKUP_KEEP_DAYS`
 days (30 by default) and always encrypted with `BACKUP_PASSPHRASE` (AES-256): without this
 passphrase, the service refuses to back up and writes this in its log. **Copy this folder off the
-server**: the kit does it itself since 1.0.7 (below), or your usual backup
+server**: the kit does it itself (below), or your usual backup
 tool. For a throwaway trial only, `BACKUP_ALLOW_PLAINTEXT=true` allows clear-text
 archives (never copied off the server).
 
-**Off-server copy (1.0.7).** The installation asks where to copy the archives: an **S3** bucket
+**Off-server copy.** The installation asks where to copy the archives: an **S3** bucket
 (OVH, Scaleway, AWS, on-site MinIO…, over https), an **SFTP** server, or no copy. After each
 successful backup, the `backup` service copies the encrypted archives there (`setline-*.tar.enc`, never
 a clear-text archive) with rclone, without rewriting those already copied, and removes there those older
@@ -387,7 +394,7 @@ number of archives, error) is written to `etat/copie.json` in the backup folder;
 reports it to the console, which flags a copy never made, more than 26 h late or failing. To
 set it up afterwards: the variables above in `.env`, then `docker compose up -d backup`.
 
-Since 1.0.6, the archive is written as a stream (no intermediate copy of the documents and no clear-text
+The archive is written as a stream (no intermediate copy of the documents and no clear-text
 archive on disk): you need roughly twice the size of the database plus that of the documents
 as free space in `SETLINE_BACKUP_PATH`. Otherwise, the backup is refused without writing anything, with
 the missing space stated in the service log. Archives from previous versions remain
@@ -429,16 +436,9 @@ CI plays this path at every change to the kit, up to an administrator signing in
 their second factor. Test a restore at least once a year, on an acceptance server:
 a backup that has never been restored is not a backup.
 
-An archive from an earlier version restores onto a more recent version (since
-0.1.4): the database is emptied then reloaded in a single transaction, and the application brings it back to
-the schema of its version at startup. Before 0.1.4, a constraint added since the archive
-blocked the restore. It then stopped without changing anything.
-
-Timed acceptance test by the vendor, without sending anything to anyone (0.1.4):
-the latest archive of the trial, taken from the off-VPS copy, is restored with the published kit
-in a separate Docker project on a workstation, then erased. On 9 November 2026: the night's archive
-(schema 0.1.1) on kit 0.1.3, **3 min 40 s** including typing the passphrase. The numbers
-of organisations, projects and people are identical to those of the online trial.
+An archive from an earlier version restores onto a more recent version: the database is emptied
+then reloaded in a single transaction, and the application brings it back to the schema of its
+version at startup. Allow a few minutes for a trial database.
 
 ## 7. Updating
 
@@ -454,13 +454,10 @@ place without touching `.env` or the backups, loads the images, restarts, checks
 served, and rolls back if anything fails. It needs neither the Internet nor the
 console. New features and points of attention are in `VERSIONS.md`, included in the kit.
 
-From 0.2.2 or earlier, the installed agent does not yet know this command: take the one from the
-new zip (`LISEZMOI.md`, "Mettre à jour" (Updating)).
-
 Database changes are applied automatically at API startup. To roll back
 by hand, restore the backup made before the update, with the previous version.
 
-**Core or Pro version** (0.6.0): two kits per version, signed with the same key.
+**Core or Pro version**: two kits per version, signed with the same key.
 `setline-kit-<version>.zip` is the core, under the EUPL licence; `setline-kit-pro-<version>.zip`
 adds the Pro features, which are opened by a licence dropped in Settings › Features. The Pro
 kit and its licence are not on the public page: the publisher provides them
@@ -471,7 +468,7 @@ command with the Pro zip; the database receives the tables of the Pro version, n
 changes. Going back to the core: only by restoring the backup made before the switch, with
 the core kit of the same version (the Pro tables cannot be removed by hand).
 
-**Switching to Pro from the console** (1.0.6), for an instance monitored by the platform
+**Switching to Pro from the console**, for an instance monitored by the platform
 console:
 
 1. issue the licence for the instance's address (Prospects › Pro licences), or check that it
@@ -516,7 +513,7 @@ The notes for each version are published on GitHub.
 Monitoring can query `/api/health`: `{"status":"ok","database":"ok"}` when all is
 well.
 
-Since 0.8.1, the API writes **one JSON line per request**: identifier, method, route without
+The API writes **one JSON line per request**: identifier, method, route without
 its values (`/api/projects/{project_id}`), status, stable error code, duration in ms and
 organisation, without person, IP address or content. Each response carries the
 `X-Request-ID` header, which the body of a 500 error repeats: a person who reports an error
@@ -580,7 +577,7 @@ metadata). A directory or an AI model on the internal network remains possible
 (`SETLINE_OUTBOUND_ALLOW_PRIVATE=true`, the default setting); a server hosting several
 organisations sets it to `false`.
 Destinations an organisation can add from the application, to open on the firewall if it
-uses them: the code repository (GitLab, GitHub, Gitea) and, in Pro since 0.6.3, the Jira site
+uses them: the code repository (GitLab, GitHub, Gitea) and, in Pro, the Jira site
 (`<site>.atlassian.net` or the internal Jira Server or Data Center, over HTTPS, read-only
 calls). The "Test" button in the setting says whether the site responds from the server.
 
@@ -592,7 +589,7 @@ it would see the passwords go by. Three paths, all over OpenID Connect:
    setting; the issuer is `https://<adfs-server>/adfs`. Copy the identifier and the
    secret into Setlines, then tick "This provider guarantees email addresses" if ADFS does not send
    "email_verified".
-   Three settings on the ADFS side (1.0.2): a claim rule that sends the email address
+   Three settings on the ADFS side: a claim rule that sends the email address
    (LDAP attribute "E-Mail-Addresses" to "email", or the UPN if it is the person's address);
    a "groups" rule only if Setlines must read the groups; and, if the ADFS certificate
    comes from the organisation's internal authority, its root certificate (`.pem` or `.crt`) in the
@@ -604,7 +601,7 @@ it would see the passwords go by. Three paths, all over OpenID Connect:
 3. **Synchronisation to Entra ID** (Entra Connect), when the organisation already has Microsoft 365:
    Setlines then connects to Entra ID.
 
-**File storage in Nextcloud, ownCloud or a WebDAV server (1.0.2, 1.0.7).** Each organisation chooses where the
+**File storage in Nextcloud, ownCloud or a WebDAV server.** Each organisation chooses where the
 files of its projects live: in Setlines, or in its Nextcloud. Setlines reads and writes each project's
 folder in the name of the signed-in person (OAuth 2.0), never with a service account:
 everyone sees there only what Nextcloud allows them to see, and nothing is copied.
@@ -622,20 +619,20 @@ server whose certificate comes from an internal authority needs its root certifi
 `autorites/`, like ADFS. A departure (account deactivated or erased) immediately removes the person's
 tokens. A **Samba network share** can also be linked to a project: its path is kept and copied in
 one click; with Active Directory, it can also be opened in the panel in the name of each person
-(1.0.8, below).
+(below).
 
-**ownCloud (1.0.7)**: same path, verified with ownCloud Server 10.15. In ownCloud,
+**ownCloud**: same path, verified with ownCloud Server 10.15. In ownCloud,
 *Settings › Administration › Security*, OAuth 2 application: add a client with the same
 redirect address, then choose "ownCloud" in *Settings › Storage*.
 
-**WebDAV server (1.0.7)**: for a NAS or a file server without OAuth. Choose "WebDAV"
+**WebDAV server**: for a NAS or a file server without OAuth. Choose "WebDAV"
 and give the WebDAV address of the shared folder, over HTTPS (`https://nas.exemple.fr/webdav/Projets`).
 There is no client to declare: everyone enters, in *My sessions*, their identifier and an **application
 password** specific to Setlines (to create on the server when it allows it). Setlines checks it,
 keeps it encrypted, never shows it and does not write it to the log; a password refused
 later unlinks the account. Only folders under the declared address can be linked.
 
-**SharePoint and OneDrive (Pro edition, 1.0.3).** Same path as Nextcloud, through Microsoft Graph,
+**SharePoint and OneDrive (Pro edition).** Same path as Nextcloud, through Microsoft Graph,
 if the licence opens "Project files in SharePoint and OneDrive":
 
 1. In Entra ID, *App registrations*: a dedicated "Setlines" application, redirect address
@@ -652,7 +649,7 @@ Only `login.microsoftonline.com`, `graph.microsoft.com` and, for a file over 4 M
 organisation's SharePoint hosts are called. Without the licence, the source is ignored without erasing anything
 and the files live in Setlines; everything comes back with the licence.
 
-**Google Drive (Pro edition, 1.0.7).** Same path, through the Google Drive API, if the licence opens
+**Google Drive (Pro edition).** Same path, through the Google Drive API, if the licence opens
 "Project files in Google Drive". Never a service account: everyone acts with their own
 Google Workspace account.
 
@@ -670,7 +667,7 @@ Only `accounts.google.com`, `oauth2.googleapis.com` and `www.googleapis.com` are
 over 5 MB is sent through a resumable session; a name already present is refused (Drive would accept
 a duplicate). Without the licence, as for Microsoft 365, the source is ignored without erasing anything.
 
-**Network share in the name of each person (1.0.8, Active Directory).** The Windows share linked
+**Network share in the name of each person (Active Directory).** The Windows share linked
 to a project (`\\serveur\partage\dossier`) then opens in the Files panel: everyone reads,
 downloads and uploads there with **their own Windows rights**. Setlines has no account that reads the
 shares: at each opening, the browser presents the person's Kerberos ticket, and the
@@ -720,7 +717,7 @@ files read or uploaded are neither kept nor copied by Setlines; only the upload 
 project log. Verified with Samba 4.19 as a domain controller; a Windows Server remains the
 reference for this procedure.
 
-**External assistants (OAuth, 0.3.3).** Setlines is itself the authorisation server for
+**External assistants (OAuth).** Setlines is itself the authorisation server for
 assistants (Claude, ChatGPT, Copilot, Open WebUI, LibreChat): single sign-on is used only to
 sign the person in, as usual. Guide: [connecting an assistant](brancher-un-assistant.md).
 Three installation points:
